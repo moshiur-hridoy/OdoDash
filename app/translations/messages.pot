@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 23:38+0600\n"
+"POT-Creation-Date: 2026-11-29 13:22-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -630,6 +630,7 @@ msgid "Access denied"
 msgstr ""
 
 #: app/routes/allowance.py:86 app/routes/allowance.py:121
+#: app/routes/recurring.py:70 app/routes/recurring.py:83
 msgid "Invalid data submitted. Please check the date and amount fields."
 msgstr ""
 
@@ -1105,36 +1106,40 @@ msgstr ""
 msgid "Note deleted successfully"
 msgstr ""
 
-#: app/routes/recurring.py:38
+#: app/routes/recurring.py:42
 msgid "Please add a vehicle first."
 msgstr ""
 
-#: app/routes/recurring.py:47
+#: app/routes/recurring.py:51
 msgid "Invalid vehicle."
 msgstr ""
 
-#: app/routes/recurring.py:52 app/routes/recurring.py:98
+#: app/routes/recurring.py:56 app/routes/recurring.py:134
 msgid "Please choose a start date."
 msgstr ""
 
-#: app/routes/recurring.py:75
+#: app/routes/recurring.py:99
+msgid "The preview has changed. Please start again."
+msgstr ""
+
+#: app/routes/recurring.py:111
 msgid "Recurring expense created."
 msgstr ""
 
-#: app/routes/recurring.py:119
+#: app/routes/recurring.py:155
 msgid "Recurring expense updated."
 msgstr ""
 
-#: app/routes/recurring.py:143
+#: app/routes/recurring.py:179
 msgid "Recurring expense deleted."
 msgstr ""
 
-#: app/routes/recurring.py:163
+#: app/routes/recurring.py:199
 #, python-format
 msgid "Expense created for %(name)s."
 msgstr ""
 
-#: app/routes/recurring.py:182
+#: app/routes/recurring.py:218
 #, python-format
 msgid "Recurring expense %(status)s."
 msgstr ""
@@ -2042,7 +2047,7 @@ msgstr ""
 #: app/templates/allowance/form.html:26 app/templates/allowance/index.html:51
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:95
-#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:107
+#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:118
 #: app/templates/trips/form.html:124 app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
 msgid "Description"
@@ -2065,7 +2070,7 @@ msgstr ""
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:112 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:134
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -3979,6 +3984,7 @@ msgstr ""
 #: app/templates/fuel/form.html:266 app/templates/import/backup_preview.html:75
 #: app/templates/import/csv_mapping.html:95
 #: app/templates/maintenance/index.html:94
+#: app/templates/recurring/preview.html:35
 msgid "Cancel"
 msgstr ""
 
@@ -4053,7 +4059,7 @@ msgstr ""
 msgid "Days before to remind"
 msgstr ""
 
-#: app/templates/documents/form.html:78 app/templates/recurring/form.html:108
+#: app/templates/documents/form.html:78 app/templates/recurring/form.html:119
 msgid "Optional notes"
 msgstr ""
 
@@ -4591,6 +4597,7 @@ msgid "Accepts may_backup_*.json and may_full_backup_*.zip files."
 msgstr ""
 
 #: app/templates/import/backup_upload.html:26
+#: app/templates/recurring/form.html:104
 msgid "Next: Preview"
 msgstr ""
 
@@ -5016,15 +5023,28 @@ msgstr ""
 msgid "Remind days before"
 msgstr ""
 
-#: app/templates/recurring/form.html:104
+#: app/templates/recurring/form.html:105
+msgid "Past payments"
+msgstr ""
+
+#: app/templates/recurring/form.html:107
+msgid "Start with the next payment"
+msgstr ""
+
+#: app/templates/recurring/form.html:109 app/templates/recurring/preview.html:3
+msgid "Choose past payments to add"
+msgstr ""
+
+#: app/templates/recurring/form.html:115
 msgid "Auto-create expense when due"
 msgstr ""
 
-#: app/templates/recurring/form.html:112 app/templates/recurring/index.html:12
+#: app/templates/recurring/form.html:123 app/templates/recurring/index.html:12
+#: app/templates/recurring/preview.html:36
 msgid "Add Recurring"
 msgstr ""
 
-#: app/templates/recurring/form.html:113
+#: app/templates/recurring/form.html:124
 msgid "Delete this recurring expense?"
 msgstr ""
 
@@ -5037,6 +5057,7 @@ msgid "Inactive"
 msgstr ""
 
 #: app/templates/recurring/index.html:35
+#: app/templates/recurring/preview.html:33
 msgid "Next due"
 msgstr ""
 
@@ -5058,6 +5079,19 @@ msgstr ""
 
 #: app/templates/recurring/index.html:58
 msgid "Set up recurring expenses like insurance, road tax, or parking permits."
+msgstr ""
+
+#: app/templates/recurring/preview.html:10
+#, python-format
+msgid "Add %(count)s payments · %(total)s"
+msgstr ""
+
+#: app/templates/recurring/preview.html:20
+msgid "Select year"
+msgstr ""
+
+#: app/templates/recurring/preview.html:27
+msgid "Possible match"
 msgstr ""
 
 #: app/templates/reminders/_reminder_row.html:11

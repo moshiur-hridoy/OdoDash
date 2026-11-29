@@ -7,15 +7,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 23:38+0600\n"
+"POT-Creation-Date: 2026-11-29 13:22-0400\n"
 "PO-Revision-Date: 2026-08-03 16:49+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: ru <LL@li.org>\n"
 "Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: app/models.py:60
@@ -595,9 +596,9 @@ msgstr "Пароль должен содержать хотя бы одну ст
 msgid "Password must contain at least one digit"
 msgstr "Пароль должен содержать хотя бы одну цифру"
 
-#: app/routes/allowance.py:62 app/routes/expenses.py:257
-#: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/allowance.py:62 app/routes/expenses.py:257 app/routes/fuel.py:223
+#: app/routes/fuel.py:635 app/routes/notes.py:44 app/routes/reminders.py:70
+#: app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "Сначала добавьте автомобиль"
@@ -633,6 +634,7 @@ msgid "Access denied"
 msgstr "Доступ запрещён"
 
 #: app/routes/allowance.py:86 app/routes/allowance.py:121
+#: app/routes/recurring.py:70 app/routes/recurring.py:83
 msgid "Invalid data submitted. Please check the date and amount fields."
 msgstr "Отправлены неверные данные. Проверьте поля даты и суммы."
 
@@ -675,8 +677,8 @@ msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
 "%(expenses)s expenses imported."
 msgstr ""
-"Импорт из Hammond завершён: автомобилей — %(vehicles)s, записей о заправках "
-"— %(fuel_logs)s, расходов — %(expenses)s."
+"Импорт из Hammond завершён: автомобилей — %(vehicles)s, записей о "
+"заправках — %(fuel_logs)s, расходов — %(expenses)s."
 
 #: app/routes/api.py:2563
 #, python-format
@@ -704,16 +706,14 @@ msgstr "Импорт не удался: %(error)s"
 
 #: app/routes/api.py:2716
 #, python-format
-msgid ""
-"Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
+msgid "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
-"Импорт из Clarkson завершён: автомобилей — %(vehicles)s, записей о заправках"
-" — %(fuel_logs)s"
+"Импорт из Clarkson завершён: автомобилей — %(vehicles)s, записей о "
+"заправках — %(fuel_logs)s"
 
 #: app/routes/api.py:2889
 #, python-format
-msgid ""
-"Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
+msgid "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
 "Импорт из Fuelly завершён: новых автомобилей — %(vehicles)s, записей о "
 "заправках — %(fuel_logs)s"
@@ -777,8 +777,8 @@ msgstr "Срок действия загруженной резервной ко
 #: app/routes/api.py:3555
 #, python-format
 msgid ""
-"Backup restored: %(added)s records added, %(skipped)s already present and "
-"left alone."
+"Backup restored: %(added)s records added, %(skipped)s already present and"
+" left alone."
 msgstr ""
 "Резервная копия восстановлена: добавлено записей — %(added)s, уже "
 "присутствовало и оставлено без изменений — %(skipped)s."
@@ -791,24 +791,21 @@ msgstr "Не удалось восстановить: %(error)s"
 #: app/routes/auth.py:38
 #, python-format
 msgid "Too many failed sign-in attempts. Try again in %(minutes)s minutes."
-msgstr ""
-"Слишком много неудачных попыток входа. Повторите через %(minutes)s мин."
+msgstr "Слишком много неудачных попыток входа. Повторите через %(minutes)s мин."
 
 #: app/routes/auth.py:57
 msgid "Invalid username or password"
 msgstr "Неверное имя пользователя или пароль"
 
 #: app/routes/auth.py:84
-msgid ""
-"Password reset by email is not available. Please contact an administrator."
+msgid "Password reset by email is not available. Please contact an administrator."
 msgstr "Сброс пароля по email недоступен. Обратитесь к администратору."
 
 #: app/routes/auth.py:113
-msgid ""
-"If an account with that email exists, a password reset link has been sent."
+msgid "If an account with that email exists, a password reset link has been sent."
 msgstr ""
-"Если учётная запись с таким email существует, на неё отправлена ссылка для "
-"сброса пароля."
+"Если учётная запись с таким email существует, на неё отправлена ссылка "
+"для сброса пароля."
 
 #: app/routes/auth.py:126
 msgid "Invalid or expired reset link. Please request a new one."
@@ -1017,9 +1014,9 @@ msgstr "Документ «%(title)s» удалён"
 #: app/routes/expenses.py:63 app/routes/vehicles.py:489
 #, python-format
 msgid ""
-"These files were not saved because the file type is not supported: %(names)s"
-msgstr ""
-"Эти файлы не сохранены, так как тип файла не поддерживается: %(names)s"
+"These files were not saved because the file type is not supported: "
+"%(names)s"
+msgstr "Эти файлы не сохранены, так как тип файла не поддерживается: %(names)s"
 
 #: app/routes/expenses.py:316
 msgid "Expense added successfully"
@@ -1133,36 +1130,40 @@ msgstr "Заметка успешно обновлена"
 msgid "Note deleted successfully"
 msgstr "Заметка успешно удалена"
 
-#: app/routes/recurring.py:38
+#: app/routes/recurring.py:42
 msgid "Please add a vehicle first."
 msgstr "Сначала добавьте автомобиль."
 
-#: app/routes/recurring.py:47
+#: app/routes/recurring.py:51
 msgid "Invalid vehicle."
 msgstr "Неверный автомобиль."
 
-#: app/routes/recurring.py:52 app/routes/recurring.py:98
+#: app/routes/recurring.py:56 app/routes/recurring.py:134
 msgid "Please choose a start date."
 msgstr "Выберите дату начала."
 
-#: app/routes/recurring.py:75
+#: app/routes/recurring.py:99
+msgid "The preview has changed. Please start again."
+msgstr "Предварительный просмотр изменился. Начните заново."
+
+#: app/routes/recurring.py:111
 msgid "Recurring expense created."
 msgstr "Регулярный расход создан."
 
-#: app/routes/recurring.py:119
+#: app/routes/recurring.py:155
 msgid "Recurring expense updated."
 msgstr "Регулярный расход обновлён."
 
-#: app/routes/recurring.py:143
+#: app/routes/recurring.py:179
 msgid "Recurring expense deleted."
 msgstr "Регулярный расход удалён."
 
-#: app/routes/recurring.py:163
+#: app/routes/recurring.py:199
 #, python-format
 msgid "Expense created for %(name)s."
 msgstr "Расход создан для «%(name)s»."
 
-#: app/routes/recurring.py:182
+#: app/routes/recurring.py:218
 #, python-format
 msgid "Recurring expense %(status)s."
 msgstr "Регулярный расход %(status)s."
@@ -1232,8 +1233,7 @@ msgstr "Некоторые АЗС не удалось сопоставить и�
 msgid ""
 "No unique forecourt match found. Check the station postcode, address and "
 "brand."
-msgstr ""
-"Однозначное соответствие АЗС не найдено. Проверьте индекс, адрес и бренд."
+msgstr "Однозначное соответствие АЗС не найдено. Проверьте индекс, адрес и бренд."
 
 #: app/routes/stations.py:198
 #, python-format
@@ -1243,8 +1243,8 @@ msgstr "Некоторые источники продавцов не удало
 #: app/routes/stations.py:209 app/routes/stations.py:225
 msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
-"Цены на топливо в Великобритании не включены. Администратор может включить "
-"их в настройках."
+"Цены на топливо в Великобритании не включены. Администратор может "
+"включить их в настройках."
 
 #: app/routes/stations.py:245
 msgid "You can only delete your own price entries"
@@ -1306,8 +1306,7 @@ msgid "That tire set is not on the vehicle"
 msgstr "Этот комплект шин не установлен на автомобиль"
 
 #: app/routes/tires.py:240
-msgid ""
-"The odometer reading cannot be lower than the one the set was fitted at"
+msgid "The odometer reading cannot be lower than the one the set was fitted at"
 msgstr "Показание одометра не может быть меньше, чем при установке комплекта"
 
 #: app/routes/tires.py:264
@@ -1361,8 +1360,8 @@ msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
 msgstr ""
-"Единицу учёта нельзя изменить после того, как для этого автомобиля внесены "
-"показания. Существующие показания оставлены без изменений."
+"Единицу учёта нельзя изменить после того, как для этого автомобиля "
+"внесены показания. Существующие показания оставлены без изменений."
 
 #: app/routes/vehicles.py:406
 msgid "Vehicle updated successfully"
@@ -1446,8 +1445,7 @@ msgstr "Деталь успешно обновлена"
 msgid "Part deleted successfully"
 msgstr "Деталь успешно удалена"
 
-#: app/services/account_deletion.py:16
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:16 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:531
 #: app/templates/partials/mobile_nav.html:22
 #: app/templates/vehicles/index.html:3 app/templates/vehicles/index.html:7
@@ -1455,8 +1453,7 @@ msgstr "Деталь успешно удалена"
 msgid "Vehicles"
 msgstr "Автомобили"
 
-#: app/services/account_deletion.py:17
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:17 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:532
 #: app/templates/fuel/index.html:4 app/templates/fuel/index.html:14
 #: app/templates/fuel/index.html:82 app/templates/import/csv_upload.html:18
@@ -1464,28 +1461,24 @@ msgstr "Автомобили"
 msgid "Fuel Logs"
 msgstr "Заправки"
 
-#: app/services/account_deletion.py:18
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:18 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:534
 #: app/templates/expenses/index.html:5 app/templates/expenses/index.html:20
 #: app/templates/expenses/index.html:80 app/templates/expenses/index.html:89
 #: app/templates/expenses/index.html:229
 #: app/templates/import/csv_upload.html:18
-#: app/templates/partials/mobile_nav.html:25
-#: app/templates/search/index.html:55 app/templates/timeline/index.html:15
-#: app/templates/timeline/index.html:101 app/templates/vehicles/view.html:467
-#: app/templates/vehicles/view.html:567
+#: app/templates/partials/mobile_nav.html:25 app/templates/search/index.html:55
+#: app/templates/timeline/index.html:15 app/templates/timeline/index.html:101
+#: app/templates/vehicles/view.html:467 app/templates/vehicles/view.html:567
 msgid "Expenses"
 msgstr "Расходы"
 
-#: app/services/account_deletion.py:19
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:19 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:536
 #: app/templates/import/csv_upload.html:19
-#: app/templates/partials/mobile_nav.html:27
-#: app/templates/search/index.html:89 app/templates/trips/index.html:4
-#: app/templates/trips/index.html:20 app/templates/trips/index.html:66
-#: app/templates/trips/index.html:73
+#: app/templates/partials/mobile_nav.html:27 app/templates/search/index.html:89
+#: app/templates/trips/index.html:4 app/templates/trips/index.html:20
+#: app/templates/trips/index.html:66 app/templates/trips/index.html:73
 msgid "Trips"
 msgstr "Поездки"
 
@@ -1497,13 +1490,12 @@ msgid "Trip Templates"
 msgstr "Шаблоны поездок"
 
 #: app/services/account_deletion.py:21 app/templates/charging/index.html:3
-#: app/templates/charging/index.html:13
-#: app/templates/import/csv_upload.html:19 app/templates/search/index.html:98
+#: app/templates/charging/index.html:13 app/templates/import/csv_upload.html:19
+#: app/templates/search/index.html:98
 msgid "Charging Sessions"
 msgstr "Сеансы зарядки"
 
-#: app/services/account_deletion.py:22
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:22 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10 app/templates/base.html:535
 #: app/templates/partials/mobile_nav.html:26
 #: app/templates/reminders/index.html:4 app/templates/reminders/index.html:24
@@ -1516,28 +1508,23 @@ msgstr "Напоминания"
 msgid "Maintenance Schedules"
 msgstr "Графики обслуживания"
 
-#: app/services/account_deletion.py:24
-#: app/templates/maintenance/history.html:3
+#: app/services/account_deletion.py:24 app/templates/maintenance/history.html:3
 #: app/templates/maintenance/history.html:10
-#: app/templates/maintenance/index.html:11
-#: app/templates/vehicles/view.html:255
+#: app/templates/maintenance/index.html:11 app/templates/vehicles/view.html:255
 msgid "Maintenance History"
 msgstr "История обслуживания"
 
-#: app/services/account_deletion.py:25
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:25 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10
 #: app/templates/recurring/index.html:4 app/templates/recurring/index.html:11
 #: app/templates/recurring/index.html:16
 msgid "Recurring Expenses"
 msgstr "Регулярные расходы"
 
-#: app/services/account_deletion.py:26
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:26 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:539
 #: app/templates/documents/index.html:4 app/templates/documents/index.html:11
-#: app/templates/partials/mobile_nav.html:30
-#: app/templates/search/index.html:73
+#: app/templates/partials/mobile_nav.html:30 app/templates/search/index.html:73
 msgid "Documents"
 msgstr "Документы"
 
@@ -1548,8 +1535,7 @@ msgstr "Документы"
 msgid "Tires"
 msgstr "Шины"
 
-#: app/services/account_deletion.py:29
-#: app/templates/auth/settings/_menu.html:8
+#: app/services/account_deletion.py:29 app/templates/auth/settings/_menu.html:8
 #: app/templates/auth/settings/_menu.html:12 app/templates/base.html:543
 #: app/templates/charging/form.html:125 app/templates/dashboard.html:256
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
@@ -1574,8 +1560,7 @@ msgstr "Заметки"
 msgid "Mileage Allowance"
 msgstr "Компенсация за пробег"
 
-#: app/services/account_deletion.py:31
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:31 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:540
 #: app/templates/partials/mobile_nav.html:31
 #: app/templates/stations/index.html:4 app/templates/stations/index.html:9
@@ -1595,13 +1580,15 @@ msgid ""
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Add a vehicle name if you have more than one. /undo removes the last entry, /unlink disconnects this chat."
+"Add a vehicle name if you have more than one. /undo removes the last "
+"entry, /unlink disconnects this chat."
 msgstr ""
 "Отправьте заправку одной строкой, например:\n"
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Если у вас несколько автомобилей, добавьте название. /undo удаляет последнюю запись, /unlink отключает этот чат."
+"Если у вас несколько автомобилей, добавьте название. /undo удаляет "
+"последнюю запись, /unlink отключает этот чат."
 
 #: app/services/telegram_bot.py:144
 msgid "full tank"
@@ -1617,17 +1604,16 @@ msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "Сохранено для %(vehicle)s: %(details)s"
 
 #: app/services/telegram_bot.py:148
-msgid ""
-"No odometer reading, so this fill-up will not count towards consumption."
+msgid "No odometer reading, so this fill-up will not count towards consumption."
 msgstr "Нет показаний пробега, поэтому эта заправка не учитывается в расходе."
 
 #: app/services/telegram_bot.py:150
 msgid ""
-"The odometer is lower than the last reading for this vehicle. Check it, or "
-"/undo."
+"The odometer is lower than the last reading for this vehicle. Check it, "
+"or /undo."
 msgstr ""
-"Пробег меньше последнего показания для этого автомобиля. Проверьте его или "
-"используйте /undo."
+"Пробег меньше последнего показания для этого автомобиля. Проверьте его "
+"или используйте /undo."
 
 #: app/services/telegram_bot.py:152
 msgid "Some numbers were not understood and were left out."
@@ -1672,7 +1658,8 @@ msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
 msgstr ""
-"Код недействителен или истёк. Получите новый в разделе Настройки в OdoDash."
+"Код недействителен или истёк. Получите новый в разделе Настройки в "
+"OdoDash."
 
 #: app/services/telegram_bot.py:213
 #, python-format
@@ -1681,8 +1668,8 @@ msgstr "Привязано к %(username)s."
 
 #: app/services/telegram_bot.py:219
 msgid ""
-"This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
-" choose Connect Telegram, and send the code it shows here."
+"This chat is not linked to an OdoDash account yet. Open Settings in "
+"OdoDash, choose Connect Telegram, and send the code it shows here."
 msgstr ""
 "Этот чат ещё не привязан к учётной записи OdoDash. Откройте Настройки в "
 "OdoDash, выберите «Подключить Telegram» и отправьте сюда показанный код."
@@ -1693,11 +1680,11 @@ msgstr "Этот чат больше не привязан. Привязать �
 
 #: app/services/telegram_bot.py:232
 msgid ""
-"Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
-"45230km"
+"Photos are not read yet. Send the fill-up as text, for example: 40L "
+"4800tk 45230km"
 msgstr ""
-"Фото пока не распознаются. Отправьте заправку текстом, например: 40L 4800tk "
-"45230km"
+"Фото пока не распознаются. Отправьте заправку текстом, например: 40L "
+"4800tk 45230km"
 
 #: app/templates/_toasts.html:102
 msgid "Dismiss"
@@ -1719,9 +1706,8 @@ msgid "What's new"
 msgstr "Что нового"
 
 #: app/templates/base.html:572 app/templates/base.html:658
-#: app/templates/partials/mobile_nav.html:129
-#: app/templates/search/index.html:4 app/templates/search/index.html:36
-#: app/templates/search/index.html:49
+#: app/templates/partials/mobile_nav.html:129 app/templates/search/index.html:4
+#: app/templates/search/index.html:36 app/templates/search/index.html:49
 msgid "Search"
 msgstr "Поиск"
 
@@ -2111,9 +2097,8 @@ msgstr "Назад к компенсации за пробег"
 #: app/templates/allowance/form.html:26 app/templates/allowance/index.html:51
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:95
-#: app/templates/maintenance/form.html:56
-#: app/templates/recurring/form.html:107 app/templates/trips/form.html:124
-#: app/templates/trips/report.html:62
+#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:118
+#: app/templates/trips/form.html:124 app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
 msgid "Description"
 msgstr "Описание"
@@ -2137,7 +2122,7 @@ msgstr ""
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:112 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:134
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -2146,8 +2131,7 @@ msgid "Save Changes"
 msgstr "Сохранить изменения"
 
 #: app/templates/allowance/index.html:11
-msgid ""
-"Record allowance income for business use; it offsets your running costs"
+msgid "Record allowance income for business use; it offsets your running costs"
 msgstr ""
 "Запишите доход от компенсации за деловые поездки — он компенсирует ваши "
 "текущие расходы"
@@ -2232,7 +2216,8 @@ msgstr "Записей о компенсации нет"
 #: app/templates/allowance/index.html:110
 msgid "Track mileage allowance you receive for business journeys."
 msgstr ""
-"Отслеживайте компенсацию за пробег, которую вы получаете за деловые поездки."
+"Отслеживайте компенсацию за пробег, которую вы получаете за деловые "
+"поездки."
 
 #: app/templates/api/docs.html:3 app/templates/api/docs.html:7
 msgid "API Documentation"
@@ -2270,11 +2255,9 @@ msgstr "Роль"
 
 #: app/templates/auth/_user_role.html:14
 msgid "Administrators always have full access, whatever role is set."
-msgstr ""
-"У администраторов всегда полный доступ, независимо от назначенной роли."
+msgstr "У администраторов всегда полный доступ, независимо от назначенной роли."
 
-#: app/templates/auth/create_user.html:5
-#: app/templates/auth/create_user.html:11
+#: app/templates/auth/create_user.html:5 app/templates/auth/create_user.html:11
 #: app/templates/auth/create_user.html:51
 #: app/templates/auth/settings/_users.html:6 app/templates/auth/users.html:10
 msgid "Create User"
@@ -2351,8 +2334,7 @@ msgid "Reset your password"
 msgstr "Сброс пароля"
 
 #: app/templates/auth/forgot_password.html:6
-msgid ""
-"Enter your email address and we'll send you a link to reset your password."
+msgid "Enter your email address and we'll send you a link to reset your password."
 msgstr "Введите свой email, и мы отправим вам ссылку для сброса пароля."
 
 #: app/templates/auth/forgot_password.html:15
@@ -2493,17 +2475,17 @@ msgstr "Что-то пошло не так. Попробуйте ещё раз."
 
 #: app/templates/auth/settings.html:84
 msgid ""
-"Are you sure you want to regenerate your API key? The current key will stop "
-"working immediately."
+"Are you sure you want to regenerate your API key? The current key will "
+"stop working immediately."
 msgstr ""
-"Вы уверены, что хотите создать новый API-ключ? Текущий ключ сразу перестанет"
-" работать."
+"Вы уверены, что хотите создать новый API-ключ? Текущий ключ сразу "
+"перестанет работать."
 
 #: app/templates/auth/settings.html:85
 msgid ""
-"Are you sure you want to revoke your API key? This action cannot be undone."
-msgstr ""
-"Вы уверены, что хотите отозвать API-ключ? Это действие нельзя отменить."
+"Are you sure you want to revoke your API key? This action cannot be "
+"undone."
+msgstr "Вы уверены, что хотите отозвать API-ключ? Это действие нельзя отменить."
 
 #: app/templates/auth/settings.html:86
 msgid "Please enter an API token"
@@ -2523,19 +2505,19 @@ msgstr "API-ключ действителен!"
 
 #: app/templates/auth/settings.html:89
 msgid ""
-"Regenerate the Home Assistant key? Home Assistant will ask for the new key "
-"before it updates again."
+"Regenerate the Home Assistant key? Home Assistant will ask for the new "
+"key before it updates again."
 msgstr ""
 "Создать ключ Home Assistant заново? Home Assistant запросит новый ключ, "
 "прежде чем снова обновиться."
 
 #: app/templates/auth/settings.html:90
 msgid ""
-"Revoke the Home Assistant key? Home Assistant will stop updating until you "
-"create a new one."
+"Revoke the Home Assistant key? Home Assistant will stop updating until "
+"you create a new one."
 msgstr ""
-"Отозвать ключ Home Assistant? Home Assistant перестанет обновляться, пока вы"
-" не создадите новый."
+"Отозвать ключ Home Assistant? Home Assistant перестанет обновляться, пока"
+" вы не создадите новый."
 
 #: app/templates/auth/settings.html:305
 msgid "Checking..."
@@ -2643,8 +2625,8 @@ msgstr "Участник с"
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
-"Your account can see the data but cannot change it. Ask an administrator if "
-"you need more access."
+"Your account can see the data but cannot change it. Ask an administrator "
+"if you need more access."
 msgstr ""
 "Ваша учётная запись видит данные, но не может их изменять. Обратитесь к "
 "администратору, если нужен более широкий доступ."
@@ -2654,8 +2636,8 @@ msgid ""
 "Your account can record fuel fill-ups and charging sessions. Ask an "
 "administrator if you need more access."
 msgstr ""
-"Ваша учётная запись может записывать заправки и зарядные сессии. Обратитесь "
-"к администратору, если нужен более широкий доступ."
+"Ваша учётная запись может записывать заправки и зарядные сессии. "
+"Обратитесь к администратору, если нужен более широкий доступ."
 
 #: app/templates/auth/settings/_account.html:23
 msgid "Your name"
@@ -2667,7 +2649,8 @@ msgstr "Сохранить имя"
 
 #: app/templates/auth/settings/_account.html:28
 msgid ""
-"Shown in the greeting and the sidebar. You still sign in with your username."
+"Shown in the greeting and the sidebar. You still sign in with your "
+"username."
 msgstr ""
 "Отображается в приветствии и на боковой панели. Входить вы по-прежнему "
 "будете по имени пользователя."
@@ -2773,8 +2756,9 @@ msgid ""
 "Generate an API key to access May programmatically. You can use it to "
 "integrate with other applications or build your own tools."
 msgstr ""
-"Создайте ключ API для программного доступа к May. Его можно использовать для"
-" интеграции с другими приложениями или создания собственных инструментов."
+"Создайте ключ API для программного доступа к May. Его можно использовать "
+"для интеграции с другими приложениями или создания собственных "
+"инструментов."
 
 #: app/templates/auth/settings/_api.html:31
 msgid "Generate API Key"
@@ -2787,8 +2771,8 @@ msgstr "Ключ API создан"
 #: app/templates/auth/settings/_api.html:40
 msgid "Copy your API key now. For security, it won't be shown in full again."
 msgstr ""
-"Скопируйте ключ API сейчас. В целях безопасности он больше не будет показан "
-"полностью."
+"Скопируйте ключ API сейчас. В целях безопасности он больше не будет "
+"показан полностью."
 
 #: app/templates/auth/settings/_api.html:47
 msgid "Done"
@@ -2805,8 +2789,8 @@ msgstr "Резервное копирование по расписанию"
 #: app/templates/auth/settings/_backups.html:5
 msgid "Full backups made automatically and kept on this server"
 msgstr ""
-"Полные резервные копии, которые создаются автоматически и хранятся на этом "
-"сервере"
+"Полные резервные копии, которые создаются автоматически и хранятся на "
+"этом сервере"
 
 #: app/templates/auth/settings/_backups.html:11
 #: app/templates/recurring/form.html:46
@@ -2831,11 +2815,11 @@ msgstr "Сколько копий хранить"
 
 #: app/templates/auth/settings/_backups.html:21
 msgid ""
-"Applies to every account. Each copy includes all uploaded files, so keeping "
-"more copies uses more disk space."
+"Applies to every account. Each copy includes all uploaded files, so "
+"keeping more copies uses more disk space."
 msgstr ""
-"Действует для всех учётных записей. Каждая копия содержит все загруженные "
-"файлы, поэтому чем больше копий, тем больше места на диске они занимают."
+"Действует для всех учётных записей. Каждая копия содержит все загруженные"
+" файлы, поэтому чем больше копий, тем больше места на диске они занимают."
 
 #: app/templates/auth/settings/_backups.html:22
 msgid "Save Schedule"
@@ -2861,16 +2845,16 @@ msgstr "Резервных копий пока нет. Первая будет �
 #: app/templates/auth/settings/_backups.html:42
 msgid "Your account has no vehicles or fuel stations of its own to back up."
 msgstr ""
-"В вашей учётной записи нет собственных транспортных средств или заправочных "
-"станций для копирования."
+"В вашей учётной записи нет собственных транспортных средств или "
+"заправочных станций для копирования."
 
 #: app/templates/auth/settings/_backups.html:45
 msgid ""
-"A copy on this server does not protect against a failed disk. Download one "
-"now and then and keep it somewhere else."
+"A copy on this server does not protect against a failed disk. Download "
+"one now and then and keep it somewhere else."
 msgstr ""
-"Копия на этом сервере не защитит от сбоя диска. Время от времени скачивайте "
-"копию и храните её в другом месте."
+"Копия на этом сервере не защитит от сбоя диска. Время от времени "
+"скачивайте копию и храните её в другом месте."
 
 #: app/templates/auth/settings/_branding.html:9
 msgid "Application Branding"
@@ -2949,8 +2933,8 @@ msgid ""
 "Download all data and files (images, documents, attachments) as a ZIP "
 "archive"
 msgstr ""
-"Скачайте все данные и файлы (изображения, документы, вложения) в виде архива"
-" ZIP"
+"Скачайте все данные и файлы (изображения, документы, вложения) в виде "
+"архива ZIP"
 
 #: app/templates/auth/settings/_data.html:23
 msgid "Download ZIP"
@@ -2977,8 +2961,8 @@ msgid ""
 "Download all your vehicles, fuel logs, and expenses as CSV files (ZIP "
 "archive)"
 msgstr ""
-"Скачайте все свои автомобили, заправки и расходы в виде файлов CSV (архив "
-"ZIP)"
+"Скачайте все свои автомобили, заправки и расходы в виде файлов CSV (архив"
+" ZIP)"
 
 #: app/templates/auth/settings/_data.html:37
 msgid "Download CSV"
@@ -3018,10 +3002,8 @@ msgid "CSV Import"
 msgstr "Импорт CSV"
 
 #: app/templates/auth/settings/_data.html:54
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file"
-msgstr ""
-"Импорт заправок, расходов, поездок или зарядных сессий из любого файла CSV"
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file"
+msgstr "Импорт заправок, расходов, поездок или зарядных сессий из любого файла CSV"
 
 #: app/templates/auth/settings/_data.html:61
 msgid "Import from Hammond SQLite database (.db file)"
@@ -3121,8 +3103,7 @@ msgstr "DVLA"
 #: app/templates/auth/settings/_integrations.html:79
 #: app/templates/auth/settings/_integrations.html:268
 msgid "Look up UK vehicle MOT and tax status"
-msgstr ""
-"Проверка статуса техосмотра (MOT) и налога для автомобилей Великобритании"
+msgstr "Проверка статуса техосмотра (MOT) и налога для автомобилей Великобритании"
 
 #: app/templates/auth/settings/_integrations.html:80
 #: app/templates/auth/settings/_integrations.html:82
@@ -3165,11 +3146,11 @@ msgstr "Подпишитесь на свои напоминания в любо�
 
 #: app/templates/auth/settings/_integrations.html:94
 msgid ""
-"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any other "
-"calendar app that supports iCal subscriptions."
+"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any "
+"other calendar app that supports iCal subscriptions."
 msgstr ""
-"Добавьте этот календарь в Apple Calendar, Google Calendar, Outlook или любое"
-" другое приложение, поддерживающее подписки iCal."
+"Добавьте этот календарь в Apple Calendar, Google Calendar, Outlook или "
+"любое другое приложение, поддерживающее подписки iCal."
 
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Webcal URL"
@@ -3178,8 +3159,8 @@ msgstr "URL webcal"
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Use this URL for most calendar apps (Apple Calendar, Outlook, etc.)"
 msgstr ""
-"Используйте этот URL для большинства календарных приложений (Apple Calendar,"
-" Outlook и др.)"
+"Используйте этот URL для большинства календарных приложений (Apple "
+"Calendar, Outlook и др.)"
 
 #: app/templates/auth/settings/_integrations.html:97
 msgid "HTTPS URL"
@@ -3211,8 +3192,7 @@ msgstr "Пользовательские напоминания"
 
 #: app/templates/auth/settings/_integrations.html:112
 msgid "Generate an API key in the API section to enable calendar integration."
-msgstr ""
-"Создайте ключ API в разделе API, чтобы включить интеграцию с календарём."
+msgstr "Создайте ключ API в разделе API, чтобы включить интеграцию с календарём."
 
 #: app/templates/auth/settings/_integrations.html:121
 msgid ""
@@ -3244,8 +3224,8 @@ msgid ""
 "This key can only read your vehicles and log fuel. It cannot change or "
 "delete anything else."
 msgstr ""
-"Этот ключ может только читать ваши автомобили и записывать заправки. Больше "
-"он ничего не может изменить или удалить."
+"Этот ключ может только читать ваши автомобили и записывать заправки. "
+"Больше он ничего не может изменить или удалить."
 
 #: app/templates/auth/settings/_integrations.html:132
 #: app/templates/auth/settings/_integrations.html:179
@@ -3269,10 +3249,8 @@ msgid "Install the integration"
 msgstr "Установите интеграцию"
 
 #: app/templates/auth/settings/_integrations.html:160
-msgid ""
-"Opens your Home Assistant and adds the OdoDash integration through HACS."
-msgstr ""
-"Открывает ваш Home Assistant и добавляет интеграцию OdoDash через HACS."
+msgid "Opens your Home Assistant and adds the OdoDash integration through HACS."
+msgstr "Открывает ваш Home Assistant и добавляет интеграцию OdoDash через HACS."
 
 #: app/templates/auth/settings/_integrations.html:164
 msgid "Add to Home Assistant"
@@ -3345,11 +3323,11 @@ msgstr "Сводная информация"
 
 #: app/templates/auth/settings/_integrations.html:222
 msgid ""
-"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, and "
-"it is saved as a fuel log."
+"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, "
+"and it is saved as a fuel log."
 msgstr ""
-"Отправьте боту заправку одной строкой, например 40L 4800tk 45230km, и она "
-"сохранится как запись о топливе."
+"Отправьте боту заправку одной строкой, например 40L 4800tk 45230km, и она"
+" сохранится как запись о топливе."
 
 #: app/templates/auth/settings/_integrations.html:228
 msgid "Your account is connected to Telegram."
@@ -3410,9 +3388,9 @@ msgid ""
 "automatic population of vehicle information when adding new vehicles."
 msgstr ""
 "Сервис DVLA Vehicle Enquiry позволяет проверять статус техосмотра (MOT), "
-"налоговый статус и данные автомобилей, зарегистрированных в Великобритании. "
-"Это позволяет автоматически заполнять информацию при добавлении новых "
-"автомобилей."
+"налоговый статус и данные автомобилей, зарегистрированных в "
+"Великобритании. Это позволяет автоматически заполнять информацию при "
+"добавлении новых автомобилей."
 
 #: app/templates/auth/settings/_integrations.html:274
 msgid "How to get an API key"
@@ -3463,13 +3441,13 @@ msgstr "Синхронизация данных Tesla через Tessie"
 
 #: app/templates/auth/settings/_integrations.html:302
 msgid ""
-"Tessie allows you to automatically sync odometer readings, battery level, "
-"and range from your Tesla vehicles. When enabled for a vehicle, odometer "
-"tracking becomes automatic."
+"Tessie allows you to automatically sync odometer readings, battery level,"
+" and range from your Tesla vehicles. When enabled for a vehicle, odometer"
+" tracking becomes automatic."
 msgstr ""
-"Tessie позволяет автоматически синхронизировать показания пробега, уровень "
-"заряда и запас хода ваших автомобилей Tesla. Когда эта функция включена для "
-"автомобиля, учёт пробега становится автоматическим."
+"Tessie позволяет автоматически синхронизировать показания пробега, "
+"уровень заряда и запас хода ваших автомобилей Tesla. Когда эта функция "
+"включена для автомобиля, учёт пробега становится автоматическим."
 
 #: app/templates/auth/settings/_integrations.html:303
 msgid "Important"
@@ -3518,14 +3496,14 @@ msgstr "Сохранить настройки Tessie"
 #: app/templates/auth/settings/_integrations.html:335
 msgid ""
 "UK retailers publish forecourt prices under the government fuel price "
-"transparency scheme. May matches your saved stations to those forecourts by "
-"postcode and records the prices, so price history and Cheapest Fuel stay up "
-"to date without manual entry."
+"transparency scheme. May matches your saved stations to those forecourts "
+"by postcode and records the prices, so price history and Cheapest Fuel "
+"stay up to date without manual entry."
 msgstr ""
 "Британские продавцы публикуют цены на заправках в рамках государственной "
 "программы прозрачности цен. May сопоставляет ваши сохранённые станции с "
-"этими заправками по почтовому индексу и записывает цены, поэтому история цен"
-" и самое дешёвое топливо остаются актуальными без ручного ввода."
+"этими заправками по почтовому индексу и записывает цены, поэтому история "
+"цен и самое дешёвое топливо остаются актуальными без ручного ввода."
 
 #: app/templates/auth/settings/_integrations.html:339
 msgid "Before you start"
@@ -3538,8 +3516,8 @@ msgstr "Ключ API не нужен; источники — открытые д
 #: app/templates/auth/settings/_integrations.html:342
 msgid "Give each station a postcode so it can be matched to a forecourt"
 msgstr ""
-"Укажите почтовый индекс для каждой станции, чтобы её можно было сопоставить "
-"с заправкой"
+"Укажите почтовый индекс для каждой станции, чтобы её можно было "
+"сопоставить с заправкой"
 
 #: app/templates/auth/settings/_integrations.html:343
 msgid ""
@@ -3575,8 +3553,8 @@ msgid ""
 "One feed per line. Leave blank to use the built-in list (%(count)s "
 "retailers)."
 msgstr ""
-"По одному источнику в строке. Оставьте пустым, чтобы использовать встроенный"
-" список (%(count)s продавцов)."
+"По одному источнику в строке. Оставьте пустым, чтобы использовать "
+"встроенный список (%(count)s продавцов)."
 
 #: app/templates/auth/settings/_integrations.html:360
 msgid "Save UK Fuel Price Settings"
@@ -3605,8 +3583,8 @@ msgstr "Нет значения по умолчанию"
 
 #: app/templates/auth/settings/_menu.html:33
 msgid ""
-"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging "
-"sessions"
+"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging"
+" sessions"
 msgstr ""
 "Автомобиль, выбираемый по умолчанию при добавлении заправок, расходов, "
 "поездок и сеансов зарядки"
@@ -3727,8 +3705,8 @@ msgstr "Email не настроен. Попросите администрато
 #: app/templates/auth/settings/_notifications.html:61
 msgid "is a simple pub-sub notification service. Enter your topic below."
 msgstr ""
-"— простой сервис уведомлений по модели publish-subscribe. Введите свою тему "
-"ниже."
+"— простой сервис уведомлений по модели publish-subscribe. Введите свою "
+"тему ниже."
 
 #: app/templates/auth/settings/_notifications.html:63
 msgid "ntfy Topic or Server URL"
@@ -3739,8 +3717,8 @@ msgid ""
 "For ntfy.sh, just enter your topic name. For self-hosted, enter the full "
 "URL."
 msgstr ""
-"Для ntfy.sh просто введите название темы. Для самостоятельно размещённого "
-"сервера введите полный URL."
+"Для ntfy.sh просто введите название темы. Для самостоятельно размещённого"
+" сервера введите полный URL."
 
 #: app/templates/auth/settings/_notifications.html:69
 msgid "ntfy Access Token"
@@ -3755,8 +3733,9 @@ msgid ""
 "Optional — only needed for self-hosted ntfy servers with authentication "
 "enabled. Leave blank to keep the saved token."
 msgstr ""
-"Необязательно — нужно только для самостоятельно размещённых серверов ntfy с "
-"включённой аутентификацией. Оставьте пустым, чтобы сохранить текущий токен."
+"Необязательно — нужно только для самостоятельно размещённых серверов ntfy"
+" с включённой аутентификацией. Оставьте пустым, чтобы сохранить текущий "
+"токен."
 
 #: app/templates/auth/settings/_notifications.html:74
 msgid "Remove the saved token"
@@ -3764,8 +3743,7 @@ msgstr "Удалить сохранённый токен"
 
 #: app/templates/auth/settings/_notifications.html:79
 msgid "sends notifications to your devices. Enter your User Key below."
-msgstr ""
-"отправляет уведомления на ваши устройства. Введите свой User Key ниже."
+msgstr "отправляет уведомления на ваши устройства. Введите свой User Key ниже."
 
 #: app/templates/auth/settings/_notifications.html:81
 msgid "Pushover User Key"
@@ -3782,7 +3760,8 @@ msgstr "Напоминания будут отправляться в привя
 #: app/templates/auth/settings/_notifications.html:94
 msgid "Link your Telegram chat under Services to receive reminders there."
 msgstr ""
-"Привяжите чат Telegram в разделе «Сервисы», чтобы получать напоминания там."
+"Привяжите чат Telegram в разделе «Сервисы», чтобы получать напоминания "
+"там."
 
 #: app/templates/auth/settings/_notifications.html:100
 msgid "Notifications will be sent as JSON POST requests to your webhook URL."
@@ -3881,7 +3860,8 @@ msgid ""
 "configuration. Users can set their own topic."
 msgstr ""
 "— бесплатный сервис уведомлений с открытым исходным кодом, не требующий "
-"настройки администратором. Пользователи могут задать свою собственную тему."
+"настройки администратором. Пользователи могут задать свою собственную "
+"тему."
 
 #: app/templates/auth/settings/_notifications.html:181
 msgid "Webhook"
@@ -3889,8 +3869,8 @@ msgstr "Вебхук"
 
 #: app/templates/auth/settings/_notifications.html:182
 msgid ""
-"Webhooks allow users to integrate with any service that accepts HTTP POST "
-"requests (Home Assistant, Discord, Slack, etc.)"
+"Webhooks allow users to integrate with any service that accepts HTTP POST"
+" requests (Home Assistant, Discord, Slack, etc.)"
 msgstr ""
 "Вебхуки позволяют пользователям интегрироваться с любым сервисом, "
 "принимающим HTTP POST-запросы (Home Assistant, Discord, Slack и т. д.)"
@@ -4143,10 +4123,10 @@ msgid "Log Charge"
 msgstr "Записать зарядку"
 
 #: app/templates/components/forms.html:60 app/templates/expenses/form.html:194
-#: app/templates/fuel/form.html:266
-#: app/templates/import/backup_preview.html:75
+#: app/templates/fuel/form.html:266 app/templates/import/backup_preview.html:75
 #: app/templates/import/csv_mapping.html:95
 #: app/templates/maintenance/index.html:94
+#: app/templates/recurring/preview.html:35
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -4186,8 +4166,7 @@ msgstr "Назад к документам"
 
 #: app/templates/documents/form.html:25
 msgid "PDF, images, Word, Excel, text files, or ePub (max 300MB)"
-msgstr ""
-"PDF, изображения, Word, Excel, текстовые файлы или ePub (макс. 300 МБ)"
+msgstr "PDF, изображения, Word, Excel, текстовые файлы или ePub (макс. 300 МБ)"
 
 #: app/templates/documents/form.html:29 app/templates/notes/form.html:37
 #: app/templates/reminders/form.html:40
@@ -4222,14 +4201,13 @@ msgstr "Напомнить перед окончанием срока дейст
 msgid "Days before to remind"
 msgstr "За сколько дней напомнить"
 
-#: app/templates/documents/form.html:78 app/templates/recurring/form.html:108
+#: app/templates/documents/form.html:78 app/templates/recurring/form.html:119
 msgid "Optional notes"
 msgstr "Необязательные заметки"
 
 #: app/templates/documents/form.html:82
 #: app/templates/import/csv_mapping.html:15
-#: app/templates/import/csv_upload.html:10
-#: app/templates/vehicles/view.html:625
+#: app/templates/import/csv_upload.html:10 app/templates/vehicles/view.html:625
 msgid "Upload"
 msgstr "Загрузить"
 
@@ -4262,10 +4240,10 @@ msgid "No documents for this vehicle yet."
 msgstr "Для этого автомобиля пока нет документов."
 
 #: app/templates/documents/index.html:68
-msgid ""
-"Store your vehicle documents, insurance policies, and MOT certificates."
+msgid "Store your vehicle documents, insurance policies, and MOT certificates."
 msgstr ""
-"Храните документы на автомобиль, страховые полисы и сертификаты техосмотра."
+"Храните документы на автомобиль, страховые полисы и сертификаты "
+"техосмотра."
 
 #: app/templates/documents/view.html:16
 msgid "This document has expired!"
@@ -4348,7 +4326,8 @@ msgstr "— нет —"
 #: app/templates/expenses/form.html:153
 msgid "Optional — records the schedule as performed on the expense date"
 msgstr ""
-"Необязательно — отмечает график обслуживания как выполненный на дату расхода"
+"Необязательно — отмечает график обслуживания как выполненный на дату "
+"расхода"
 
 #: app/templates/expenses/form.html:161 app/templates/fuel/form.html:198
 #: app/templates/vehicles/form.html:192
@@ -4527,11 +4506,11 @@ msgstr "Последний пробег"
 
 #: app/templates/fuel/form.html:96
 msgid ""
-"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine "
-"zero reading."
+"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine"
+" zero reading."
 msgstr ""
-"Оставьте пустым, если показание не записано. Введите 0, чтобы подтвердить "
-"фактическое нулевое показание."
+"Оставьте пустым, если показание не записано. Введите 0, чтобы подтвердить"
+" фактическое нулевое показание."
 
 #: app/templates/fuel/form.html:164
 msgid "e.g., Shell, BP"
@@ -4556,12 +4535,13 @@ msgstr "Пробег на этом топливе"
 
 #: app/templates/fuel/form.html:184
 msgid ""
-"Distance run on this fuel since your last fill-up of it. The odometer can’t "
-"tell the fuels apart, so consumption for a dual-fuel vehicle needs this."
+"Distance run on this fuel since your last fill-up of it. The odometer "
+"can’t tell the fuels apart, so consumption for a dual-fuel vehicle needs "
+"this."
 msgstr ""
 "Пробег на этом топливе с момента последней его заправки. Одометр не "
-"различает виды топлива, поэтому для расхода двухтопливного автомобиля нужен "
-"этот показатель."
+"различает виды топлива, поэтому для расхода двухтопливного автомобиля "
+"нужен этот показатель."
 
 #: app/templates/fuel/form.html:191
 msgid "Full tank fill-up"
@@ -4590,8 +4570,8 @@ msgid ""
 "Optional. Sales tax shown on the receipt, already included in the total "
 "cost. Add the amounts together where more than one tax applies."
 msgstr ""
-"Необязательно. Налог, указанный в чеке и уже включённый в общую стоимость. "
-"Если налогов несколько, сложите суммы."
+"Необязательно. Налог, указанный в чеке и уже включённый в общую "
+"стоимость. Если налогов несколько, сложите суммы."
 
 #: app/templates/fuel/form.html:230
 msgid "Missed fill-up (incomplete data)"
@@ -4681,10 +4661,8 @@ msgid "Restore Preview"
 msgstr "Предварительный просмотр восстановления"
 
 #: app/templates/import/backup_preview.html:9
-msgid ""
-"Nothing has been changed yet. This is what will be added to your account."
-msgstr ""
-"Пока ничего не изменено. Вот что будет добавлено в вашу учётную запись."
+msgid "Nothing has been changed yet. This is what will be added to your account."
+msgstr "Пока ничего не изменено. Вот что будет добавлено в вашу учётную запись."
 
 #: app/templates/import/backup_preview.html:12
 msgid "Backup type"
@@ -4737,8 +4715,8 @@ msgid ""
 "Everything in this backup is already in your account. Restoring it will "
 "change nothing."
 msgstr ""
-"Всё из этой резервной копии уже есть в вашей учётной записи. Восстановление "
-"ничего не изменит."
+"Всё из этой резервной копии уже есть в вашей учётной записи. "
+"Восстановление ничего не изменит."
 
 #: app/templates/import/backup_upload.html:8
 #: app/templates/import/csv_upload.html:8
@@ -4757,21 +4735,22 @@ msgstr ""
 
 #: app/templates/import/backup_upload.html:14
 msgid ""
-"The backup is merged into your account. Nothing is deleted or overwritten, "
-"and records that are already here are skipped rather than duplicated. You "
-"will see a summary of what will be added before anything is written."
+"The backup is merged into your account. Nothing is deleted or "
+"overwritten, and records that are already here are skipped rather than "
+"duplicated. You will see a summary of what will be added before anything "
+"is written."
 msgstr ""
-"Резервная копия объединяется с вашей учётной записью. Ничего не удаляется и "
-"не перезаписывается, а записи, которые уже есть, пропускаются, а не "
+"Резервная копия объединяется с вашей учётной записью. Ничего не удаляется"
+" и не перезаписывается, а записи, которые уже есть, пропускаются, а не "
 "дублируются. Перед записью вы увидите сводку того, что будет добавлено."
 
 #: app/templates/import/backup_upload.html:15
 msgid ""
-"Documents, attachments and vehicle images can only be restored from a full "
-"backup ZIP, because a JSON export does not contain the files."
+"Documents, attachments and vehicle images can only be restored from a "
+"full backup ZIP, because a JSON export does not contain the files."
 msgstr ""
-"Документы, вложения и изображения автомобилей можно восстановить только из "
-"полной резервной копии ZIP, поскольку экспорт JSON не содержит файлов."
+"Документы, вложения и изображения автомобилей можно восстановить только "
+"из полной резервной копии ZIP, поскольку экспорт JSON не содержит файлов."
 
 #: app/templates/import/backup_upload.html:22
 msgid "Backup File"
@@ -4782,6 +4761,7 @@ msgid "Accepts may_backup_*.json and may_full_backup_*.zip files."
 msgstr "Принимаются файлы may_backup_*.json и may_full_backup_*.zip."
 
 #: app/templates/import/backup_upload.html:26
+#: app/templates/recurring/form.html:104
 msgid "Next: Preview"
 msgstr "Далее: предпросмотр"
 
@@ -4858,11 +4838,10 @@ msgid "Import from CSV"
 msgstr "Импорт из CSV"
 
 #: app/templates/import/csv_upload.html:9
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file."
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file."
 msgstr ""
-"Импортируйте заправки, расходы, поездки или сеансы зарядки из любого CSV-"
-"файла."
+"Импортируйте заправки, расходы, поездки или сеансы зарядки из любого "
+"CSV-файла."
 
 #: app/templates/import/csv_upload.html:38
 msgid "CSV File"
@@ -4872,13 +4851,11 @@ msgstr "CSV-файл"
 msgid "Next: Map Columns"
 msgstr "Далее: сопоставить столбцы"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "Edit Maintenance Schedule"
 msgstr "Изменить график обслуживания"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "New Maintenance Schedule"
 msgstr "Новый график обслуживания"
 
@@ -4889,8 +4866,7 @@ msgstr "Назад к обслуживанию"
 
 #: app/templates/maintenance/form.html:32 app/templates/recurring/form.html:26
 #: app/templates/stations/form.html:16 app/templates/tires/form.html:22
-#: app/templates/vehicles/form.html:38
-#: app/templates/vehicles/part_form.html:24
+#: app/templates/vehicles/form.html:38 app/templates/vehicles/part_form.html:24
 msgid "Name"
 msgstr "Название"
 
@@ -4921,8 +4897,8 @@ msgstr "Интервал обслуживания"
 
 #: app/templates/maintenance/form.html:64
 msgid ""
-"Set how often this maintenance should be performed. You can set distance, "
-"time, or both."
+"Set how often this maintenance should be performed. You can set distance,"
+" time, or both."
 msgstr ""
 "Укажите, как часто должно выполняться это обслуживание. Можно задать "
 "расстояние, время или оба параметра."
@@ -4961,8 +4937,8 @@ msgstr "например, 12"
 
 #: app/templates/maintenance/form.html:97
 msgid ""
-"This vehicle is metered in engine hours, so its service interval is counted "
-"in hours."
+"This vehicle is metered in engine hours, so its service interval is "
+"counted in hours."
 msgstr ""
 "Этот транспорт учитывается в моточасах, поэтому интервал обслуживания "
 "считается в часах."
@@ -4974,8 +4950,8 @@ msgstr "Последнее выполнение"
 #: app/templates/maintenance/form.html:103
 msgid "When was this maintenance last done? Leave blank if never."
 msgstr ""
-"Когда это обслуживание выполнялось в последний раз? Оставьте пустым, если "
-"ещё не выполнялось."
+"Когда это обслуживание выполнялось в последний раз? Оставьте пустым, если"
+" ещё не выполнялось."
 
 #: app/templates/maintenance/form.html:116
 msgid "e.g., 50000"
@@ -5011,11 +4987,12 @@ msgstr "Истории обслуживания пока нет."
 
 #: app/templates/maintenance/history.html:70
 msgid ""
-"History includes recorded completions and the latest saved service details. "
-"Earlier overwritten details cannot be recovered."
+"History includes recorded completions and the latest saved service "
+"details. Earlier overwritten details cannot be recovered."
 msgstr ""
-"История включает зарегистрированные работы и последние сохранённые сведения "
-"об обслуживании. Ранее перезаписанные данные восстановить невозможно."
+"История включает зарегистрированные работы и последние сохранённые "
+"сведения об обслуживании. Ранее перезаписанные данные восстановить "
+"невозможно."
 
 #: app/templates/maintenance/index.html:10
 msgid "Set up recurring maintenance with automatic reminders"
@@ -5057,8 +5034,7 @@ msgstr "Графиков обслуживания нет"
 
 #: app/templates/maintenance/index.html:58
 msgid "Set up recurring maintenance reminders for your vehicles."
-msgstr ""
-"Настройте регулярные напоминания об обслуживании для своих автомобилей."
+msgstr "Настройте регулярные напоминания об обслуживании для своих автомобилей."
 
 #: app/templates/maintenance/index.html:59
 msgid "Add Maintenance Schedule"
@@ -5110,10 +5086,11 @@ msgstr "Что произошло?"
 
 #: app/templates/notes/index.html:11
 msgid ""
-"Record events and observations that don't fit fuel, expenses or maintenance"
+"Record events and observations that don't fit fuel, expenses or "
+"maintenance"
 msgstr ""
-"Записывайте события и наблюдения, не относящиеся к заправкам, расходам или "
-"обслуживанию"
+"Записывайте события и наблюдения, не относящиеся к заправкам, расходам "
+"или обслуживанию"
 
 #: app/templates/notes/index.html:79
 msgid "Delete this note?"
@@ -5223,15 +5200,28 @@ msgstr "Следующий срок"
 msgid "Remind days before"
 msgstr "Напомнить за (дней)"
 
-#: app/templates/recurring/form.html:104
+#: app/templates/recurring/form.html:105
+msgid "Past payments"
+msgstr "Прошлые платежи"
+
+#: app/templates/recurring/form.html:107
+msgid "Start with the next payment"
+msgstr "Начать со следующего платежа"
+
+#: app/templates/recurring/form.html:109 app/templates/recurring/preview.html:3
+msgid "Choose past payments to add"
+msgstr "Выбрать прошлые платежи для добавления"
+
+#: app/templates/recurring/form.html:115
 msgid "Auto-create expense when due"
 msgstr "Автоматически создавать расход при наступлении срока"
 
-#: app/templates/recurring/form.html:112 app/templates/recurring/index.html:12
+#: app/templates/recurring/form.html:123 app/templates/recurring/index.html:12
+#: app/templates/recurring/preview.html:36
 msgid "Add Recurring"
 msgstr "Добавить регулярный расход"
 
-#: app/templates/recurring/form.html:113
+#: app/templates/recurring/form.html:124
 msgid "Delete this recurring expense?"
 msgstr "Удалить этот регулярный расход?"
 
@@ -5244,6 +5234,7 @@ msgid "Inactive"
 msgstr "Неактивен"
 
 #: app/templates/recurring/index.html:35
+#: app/templates/recurring/preview.html:33
 msgid "Next due"
 msgstr "Следующий срок"
 
@@ -5264,11 +5255,23 @@ msgid "No recurring expenses"
 msgstr "Регулярных расходов нет"
 
 #: app/templates/recurring/index.html:58
-msgid ""
-"Set up recurring expenses like insurance, road tax, or parking permits."
+msgid "Set up recurring expenses like insurance, road tax, or parking permits."
 msgstr ""
-"Настройте регулярные расходы, такие как страховка, транспортный налог или "
-"парковочные разрешения."
+"Настройте регулярные расходы, такие как страховка, транспортный налог или"
+" парковочные разрешения."
+
+#: app/templates/recurring/preview.html:10
+#, python-format
+msgid "Add %(count)s payments · %(total)s"
+msgstr "Добавить платежи (%(count)s) · %(total)s"
+
+#: app/templates/recurring/preview.html:20
+msgid "Select year"
+msgstr "Выбрать год"
+
+#: app/templates/recurring/preview.html:27
+msgid "Possible match"
+msgstr "Возможное совпадение"
 
 #: app/templates/reminders/_reminder_row.html:11
 msgid "Mark as not completed"
@@ -5373,10 +5376,8 @@ msgid "Get started by adding a reminder for your vehicle."
 msgstr "Начните с добавления напоминания для своего автомобиля."
 
 #: app/templates/search/index.html:36
-msgid ""
-"Find expenses, fuel logs, documents, notes, trips, and charging sessions"
-msgstr ""
-"Поиск расходов, заправок, документов, заметок, поездок и сеансов зарядки"
+msgid "Find expenses, fuel logs, documents, notes, trips, and charging sessions"
+msgstr "Поиск расходов, заправок, документов, заметок, поездок и сеансов зарядки"
 
 #: app/templates/search/index.html:39
 msgid "Search term"
@@ -5411,8 +5412,7 @@ msgstr "Нет результатов"
 msgid "Try a different search term or a wider date range."
 msgstr "Попробуйте другой поисковый запрос или более широкий диапазон дат."
 
-#: app/templates/stations/cheapest.html:8
-#: app/templates/stations/prices.html:14
+#: app/templates/stations/cheapest.html:8 app/templates/stations/prices.html:14
 msgid "Back to stations"
 msgstr "Назад к заправкам"
 
@@ -5425,8 +5425,8 @@ msgstr "Заправки в порядке актуальности сообщё
 msgid "Add a Station"
 msgstr "Добавить заправку"
 
-#: app/templates/stations/cheapest.html:27
-#: app/templates/stations/index.html:32 app/templates/stations/prices.html:15
+#: app/templates/stations/cheapest.html:27 app/templates/stations/index.html:32
+#: app/templates/stations/prices.html:15
 msgid "No address"
 msgstr "Адрес не указан"
 
@@ -5440,8 +5440,7 @@ msgstr "Данные о ценах отсутствуют"
 
 #: app/templates/stations/cheapest.html:45
 msgid "Prices are automatically tracked when you log fuel at saved stations."
-msgstr ""
-"Цены отслеживаются автоматически при заправке на сохранённых станциях."
+msgstr "Цены отслеживаются автоматически при заправке на сохранённых станциях."
 
 #: app/templates/stations/form.html:4 app/templates/stations/form.html:9
 msgid "Edit Fuel Station"
@@ -5524,8 +5523,7 @@ msgstr "Заправочных станций нет"
 
 #: app/templates/stations/index.html:48
 msgid "Save your favorite stations for quick access when logging fuel."
-msgstr ""
-"Сохраните избранные заправки для быстрого доступа при записи заправок."
+msgstr "Сохраните избранные заправки для быстрого доступа при записи заправок."
 
 #: app/templates/stations/prices.html:58
 msgid "Delete this price entry? This cannot be undone."
@@ -5609,8 +5607,8 @@ msgstr "Дата покупки"
 
 #: app/templates/tires/form.html:69
 msgid ""
-"Optional. Kept for reference; the distance covered comes from when the set "
-"is on the vehicle."
+"Optional. Kept for reference; the distance covered comes from when the "
+"set is on the vehicle."
 msgstr ""
 "Необязательно. Хранится для справки; пройденное расстояние считается за "
 "время, пока комплект стоит на автомобиле."
@@ -5624,8 +5622,8 @@ msgid ""
 "Track each set of tires on and off the vehicle, and the distance it has "
 "covered"
 msgstr ""
-"Отслеживайте установку и снятие каждого комплекта шин и пройденное на нём "
-"расстояние"
+"Отслеживайте установку и снятие каждого комплекта шин и пройденное на нём"
+" расстояние"
 
 #: app/templates/tires/index.html:27
 msgid "Fitted"
@@ -5695,8 +5693,8 @@ msgstr "Нет комплектов шин"
 #: app/templates/tires/index.html:129
 msgid "Add a set of tires to track when it goes on and off the vehicle."
 msgstr ""
-"Добавьте комплект шин, чтобы отслеживать, когда он ставится на автомобиль и "
-"снимается."
+"Добавьте комплект шин, чтобы отслеживать, когда он ставится на автомобиль"
+" и снимается."
 
 #: app/templates/trips/form.html:6 app/templates/trips/form.html:17
 msgid "Edit Trip"
@@ -5988,8 +5986,8 @@ msgid ""
 "Optional. Use for vehicles with a secondary fluid to track, e.g. AdBlue "
 "alongside Diesel."
 msgstr ""
-"Необязательно. Используйте для автомобилей с дополнительной отслеживаемой "
-"жидкостью, например AdBlue наряду с дизелем."
+"Необязательно. Используйте для автомобилей с дополнительной отслеживаемой"
+" жидкостью, например AdBlue наряду с дизелем."
 
 #: app/templates/vehicles/form.html:106
 msgid "Tank Capacity (L)"
@@ -6017,8 +6015,8 @@ msgstr "Использовать значение по умолчанию из �
 
 #: app/templates/vehicles/form.html:130
 msgid ""
-"Override the odometer unit for this vehicle. Useful when you have vehicles "
-"with different odometer units."
+"Override the odometer unit for this vehicle. Useful when you have "
+"vehicles with different odometer units."
 msgstr ""
 "Переопределите единицу пробега для этого автомобиля. Полезно, если у вас "
 "есть автомобили с разными единицами измерения пробега."
@@ -6029,11 +6027,11 @@ msgstr "Начальное показание счётчика"
 
 #: app/templates/vehicles/form.html:132
 msgid ""
-"Optional reading when cost tracking began, in the vehicle’s odometer unit or"
-" engine hours."
+"Optional reading when cost tracking began, in the vehicle’s odometer unit"
+" or engine hours."
 msgstr ""
-"Необязательное показание на момент начала учёта затрат в единицах одометра "
-"автомобиля или в моточасах."
+"Необязательное показание на момент начала учёта затрат в единицах "
+"одометра автомобиля или в моточасах."
 
 #: app/templates/vehicles/form.html:142
 msgid "Vehicle Image"
@@ -6044,8 +6042,7 @@ msgid "Active (show in lists and calculations)"
 msgstr "Активен (отображается в списках и расчётах)"
 
 #: app/templates/vehicles/form.html:160
-msgid ""
-"Shared — all users on this instance can view and log against this vehicle"
+msgid "Shared — all users on this instance can view and log against this vehicle"
 msgstr ""
 "Общий доступ — все пользователи этого экземпляра могут просматривать и "
 "вносить записи по этому автомобилю"
@@ -6055,8 +6052,8 @@ msgid ""
 "Link this vehicle to Tessie for automatic odometer and battery tracking. "
 "When enabled, manual odometer entry will be disabled."
 msgstr ""
-"Свяжите этот автомобиль с Tessie для автоматического учёта пробега и заряда "
-"батареи. При включении ручной ввод пробега будет отключён."
+"Свяжите этот автомобиль с Tessie для автоматического учёта пробега и "
+"заряда батареи. При включении ручной ввод пробега будет отключён."
 
 #: app/templates/vehicles/form.html:170
 msgid "Tessie VIN"
@@ -6099,8 +6096,8 @@ msgstr "Добавить характеристику"
 
 #: app/templates/vehicles/form.html:208
 msgid ""
-"Set a yearly distance limit to track progress — useful for leasing contracts"
-" or insurance policies."
+"Set a yearly distance limit to track progress — useful for leasing "
+"contracts or insurance policies."
 msgstr ""
 "Задайте годовой лимит пробега для отслеживания — полезно для договоров "
 "лизинга или страховых полисов."
@@ -6391,7 +6388,8 @@ msgstr "Добавить зарядку"
 
 #: app/templates/vehicles/view.html:82
 msgid ""
-"This vehicle is archived. It won't appear in regular lists or calculations."
+"This vehicle is archived. It won't appear in regular lists or "
+"calculations."
 msgstr ""
 "Этот автомобиль в архиве. Он не будет отображаться в обычных списках и "
 "расчётах."
@@ -6435,10 +6433,11 @@ msgstr "Пропущенная заправка в диапазоне не по�
 #: app/templates/vehicles/view.html:141
 msgid ""
 "Consumption can’t be worked out until the distance run on each fuel is "
-"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-ups."
+"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-"
+"ups."
 msgstr ""
-"Расход нельзя рассчитать, пока не записан пробег на каждом виде топлива — "
-"одометр не отличает бензин от газа. Добавьте его к заправкам."
+"Расход нельзя рассчитать, пока не записан пробег на каждом виде топлива —"
+" одометр не отличает бензин от газа. Добавьте его к заправкам."
 
 #: app/templates/vehicles/view.html:143
 msgid "Not enough distance or fuel data yet to calculate this."
@@ -6671,8 +6670,8 @@ msgid ""
 "Archived vehicles won't appear in regular lists or calculations. You can "
 "restore them later."
 msgstr ""
-"Архивные автомобили не отображаются в обычных списках и расчётах. Их можно "
-"восстановить позже."
+"Архивные автомобили не отображаются в обычных списках и расчётах. Их "
+"можно восстановить позже."
 
 #: app/templates/vehicles/view.html:687
 msgid "Restore this vehicle"
@@ -6680,10 +6679,11 @@ msgstr "Восстановить этот автомобиль"
 
 #: app/templates/vehicles/view.html:688
 msgid ""
-"Restore this vehicle to make it active again and include it in calculations."
+"Restore this vehicle to make it active again and include it in "
+"calculations."
 msgstr ""
-"Восстановите этот автомобиль, чтобы снова сделать его активным и учитывать в"
-" расчётах."
+"Восстановите этот автомобиль, чтобы снова сделать его активным и "
+"учитывать в расчётах."
 
 #: app/templates/vehicles/view.html:694
 msgid "Archive Vehicle"
@@ -6699,15 +6699,16 @@ msgstr "Удалить этот автомобиль"
 
 #: app/templates/vehicles/view.html:706
 msgid ""
-"Once you delete a vehicle, there is no going back. This will also delete all"
-" associated fuel logs and expenses."
+"Once you delete a vehicle, there is no going back. This will also delete "
+"all associated fuel logs and expenses."
 msgstr ""
 "После удаления автомобиля отменить это действие будет невозможно. Также "
 "будут удалены все связанные записи о заправках и расходах."
 
 #: app/templates/vehicles/view.html:709
 msgid ""
-"Are you sure you want to delete this vehicle? This action cannot be undone."
+"Are you sure you want to delete this vehicle? This action cannot be "
+"undone."
 msgstr ""
 "Вы уверены, что хотите удалить этот автомобиль? Это действие нельзя "
 "отменить."
@@ -6718,8 +6719,8 @@ msgstr "Удалить автомобиль"
 
 #: app/templates/vehicles/view.html:926
 msgid ""
-"Not enough data to show consumption trend. Add more fuel logs with full tank"
-" fills."
+"Not enough data to show consumption trend. Add more fuel logs with full "
+"tank fills."
 msgstr ""
 "Недостаточно данных для отображения динамики расхода. Добавьте больше "
 "заправок с полным баком."

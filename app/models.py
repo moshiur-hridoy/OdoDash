@@ -2107,25 +2107,25 @@ class RecurringExpense(db.Model):
     vehicle = db.relationship('Vehicle', backref=db.backref('recurring_expenses', lazy='dynamic', cascade='all, delete-orphan'))
     user = db.relationship('User', backref=db.backref('recurring_expenses', lazy='dynamic'))
 
-    def calculate_next_due(self):
-        """Calculate next due date based on frequency"""
-        from datetime import date
+    def following_date(self, period):
+        """Advance one period, restoring the original day after shorter months."""
         from dateutil.relativedelta import relativedelta
 
-        base_date = self.last_generated or self.start_date
+        if self.frequency in ('weekly', 'biweekly'):
+            return period + timedelta(weeks=1 if self.frequency == 'weekly' else 2)
+        months = {'monthly': 1, 'quarterly': 3, 'biannual': 6, 'yearly': 12}
+        if self.frequency in months:
+            return period + relativedelta(months=months[self.frequency], day=self.start_date.day)
+        raise ValueError('Unknown recurrence frequency')
 
-        if self.frequency == 'weekly':
-            self.next_due = base_date + relativedelta(weeks=1)
-        elif self.frequency == 'biweekly':
-            self.next_due = base_date + relativedelta(weeks=2)
-        elif self.frequency == 'monthly':
-            self.next_due = base_date + relativedelta(months=1)
-        elif self.frequency == 'quarterly':
-            self.next_due = base_date + relativedelta(months=3)
-        elif self.frequency == 'biannual':
-            self.next_due = base_date + relativedelta(months=6)
-        elif self.frequency == 'yearly':
-            self.next_due = base_date + relativedelta(years=1)
+    def calculate_next_due(self):
+        """Update a saved schedule after generating its current occurrence."""
+        try:
+            self.next_due = self.following_date(self.last_generated or self.start_date)
+        except ValueError:
+            # Older schedules may contain an unknown frequency. Let the
+            # processor's non-advancing-date guard stop that catch-up run.
+            return
 
         # Check if past end date
         if self.end_date and self.next_due > self.end_date:

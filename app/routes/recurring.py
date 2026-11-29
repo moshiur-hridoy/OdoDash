@@ -1,11 +1,15 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from math import isfinite
+
+from itsdangerous import BadData, URLSafeTimedSerializer
+from flask import abort, current_app, Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from flask_babel import gettext as _
 from app import db
 from app.utils import parse_decimal
 from app.models import RecurringExpense, Vehicle, EXPENSE_CATEGORIES
 from app.routes.expenses import _known_vendors
-from app.services.recurring_processor import generate_expense_for_period
+from app.services.recurring_processor import expense_for_date, generate_expense_for_period
+from app.services.recurring_history import split_schedule, possible_matches, match_signature
 from datetime import date
 
 bp = Blueprint('recurring', __name__, url_prefix='/recurring')
@@ -51,23 +55,55 @@ def new():
         if not request.form.get('start_date'):
             flash(_('Please choose a start date.'), 'error')
             return redirect(url_for('recurring.new'))
-        start_date = date.fromisoformat(request.form['start_date'])
-        next_due = start_date
+        try:
+            start_date = date.fromisoformat(request.form['start_date'])
+            amount = parse_decimal(request.form.get('amount'))
+            frequency = request.form['frequency']
+            category = request.form['category']
+            if frequency not in ('weekly', 'biweekly', 'monthly', 'quarterly', 'biannual', 'yearly'):
+                raise ValueError
+            if category not in dict(EXPENSE_CATEGORIES) or (amount is not None and
+                    (not isfinite(amount) or amount < 0)):
+                raise ValueError
+            reminder = int(request.form.get('remind_days_before', 7))
+        except (ValueError, OverflowError):
+            return _('Invalid data submitted. Please check the date and amount fields.'), 400
 
-        recurring = RecurringExpense(
-            vehicle_id=vehicle_id,
-            user_id=current_user.id,
-            name=request.form['name'],
-            category=request.form['category'],
-            frequency=request.form['frequency'],
-            amount=parse_decimal(request.form['amount']) if request.form.get('amount') else None,
-            vendor=request.form.get('vendor'),
-            start_date=start_date,
-            next_due=next_due,
-            description=request.form.get('description'),
-            auto_create=request.form.get('auto_create') == 'on',
-            notify_before_days=int(request.form.get('remind_days_before', 7))
-        )
+        values = dict(vehicle_id=vehicle.id, user_id=current_user.id, name=request.form['name'],
+                      category=category, frequency=frequency, amount=amount,
+                      vendor=request.form.get('vendor'), description=request.form.get('description'),
+                      auto_create=request.form.get('auto_create') == 'on', notify_before_days=reminder)
+        recurring = RecurringExpense(**values, start_date=start_date)
+        past, recurring.next_due = split_schedule(recurring, date.today())
+        action = request.form.get('history_action', 'skip')
+        if action not in ('skip', 'preview', 'confirm'):
+            abort(400)
+        if action != 'skip':
+            if not past or amount is None:
+                return _('Invalid data submitted. Please check the date and amount fields.'), 400
+            if action == 'confirm':
+                # Serialize confirmations for a vehicle before rechecking matches,
+                # including on SQLite where SELECT FOR UPDATE is ignored.
+                db.session.execute(db.update(Vehicle).where(Vehicle.id == vehicle.id).values(id=vehicle.id))
+            matches = possible_matches(recurring, past)
+            signer = URLSafeTimedSerializer(current_app.secret_key, salt='new-recurring-history')
+            state = [values, start_date.isoformat(), recurring.next_due.isoformat(), match_signature(matches)]
+            if action == 'preview':
+                return render_template('recurring/preview.html', recurring=recurring, past=past,
+                                       matches=matches, token=signer.dumps(state), vehicle=vehicle)
+            try:
+                reviewed = signer.loads(request.form.get('preview_token', ''), max_age=3600)
+            except BadData:
+                abort(400)
+            if reviewed != state:
+                return _('The preview has changed. Please start again.'), 409
+            selected = set(request.form.getlist('payment_date'))
+            eligible = {day.isoformat(): day for day in past}
+            if not selected or not selected.issubset(eligible):
+                abort(400)
+            dates = sorted(eligible[value] for value in selected)
+            db.session.add_all(expense_for_date(recurring, day) for day in dates)
+            recurring.last_generated = dates[-1]
 
         db.session.add(recurring)
         db.session.commit()
@@ -79,7 +115,7 @@ def new():
                          vehicles=vehicles,
                          categories=EXPENSE_CATEGORIES,
                          known_vendors=_known_vendors([v.id for v in vehicles]),
-                         selected_vehicle=request.args.get('vehicle'))
+                         selected_vehicle=request.args.get('vehicle'), today=date.today())
 
 
 @bp.route('/<int:recurring_id>/edit', methods=['GET', 'POST'])

@@ -7,15 +7,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 23:38+0600\n"
+"POT-Creation-Date: 2026-11-29 13:22-0400\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: da <LL@li.org>\n"
 "Language: da\n"
+"Language-Team: da <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: app/models.py:60
@@ -38,8 +38,7 @@ msgstr "Fuld adgang til de køretøjer og data, som denne konto kan se."
 msgid ""
 "Can record fuel fill-ups and charging sessions. Everything else is read-"
 "only."
-msgstr ""
-"Kan registrere tankninger og opladninger. Alt andet er skrivebeskyttet."
+msgstr "Kan registrere tankninger og opladninger. Alt andet er skrivebeskyttet."
 
 #: app/models.py:68
 msgid "Read-only. Can see the data but cannot change anything."
@@ -594,9 +593,9 @@ msgstr "Adgangskoden skal indeholde mindst ét lille bogstav"
 msgid "Password must contain at least one digit"
 msgstr "Adgangskoden skal indeholde mindst ét ciffer"
 
-#: app/routes/allowance.py:62 app/routes/expenses.py:257
-#: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/allowance.py:62 app/routes/expenses.py:257 app/routes/fuel.py:223
+#: app/routes/fuel.py:635 app/routes/notes.py:44 app/routes/reminders.py:70
+#: app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "Tilføj venligst et køretøj først"
@@ -632,6 +631,7 @@ msgid "Access denied"
 msgstr "Adgang nægtet"
 
 #: app/routes/allowance.py:86 app/routes/allowance.py:121
+#: app/routes/recurring.py:70 app/routes/recurring.py:83
 msgid "Invalid data submitted. Please check the date and amount fields."
 msgstr "Ugyldige data indsendt. Kontroller felterne for dato og beløb."
 
@@ -692,8 +692,8 @@ msgid ""
 "Import failed due to a database error. Check that the file is a valid "
 "Hammond database. Error: %(error)s"
 msgstr ""
-"Import mislykkedes på grund af en databasefejl. Kontroller, at filen er en "
-"gyldig Hammond-database. Fejl: %(error)s"
+"Import mislykkedes på grund af en databasefejl. Kontroller, at filen er "
+"en gyldig Hammond-database. Fejl: %(error)s"
 
 #: app/routes/api.py:2575 app/routes/api.py:2720 app/routes/api.py:2893
 #: app/routes/api.py:3465
@@ -703,16 +703,14 @@ msgstr "Import mislykkedes: %(error)s"
 
 #: app/routes/api.py:2716
 #, python-format
-msgid ""
-"Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
+msgid "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
 "Clarkson-import fuldført: %(vehicles)s køretøjer, %(fuel_logs)s "
 "brændstoflogger"
 
 #: app/routes/api.py:2889
 #, python-format
-msgid ""
-"Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
+msgid "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
 "Fuelly-import fuldført: %(vehicles)s nye køretøjer, %(fuel_logs)s "
 "brændstoflogger"
@@ -776,8 +774,8 @@ msgstr "Den uploadede sikkerhedskopi er udløbet. Upload den igen."
 #: app/routes/api.py:3555
 #, python-format
 msgid ""
-"Backup restored: %(added)s records added, %(skipped)s already present and "
-"left alone."
+"Backup restored: %(added)s records added, %(skipped)s already present and"
+" left alone."
 msgstr ""
 "Sikkerhedskopi gendannet: %(added)s poster tilføjet, %(skipped)s fandtes "
 "allerede og blev ikke rørt."
@@ -797,18 +795,16 @@ msgid "Invalid username or password"
 msgstr "Ugyldigt brugernavn eller adgangskode"
 
 #: app/routes/auth.py:84
-msgid ""
-"Password reset by email is not available. Please contact an administrator."
+msgid "Password reset by email is not available. Please contact an administrator."
 msgstr ""
-"Nulstilling af adgangskode via e-mail er ikke tilgængelig. Kontakt venligst "
-"en administrator."
+"Nulstilling af adgangskode via e-mail er ikke tilgængelig. Kontakt "
+"venligst en administrator."
 
 #: app/routes/auth.py:113
-msgid ""
-"If an account with that email exists, a password reset link has been sent."
+msgid "If an account with that email exists, a password reset link has been sent."
 msgstr ""
-"Hvis en konto med den e-mailadresse findes, er et link til nulstilling af "
-"adgangskode blevet sendt."
+"Hvis en konto med den e-mailadresse findes, er et link til nulstilling af"
+" adgangskode blevet sendt."
 
 #: app/routes/auth.py:126
 msgid "Invalid or expired reset link. Please request a new one."
@@ -961,8 +957,8 @@ msgstr "Bruger %(username)s oprettet"
 #, python-format
 msgid "Choose how often to back up, and keep between 1 and %(max)d copies."
 msgstr ""
-"Vælg, hvor ofte der skal tages sikkerhedskopi, og behold mellem 1 og %(max)d"
-" kopier."
+"Vælg, hvor ofte der skal tages sikkerhedskopi, og behold mellem 1 og "
+"%(max)d kopier."
 
 #: app/routes/backups.py:32
 msgid "Backup schedule saved"
@@ -1017,9 +1013,9 @@ msgstr "Dokument \"%(title)s\" slettet"
 #: app/routes/expenses.py:63 app/routes/vehicles.py:489
 #, python-format
 msgid ""
-"These files were not saved because the file type is not supported: %(names)s"
-msgstr ""
-"Disse filer blev ikke gemt, fordi filtypen ikke understøttes: %(names)s"
+"These files were not saved because the file type is not supported: "
+"%(names)s"
+msgstr "Disse filer blev ikke gemt, fordi filtypen ikke understøttes: %(names)s"
 
 #: app/routes/expenses.py:316
 msgid "Expense added successfully"
@@ -1115,8 +1111,7 @@ msgstr "Vedligeholdelsesplan \"%(name)s\" slettet"
 
 #: app/routes/notes.py:67 app/routes/notes.py:111
 msgid "Invalid data submitted. Please check the date and odometer fields."
-msgstr ""
-"Ugyldige data indsendt. Kontroller felterne for dato og kilometertæller."
+msgstr "Ugyldige data indsendt. Kontroller felterne for dato og kilometertæller."
 
 #: app/routes/notes.py:72 app/routes/notes.py:116
 msgid "Please enter some note text"
@@ -1134,36 +1129,40 @@ msgstr "Note opdateret"
 msgid "Note deleted successfully"
 msgstr "Note slettet"
 
-#: app/routes/recurring.py:38
+#: app/routes/recurring.py:42
 msgid "Please add a vehicle first."
 msgstr "Tilføj venligst et køretøj først."
 
-#: app/routes/recurring.py:47
+#: app/routes/recurring.py:51
 msgid "Invalid vehicle."
 msgstr "Ugyldigt køretøj."
 
-#: app/routes/recurring.py:52 app/routes/recurring.py:98
+#: app/routes/recurring.py:56 app/routes/recurring.py:134
 msgid "Please choose a start date."
 msgstr "Vælg en startdato."
 
-#: app/routes/recurring.py:75
+#: app/routes/recurring.py:99
+msgid "The preview has changed. Please start again."
+msgstr "Forhåndsvisningen er ændret. Start venligst forfra."
+
+#: app/routes/recurring.py:111
 msgid "Recurring expense created."
 msgstr "Tilbagevendende udgift oprettet."
 
-#: app/routes/recurring.py:119
+#: app/routes/recurring.py:155
 msgid "Recurring expense updated."
 msgstr "Tilbagevendende udgift opdateret."
 
-#: app/routes/recurring.py:143
+#: app/routes/recurring.py:179
 msgid "Recurring expense deleted."
 msgstr "Tilbagevendende udgift slettet."
 
-#: app/routes/recurring.py:163
+#: app/routes/recurring.py:199
 #, python-format
 msgid "Expense created for %(name)s."
 msgstr "Udgift oprettet for %(name)s."
 
-#: app/routes/recurring.py:182
+#: app/routes/recurring.py:218
 #, python-format
 msgid "Recurring expense %(status)s."
 msgstr "Tilbagevendende udgift %(status)s."
@@ -1226,14 +1225,14 @@ msgid ""
 "Some stations could not be matched because fuel price coverage is "
 "incomplete."
 msgstr ""
-"Nogle tankstationer kunne ikke matches, fordi prisdataene er ufuldstændige."
+"Nogle tankstationer kunne ikke matches, fordi prisdataene er "
+"ufuldstændige."
 
 #: app/routes/stations.py:192
 msgid ""
 "No unique forecourt match found. Check the station postcode, address and "
 "brand."
-msgstr ""
-"Ingen entydig tankstation fundet. Kontrollér postnummer, adresse og mærke."
+msgstr "Ingen entydig tankstation fundet. Kontrollér postnummer, adresse og mærke."
 
 #: app/routes/stations.py:198
 #, python-format
@@ -1243,8 +1242,8 @@ msgstr "Nogle forhandlerfeeds kunne ikke læses: %(errors)s"
 #: app/routes/stations.py:209 app/routes/stations.py:225
 msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
-"Britiske brændstofpriser er ikke slået til. En administrator kan slå dem til"
-" under Indstillinger."
+"Britiske brændstofpriser er ikke slået til. En administrator kan slå dem "
+"til under Indstillinger."
 
 #: app/routes/stations.py:245
 msgid "You can only delete your own price entries"
@@ -1277,8 +1276,7 @@ msgstr "Det dæksæt sidder allerede på køretøjet"
 
 #: app/routes/tires.py:175
 msgid "That tire set is retired. Reinstate it before fitting it again."
-msgstr ""
-"Det dæksæt er taget ud af brug. Tag det i brug igen, før du monterer det."
+msgstr "Det dæksæt er taget ud af brug. Tag det i brug igen, før du monterer det."
 
 #: app/routes/tires.py:184
 msgid "Invalid axle"
@@ -1287,7 +1285,8 @@ msgstr "Ugyldig aksel"
 #: app/routes/tires.py:194
 msgid "The fitting date and reading cannot precede the current fitting."
 msgstr ""
-"Monteringsdatoen og tællerstanden må ikke ligge før den aktuelle montering."
+"Monteringsdatoen og tællerstanden må ikke ligge før den aktuelle "
+"montering."
 
 #: app/routes/tires.py:206 app/routes/tires.py:247
 #, python-format
@@ -1304,8 +1303,7 @@ msgid "That tire set is not on the vehicle"
 msgstr "Det dæksæt sidder ikke på køretøjet"
 
 #: app/routes/tires.py:240
-msgid ""
-"The odometer reading cannot be lower than the one the set was fitted at"
+msgid "The odometer reading cannot be lower than the one the set was fitted at"
 msgstr "Kilometerstanden kan ikke være lavere end ved monteringen af sættet"
 
 #: app/routes/tires.py:264
@@ -1359,8 +1357,8 @@ msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
 msgstr ""
-"Registreringsenheden kan ikke ændres, når der er registreret aflæsninger for"
-" dette køretøj. Eksisterende aflæsninger er bevaret, som de er."
+"Registreringsenheden kan ikke ændres, når der er registreret aflæsninger "
+"for dette køretøj. Eksisterende aflæsninger er bevaret, som de er."
 
 #: app/routes/vehicles.py:406
 msgid "Vehicle updated successfully"
@@ -1444,8 +1442,7 @@ msgstr "Del opdateret"
 msgid "Part deleted successfully"
 msgstr "Del slettet"
 
-#: app/services/account_deletion.py:16
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:16 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:531
 #: app/templates/partials/mobile_nav.html:22
 #: app/templates/vehicles/index.html:3 app/templates/vehicles/index.html:7
@@ -1453,8 +1450,7 @@ msgstr "Del slettet"
 msgid "Vehicles"
 msgstr "Køretøjer"
 
-#: app/services/account_deletion.py:17
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:17 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:532
 #: app/templates/fuel/index.html:4 app/templates/fuel/index.html:14
 #: app/templates/fuel/index.html:82 app/templates/import/csv_upload.html:18
@@ -1462,28 +1458,24 @@ msgstr "Køretøjer"
 msgid "Fuel Logs"
 msgstr "Brændstoflogger"
 
-#: app/services/account_deletion.py:18
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:18 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:534
 #: app/templates/expenses/index.html:5 app/templates/expenses/index.html:20
 #: app/templates/expenses/index.html:80 app/templates/expenses/index.html:89
 #: app/templates/expenses/index.html:229
 #: app/templates/import/csv_upload.html:18
-#: app/templates/partials/mobile_nav.html:25
-#: app/templates/search/index.html:55 app/templates/timeline/index.html:15
-#: app/templates/timeline/index.html:101 app/templates/vehicles/view.html:467
-#: app/templates/vehicles/view.html:567
+#: app/templates/partials/mobile_nav.html:25 app/templates/search/index.html:55
+#: app/templates/timeline/index.html:15 app/templates/timeline/index.html:101
+#: app/templates/vehicles/view.html:467 app/templates/vehicles/view.html:567
 msgid "Expenses"
 msgstr "Udgifter"
 
-#: app/services/account_deletion.py:19
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:19 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:536
 #: app/templates/import/csv_upload.html:19
-#: app/templates/partials/mobile_nav.html:27
-#: app/templates/search/index.html:89 app/templates/trips/index.html:4
-#: app/templates/trips/index.html:20 app/templates/trips/index.html:66
-#: app/templates/trips/index.html:73
+#: app/templates/partials/mobile_nav.html:27 app/templates/search/index.html:89
+#: app/templates/trips/index.html:4 app/templates/trips/index.html:20
+#: app/templates/trips/index.html:66 app/templates/trips/index.html:73
 msgid "Trips"
 msgstr "Ture"
 
@@ -1495,13 +1487,12 @@ msgid "Trip Templates"
 msgstr "Turskabeloner"
 
 #: app/services/account_deletion.py:21 app/templates/charging/index.html:3
-#: app/templates/charging/index.html:13
-#: app/templates/import/csv_upload.html:19 app/templates/search/index.html:98
+#: app/templates/charging/index.html:13 app/templates/import/csv_upload.html:19
+#: app/templates/search/index.html:98
 msgid "Charging Sessions"
 msgstr "Opladningssessioner"
 
-#: app/services/account_deletion.py:22
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:22 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10 app/templates/base.html:535
 #: app/templates/partials/mobile_nav.html:26
 #: app/templates/reminders/index.html:4 app/templates/reminders/index.html:24
@@ -1514,28 +1505,23 @@ msgstr "Påmindelser"
 msgid "Maintenance Schedules"
 msgstr "Vedligeholdelsesplaner"
 
-#: app/services/account_deletion.py:24
-#: app/templates/maintenance/history.html:3
+#: app/services/account_deletion.py:24 app/templates/maintenance/history.html:3
 #: app/templates/maintenance/history.html:10
-#: app/templates/maintenance/index.html:11
-#: app/templates/vehicles/view.html:255
+#: app/templates/maintenance/index.html:11 app/templates/vehicles/view.html:255
 msgid "Maintenance History"
 msgstr "Vedligeholdelseshistorik"
 
-#: app/services/account_deletion.py:25
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:25 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10
 #: app/templates/recurring/index.html:4 app/templates/recurring/index.html:11
 #: app/templates/recurring/index.html:16
 msgid "Recurring Expenses"
 msgstr "Tilbagevendende udgifter"
 
-#: app/services/account_deletion.py:26
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:26 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:539
 #: app/templates/documents/index.html:4 app/templates/documents/index.html:11
-#: app/templates/partials/mobile_nav.html:30
-#: app/templates/search/index.html:73
+#: app/templates/partials/mobile_nav.html:30 app/templates/search/index.html:73
 msgid "Documents"
 msgstr "Dokumenter"
 
@@ -1546,8 +1532,7 @@ msgstr "Dokumenter"
 msgid "Tires"
 msgstr "Dæk"
 
-#: app/services/account_deletion.py:29
-#: app/templates/auth/settings/_menu.html:8
+#: app/services/account_deletion.py:29 app/templates/auth/settings/_menu.html:8
 #: app/templates/auth/settings/_menu.html:12 app/templates/base.html:543
 #: app/templates/charging/form.html:125 app/templates/dashboard.html:256
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
@@ -1572,8 +1557,7 @@ msgstr "Noter"
 msgid "Mileage Allowance"
 msgstr "Kørselsgodtgørelse"
 
-#: app/services/account_deletion.py:31
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:31 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:540
 #: app/templates/partials/mobile_nav.html:31
 #: app/templates/stations/index.html:4 app/templates/stations/index.html:9
@@ -1593,13 +1577,15 @@ msgid ""
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Add a vehicle name if you have more than one. /undo removes the last entry, /unlink disconnects this chat."
+"Add a vehicle name if you have more than one. /undo removes the last "
+"entry, /unlink disconnects this chat."
 msgstr ""
 "Send en tankning som én linje, for eksempel:\n"
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Tilføj køretøjets navn, hvis du har mere end ét. /undo fjerner den seneste post, /unlink afbryder denne chat."
+"Tilføj køretøjets navn, hvis du har mere end ét. /undo fjerner den "
+"seneste post, /unlink afbryder denne chat."
 
 #: app/services/telegram_bot.py:144
 msgid "full tank"
@@ -1615,14 +1601,13 @@ msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "Gemt for %(vehicle)s: %(details)s"
 
 #: app/services/telegram_bot.py:148
-msgid ""
-"No odometer reading, so this fill-up will not count towards consumption."
+msgid "No odometer reading, so this fill-up will not count towards consumption."
 msgstr "Ingen kilometerstand, så denne tankning tæller ikke med i forbruget."
 
 #: app/services/telegram_bot.py:150
 msgid ""
-"The odometer is lower than the last reading for this vehicle. Check it, or "
-"/undo."
+"The odometer is lower than the last reading for this vehicle. Check it, "
+"or /undo."
 msgstr ""
 "Kilometerstanden er lavere end den seneste for dette køretøj. Tjek den, "
 "eller /undo."
@@ -1669,8 +1654,7 @@ msgstr "Fjernede den seneste tankning for %(vehicle)s."
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
-msgstr ""
-"Koden er ugyldig eller udløbet. Hent en ny under Indstillinger i OdoDash."
+msgstr "Koden er ugyldig eller udløbet. Hent en ny under Indstillinger i OdoDash."
 
 #: app/services/telegram_bot.py:213
 #, python-format
@@ -1679,11 +1663,11 @@ msgstr "Knyttet til %(username)s."
 
 #: app/services/telegram_bot.py:219
 msgid ""
-"This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
-" choose Connect Telegram, and send the code it shows here."
+"This chat is not linked to an OdoDash account yet. Open Settings in "
+"OdoDash, choose Connect Telegram, and send the code it shows here."
 msgstr ""
-"Denne chat er endnu ikke knyttet til en OdoDash-konto. Åbn Indstillinger i "
-"OdoDash, vælg Forbind Telegram, og send den viste kode her."
+"Denne chat er endnu ikke knyttet til en OdoDash-konto. Åbn Indstillinger "
+"i OdoDash, vælg Forbind Telegram, og send den viste kode her."
 
 #: app/services/telegram_bot.py:230
 msgid "This chat is no longer linked. You can link it again from Settings."
@@ -1693,11 +1677,11 @@ msgstr ""
 
 #: app/services/telegram_bot.py:232
 msgid ""
-"Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
-"45230km"
+"Photos are not read yet. Send the fill-up as text, for example: 40L "
+"4800tk 45230km"
 msgstr ""
-"Fotos læses ikke endnu. Send tankningen som tekst, for eksempel: 40L 4800tk "
-"45230km"
+"Fotos læses ikke endnu. Send tankningen som tekst, for eksempel: 40L "
+"4800tk 45230km"
 
 #: app/templates/_toasts.html:102
 msgid "Dismiss"
@@ -1719,9 +1703,8 @@ msgid "What's new"
 msgstr "Hvad er nyt"
 
 #: app/templates/base.html:572 app/templates/base.html:658
-#: app/templates/partials/mobile_nav.html:129
-#: app/templates/search/index.html:4 app/templates/search/index.html:36
-#: app/templates/search/index.html:49
+#: app/templates/partials/mobile_nav.html:129 app/templates/search/index.html:4
+#: app/templates/search/index.html:36 app/templates/search/index.html:49
 msgid "Search"
 msgstr "Søg"
 
@@ -2111,9 +2094,8 @@ msgstr "Tilbage til kørselsgodtgørelse"
 #: app/templates/allowance/form.html:26 app/templates/allowance/index.html:51
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:95
-#: app/templates/maintenance/form.html:56
-#: app/templates/recurring/form.html:107 app/templates/trips/form.html:124
-#: app/templates/trips/report.html:62
+#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:118
+#: app/templates/trips/form.html:124 app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
 msgid "Description"
 msgstr "Beskrivelse"
@@ -2128,15 +2110,14 @@ msgstr "Sats pr. enhed"
 
 #: app/templates/allowance/form.html:60
 msgid "Optional. If set with distance, the amount is calculated for you."
-msgstr ""
-"Valgfrit. Hvis angivet sammen med distance, beregnes beløbet automatisk."
+msgstr "Valgfrit. Hvis angivet sammen med distance, beregnes beløbet automatisk."
 
 #: app/templates/allowance/form.html:63 app/templates/auth/edit_user.html:55
 #: app/templates/auth/settings/_units.html:88
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:112 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:134
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -2145,11 +2126,10 @@ msgid "Save Changes"
 msgstr "Gem ændringer"
 
 #: app/templates/allowance/index.html:11
-msgid ""
-"Record allowance income for business use; it offsets your running costs"
+msgid "Record allowance income for business use; it offsets your running costs"
 msgstr ""
-"Registrer godtgørelsesindtægt til erhvervsmæssig brug; det modregnes i dine "
-"driftsomkostninger"
+"Registrer godtgørelsesindtægt til erhvervsmæssig brug; det modregnes i "
+"dine driftsomkostninger"
 
 #: app/templates/allowance/index.html:16 app/templates/charging/index.html:18
 #: app/templates/documents/index.html:16 app/templates/documents/index.html:64
@@ -2230,8 +2210,7 @@ msgstr "Ingen godtgørelsesposter"
 
 #: app/templates/allowance/index.html:110
 msgid "Track mileage allowance you receive for business journeys."
-msgstr ""
-"Registrer den kørselsgodtgørelse, du modtager for erhvervsmæssige kørsler."
+msgstr "Registrer den kørselsgodtgørelse, du modtager for erhvervsmæssige kørsler."
 
 #: app/templates/api/docs.html:3 app/templates/api/docs.html:7
 msgid "API Documentation"
@@ -2269,11 +2248,9 @@ msgstr "Rolle"
 
 #: app/templates/auth/_user_role.html:14
 msgid "Administrators always have full access, whatever role is set."
-msgstr ""
-"Administratorer har altid fuld adgang uanset hvilken rolle der er angivet."
+msgstr "Administratorer har altid fuld adgang uanset hvilken rolle der er angivet."
 
-#: app/templates/auth/create_user.html:5
-#: app/templates/auth/create_user.html:11
+#: app/templates/auth/create_user.html:5 app/templates/auth/create_user.html:11
 #: app/templates/auth/create_user.html:51
 #: app/templates/auth/settings/_users.html:6 app/templates/auth/users.html:10
 msgid "Create User"
@@ -2350,8 +2327,7 @@ msgid "Reset your password"
 msgstr "Nulstil din adgangskode"
 
 #: app/templates/auth/forgot_password.html:6
-msgid ""
-"Enter your email address and we'll send you a link to reset your password."
+msgid "Enter your email address and we'll send you a link to reset your password."
 msgstr ""
 "Indtast din e-mailadresse, så sender vi dig et link til at nulstille din "
 "adgangskode."
@@ -2494,15 +2470,16 @@ msgstr "Noget gik galt. Prøv igen."
 
 #: app/templates/auth/settings.html:84
 msgid ""
-"Are you sure you want to regenerate your API key? The current key will stop "
-"working immediately."
+"Are you sure you want to regenerate your API key? The current key will "
+"stop working immediately."
 msgstr ""
 "Er du sikker på, at du vil generere en ny API-nøgle? Den nuværende nøgle "
 "holder straks op med at virke."
 
 #: app/templates/auth/settings.html:85
 msgid ""
-"Are you sure you want to revoke your API key? This action cannot be undone."
+"Are you sure you want to revoke your API key? This action cannot be "
+"undone."
 msgstr ""
 "Er du sikker på, at du vil tilbagekalde din API-nøgle? Det kan ikke "
 "fortrydes."
@@ -2525,19 +2502,19 @@ msgstr "API-nøglen er gyldig!"
 
 #: app/templates/auth/settings.html:89
 msgid ""
-"Regenerate the Home Assistant key? Home Assistant will ask for the new key "
-"before it updates again."
+"Regenerate the Home Assistant key? Home Assistant will ask for the new "
+"key before it updates again."
 msgstr ""
-"Generér Home Assistant-nøglen igen? Home Assistant beder om den nye nøgle, "
-"før den opdaterer igen."
+"Generér Home Assistant-nøglen igen? Home Assistant beder om den nye "
+"nøgle, før den opdaterer igen."
 
 #: app/templates/auth/settings.html:90
 msgid ""
-"Revoke the Home Assistant key? Home Assistant will stop updating until you "
-"create a new one."
+"Revoke the Home Assistant key? Home Assistant will stop updating until "
+"you create a new one."
 msgstr ""
-"Tilbagekald Home Assistant-nøglen? Home Assistant stopper med at opdatere, "
-"indtil du opretter en ny."
+"Tilbagekald Home Assistant-nøglen? Home Assistant stopper med at "
+"opdatere, indtil du opretter en ny."
 
 #: app/templates/auth/settings.html:305
 msgid "Checking..."
@@ -2645,19 +2622,19 @@ msgstr "Medlem siden"
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
-"Your account can see the data but cannot change it. Ask an administrator if "
-"you need more access."
+"Your account can see the data but cannot change it. Ask an administrator "
+"if you need more access."
 msgstr ""
-"Din konto kan se data, men ikke ændre dem. Spørg en administrator, hvis du "
-"har brug for mere adgang."
+"Din konto kan se data, men ikke ændre dem. Spørg en administrator, hvis "
+"du har brug for mere adgang."
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
 "Your account can record fuel fill-ups and charging sessions. Ask an "
 "administrator if you need more access."
 msgstr ""
-"Din konto kan registrere tankninger og opladninger. Spørg en administrator, "
-"hvis du har brug for mere adgang."
+"Din konto kan registrere tankninger og opladninger. Spørg en "
+"administrator, hvis du har brug for mere adgang."
 
 #: app/templates/auth/settings/_account.html:23
 msgid "Your name"
@@ -2669,9 +2646,11 @@ msgstr "Gem navn"
 
 #: app/templates/auth/settings/_account.html:28
 msgid ""
-"Shown in the greeting and the sidebar. You still sign in with your username."
+"Shown in the greeting and the sidebar. You still sign in with your "
+"username."
 msgstr ""
-"Vises i hilsenen og i sidepanelet. Du logger stadig ind med dit brugernavn."
+"Vises i hilsenen og i sidepanelet. Du logger stadig ind med dit "
+"brugernavn."
 
 #: app/templates/auth/settings/_account.html:34
 msgid "Save Email"
@@ -2774,8 +2753,8 @@ msgid ""
 "Generate an API key to access May programmatically. You can use it to "
 "integrate with other applications or build your own tools."
 msgstr ""
-"Generer en API-nøgle for at få programmatisk adgang til May. Du kan bruge "
-"den til at integrere med andre applikationer eller bygge dine egne "
+"Generer en API-nøgle for at få programmatisk adgang til May. Du kan bruge"
+" den til at integrere med andre applikationer eller bygge dine egne "
 "værktøjer."
 
 #: app/templates/auth/settings/_api.html:31
@@ -2806,8 +2785,7 @@ msgstr "Planlagte sikkerhedskopier"
 
 #: app/templates/auth/settings/_backups.html:5
 msgid "Full backups made automatically and kept on this server"
-msgstr ""
-"Fulde sikkerhedskopier, der laves automatisk og gemmes på denne server"
+msgstr "Fulde sikkerhedskopier, der laves automatisk og gemmes på denne server"
 
 #: app/templates/auth/settings/_backups.html:11
 #: app/templates/recurring/form.html:46
@@ -2832,11 +2810,11 @@ msgstr "Antal kopier, der beholdes"
 
 #: app/templates/auth/settings/_backups.html:21
 msgid ""
-"Applies to every account. Each copy includes all uploaded files, so keeping "
-"more copies uses more disk space."
+"Applies to every account. Each copy includes all uploaded files, so "
+"keeping more copies uses more disk space."
 msgstr ""
-"Gælder for alle konti. Hver kopi indeholder alle uploadede filer, så flere "
-"kopier bruger mere diskplads."
+"Gælder for alle konti. Hver kopi indeholder alle uploadede filer, så "
+"flere kopier bruger mere diskplads."
 
 #: app/templates/auth/settings/_backups.html:22
 msgid "Save Schedule"
@@ -2862,15 +2840,16 @@ msgstr "Ingen sikkerhedskopier endnu. Den første laves inden for en time."
 #: app/templates/auth/settings/_backups.html:42
 msgid "Your account has no vehicles or fuel stations of its own to back up."
 msgstr ""
-"Din konto har ingen egne køretøjer eller tankstationer at sikkerhedskopiere."
+"Din konto har ingen egne køretøjer eller tankstationer at "
+"sikkerhedskopiere."
 
 #: app/templates/auth/settings/_backups.html:45
 msgid ""
-"A copy on this server does not protect against a failed disk. Download one "
-"now and then and keep it somewhere else."
+"A copy on this server does not protect against a failed disk. Download "
+"one now and then and keep it somewhere else."
 msgstr ""
-"En kopi på denne server beskytter ikke mod et disknedbrud. Download en gang "
-"imellem en kopi, og gem den et andet sted."
+"En kopi på denne server beskytter ikke mod et disknedbrud. Download en "
+"gang imellem en kopi, og gem den et andet sted."
 
 #: app/templates/auth/settings/_branding.html:9
 msgid "Application Branding"
@@ -2993,8 +2972,8 @@ msgid ""
 "Restore a May backup, or import your data from other fuel tracking "
 "applications"
 msgstr ""
-"Gendan en May-sikkerhedskopi, eller importér dine data fra andre brændstof-"
-"apps"
+"Gendan en May-sikkerhedskopi, eller importér dine data fra andre "
+"brændstof-apps"
 
 #: app/templates/auth/settings/_data.html:46
 msgid "Restore May Backup"
@@ -3005,8 +2984,8 @@ msgid ""
 "Restore a JSON export (.json) or full backup (.zip) from another May "
 "instance"
 msgstr ""
-"Gendan en JSON-eksport (.json) eller fuld sikkerhedskopi (.zip) fra en anden"
-" May-installation"
+"Gendan en JSON-eksport (.json) eller fuld sikkerhedskopi (.zip) fra en "
+"anden May-installation"
 
 #: app/templates/auth/settings/_data.html:49
 msgid "Restore"
@@ -3018,11 +2997,10 @@ msgid "CSV Import"
 msgstr "CSV-import"
 
 #: app/templates/auth/settings/_data.html:54
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file"
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file"
 msgstr ""
-"Importér tankninger, udgifter, ture eller opladninger fra en vilkårlig CSV-"
-"fil"
+"Importér tankninger, udgifter, ture eller opladninger fra en vilkårlig "
+"CSV-fil"
 
 #: app/templates/auth/settings/_data.html:61
 msgid "Import from Hammond SQLite database (.db file)"
@@ -3165,8 +3143,8 @@ msgstr "Abonner på dine påmindelser i enhver kalenderapp"
 
 #: app/templates/auth/settings/_integrations.html:94
 msgid ""
-"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any other "
-"calendar app that supports iCal subscriptions."
+"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any "
+"other calendar app that supports iCal subscriptions."
 msgstr ""
 "Tilføj denne kalender til Apple Kalender, Google Kalender, Outlook eller "
 "enhver anden kalenderapp, der understøtter iCal-abonnementer."
@@ -3177,8 +3155,7 @@ msgstr "Webcal-URL"
 
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Use this URL for most calendar apps (Apple Calendar, Outlook, etc.)"
-msgstr ""
-"Brug denne URL til de fleste kalenderapper (Apple Kalender, Outlook osv.)"
+msgstr "Brug denne URL til de fleste kalenderapper (Apple Kalender, Outlook osv.)"
 
 #: app/templates/auth/settings/_integrations.html:97
 msgid "HTTPS URL"
@@ -3210,8 +3187,7 @@ msgstr "Brugerdefinerede påmindelser"
 
 #: app/templates/auth/settings/_integrations.html:112
 msgid "Generate an API key in the API section to enable calendar integration."
-msgstr ""
-"Generer en API-nøgle i API-sektionen for at aktivere kalenderintegration."
+msgstr "Generer en API-nøgle i API-sektionen for at aktivere kalenderintegration."
 
 #: app/templates/auth/settings/_integrations.html:121
 msgid ""
@@ -3243,8 +3219,8 @@ msgid ""
 "This key can only read your vehicles and log fuel. It cannot change or "
 "delete anything else."
 msgstr ""
-"Denne nøgle kan kun læse dine køretøjer og registrere tankninger. Den kan "
-"ikke ændre eller slette andet."
+"Denne nøgle kan kun læse dine køretøjer og registrere tankninger. Den kan"
+" ikke ændre eller slette andet."
 
 #: app/templates/auth/settings/_integrations.html:132
 #: app/templates/auth/settings/_integrations.html:179
@@ -3268,8 +3244,7 @@ msgid "Install the integration"
 msgstr "Installér integrationen"
 
 #: app/templates/auth/settings/_integrations.html:160
-msgid ""
-"Opens your Home Assistant and adds the OdoDash integration through HACS."
+msgid "Opens your Home Assistant and adds the OdoDash integration through HACS."
 msgstr "Åbner din Home Assistant og tilføjer OdoDash-integrationen via HACS."
 
 #: app/templates/auth/settings/_integrations.html:164
@@ -3310,8 +3285,8 @@ msgid ""
 "Add this to configuration.yaml to create a sensor with the REST platform "
 "instead."
 msgstr ""
-"Tilføj dette til configuration.yaml for i stedet at oprette en sensor med "
-"REST-platformen."
+"Tilføj dette til configuration.yaml for i stedet at oprette en sensor med"
+" REST-platformen."
 
 #: app/templates/auth/settings/_integrations.html:206
 msgid "Copy configuration"
@@ -3343,11 +3318,11 @@ msgstr "Samlet oversigt"
 
 #: app/templates/auth/settings/_integrations.html:222
 msgid ""
-"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, and "
-"it is saved as a fuel log."
+"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, "
+"and it is saved as a fuel log."
 msgstr ""
-"Send en tankning til botten som én linje, for eksempel 40L 4800tk 45230km, "
-"så gemmes den som en tankning."
+"Send en tankning til botten som én linje, for eksempel 40L 4800tk "
+"45230km, så gemmes den som en tankning."
 
 #: app/templates/auth/settings/_integrations.html:228
 msgid "Your account is connected to Telegram."
@@ -3408,9 +3383,9 @@ msgid ""
 "automatic population of vehicle information when adding new vehicles."
 msgstr ""
 "DVLA Vehicle Enquiry Service giver dig mulighed for at slå MOT-status, "
-"afgiftsstatus og køretøjsoplysninger op for britisk registrerede køretøjer. "
-"Dette muliggør automatisk udfyldning af køretøjsoplysninger, når du tilføjer"
-" nye køretøjer."
+"afgiftsstatus og køretøjsoplysninger op for britisk registrerede "
+"køretøjer. Dette muliggør automatisk udfyldning af køretøjsoplysninger, "
+"når du tilføjer nye køretøjer."
 
 #: app/templates/auth/settings/_integrations.html:274
 msgid "How to get an API key"
@@ -3461,14 +3436,14 @@ msgstr "Synkroniser Tesla-køretøjsdata via Tessie"
 
 #: app/templates/auth/settings/_integrations.html:302
 msgid ""
-"Tessie allows you to automatically sync odometer readings, battery level, "
-"and range from your Tesla vehicles. When enabled for a vehicle, odometer "
-"tracking becomes automatic."
+"Tessie allows you to automatically sync odometer readings, battery level,"
+" and range from your Tesla vehicles. When enabled for a vehicle, odometer"
+" tracking becomes automatic."
 msgstr ""
 "Tessie giver dig mulighed for automatisk at synkronisere "
-"kilometertællerstand, batteriniveau og rækkevidde fra dine Tesla-køretøjer. "
-"Når det er aktiveret for et køretøj, bliver kilometertællersporing "
-"automatisk."
+"kilometertællerstand, batteriniveau og rækkevidde fra dine Tesla-"
+"køretøjer. Når det er aktiveret for et køretøj, bliver "
+"kilometertællersporing automatisk."
 
 #: app/templates/auth/settings/_integrations.html:303
 msgid "Important"
@@ -3517,14 +3492,14 @@ msgstr "Gem Tessie-indstillinger"
 #: app/templates/auth/settings/_integrations.html:335
 msgid ""
 "UK retailers publish forecourt prices under the government fuel price "
-"transparency scheme. May matches your saved stations to those forecourts by "
-"postcode and records the prices, so price history and Cheapest Fuel stay up "
-"to date without manual entry."
+"transparency scheme. May matches your saved stations to those forecourts "
+"by postcode and records the prices, so price history and Cheapest Fuel "
+"stay up to date without manual entry."
 msgstr ""
-"Britiske forhandlere offentliggør stationspriser under den statslige ordning"
-" for prisgennemsigtighed. May matcher dine gemte stationer med disse "
-"stationer via postnummer og registrerer priserne, så prishistorik og "
-"Billigste brændstof holdes opdateret uden manuel indtastning."
+"Britiske forhandlere offentliggør stationspriser under den statslige "
+"ordning for prisgennemsigtighed. May matcher dine gemte stationer med "
+"disse stationer via postnummer og registrerer priserne, så prishistorik "
+"og Billigste brændstof holdes opdateret uden manuel indtastning."
 
 #: app/templates/auth/settings/_integrations.html:339
 msgid "Before you start"
@@ -3543,8 +3518,8 @@ msgid ""
 "Prices refresh automatically every few hours, or on demand from the Fuel "
 "Stations page"
 msgstr ""
-"Priserne opdateres automatisk med få timers mellemrum eller efter behov fra "
-"siden Tankstationer"
+"Priserne opdateres automatisk med få timers mellemrum eller efter behov "
+"fra siden Tankstationer"
 
 #: app/templates/auth/settings/_integrations.html:344
 msgid "See the"
@@ -3602,8 +3577,8 @@ msgstr "Ingen standard"
 
 #: app/templates/auth/settings/_menu.html:33
 msgid ""
-"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging "
-"sessions"
+"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging"
+" sessions"
 msgstr ""
 "Forudvalgt køretøj, når du tilføjer brændstoflogs, udgifter, ture og "
 "opladningssessioner"
@@ -3616,8 +3591,8 @@ msgstr "Hurtigindtastningsknap"
 #: app/templates/auth/settings/_menu.html:36
 msgid "Show a quick fuel entry button in the navigation bar for rapid logging"
 msgstr ""
-"Vis en hurtigindtastningsknap for brændstof i navigationslinjen til hurtig "
-"registrering"
+"Vis en hurtigindtastningsknap for brændstof i navigationslinjen til "
+"hurtig registrering"
 
 #: app/templates/auth/settings/_menu.html:41
 msgid "Show Menu Items"
@@ -3725,8 +3700,7 @@ msgstr ""
 
 #: app/templates/auth/settings/_notifications.html:61
 msgid "is a simple pub-sub notification service. Enter your topic below."
-msgstr ""
-"er en simpel pub-sub-notifikationstjeneste. Indtast dit emne nedenfor."
+msgstr "er en simpel pub-sub-notifikationstjeneste. Indtast dit emne nedenfor."
 
 #: app/templates/auth/settings/_notifications.html:63
 msgid "ntfy Topic or Server URL"
@@ -3762,8 +3736,7 @@ msgstr "Fjern det gemte token"
 
 #: app/templates/auth/settings/_notifications.html:79
 msgid "sends notifications to your devices. Enter your User Key below."
-msgstr ""
-"sender notifikationer til dine enheder. Indtast din brugernøgle nedenfor."
+msgstr "sender notifikationer til dine enheder. Indtast din brugernøgle nedenfor."
 
 #: app/templates/auth/settings/_notifications.html:81
 msgid "Pushover User Key"
@@ -3779,8 +3752,7 @@ msgstr "Påmindelser sendes til din tilknyttede Telegram-chat."
 
 #: app/templates/auth/settings/_notifications.html:94
 msgid "Link your Telegram chat under Services to receive reminders there."
-msgstr ""
-"Tilknyt din Telegram-chat under Tjenester for at modtage påmindelser der."
+msgstr "Tilknyt din Telegram-chat under Tjenester for at modtage påmindelser der."
 
 #: app/templates/auth/settings/_notifications.html:100
 msgid "Notifications will be sent as JSON POST requests to your webhook URL."
@@ -3811,8 +3783,7 @@ msgstr "Notifikationstjenester"
 
 #: app/templates/auth/settings/_notifications.html:123
 msgid "Configure notification services available to all users"
-msgstr ""
-"Konfigurer notifikationstjenester, der er tilgængelige for alle brugere"
+msgstr "Konfigurer notifikationstjenester, der er tilgængelige for alle brugere"
 
 #: app/templates/auth/settings/_notifications.html:124
 #: app/templates/auth/settings/_notifications.html:125
@@ -3886,11 +3857,11 @@ msgstr "Webhook"
 
 #: app/templates/auth/settings/_notifications.html:182
 msgid ""
-"Webhooks allow users to integrate with any service that accepts HTTP POST "
-"requests (Home Assistant, Discord, Slack, etc.)"
+"Webhooks allow users to integrate with any service that accepts HTTP POST"
+" requests (Home Assistant, Discord, Slack, etc.)"
 msgstr ""
-"Webhooks giver brugere mulighed for at integrere med enhver tjeneste, der "
-"accepterer HTTP POST-anmodninger (Home Assistant, Discord, Slack osv.)"
+"Webhooks giver brugere mulighed for at integrere med enhver tjeneste, der"
+" accepterer HTTP POST-anmodninger (Home Assistant, Discord, Slack osv.)"
 
 #: app/templates/auth/settings/_notifications.html:186
 msgid "Save Notification Settings"
@@ -4117,8 +4088,7 @@ msgstr "Vælg type..."
 
 #: app/templates/charging/form.html:109 app/templates/fuel/form.html:95
 msgid "Odometer is automatically tracked via Tessie for this vehicle."
-msgstr ""
-"Kilometertælleren registreres automatisk via Tessie for dette køretøj."
+msgstr "Kilometertælleren registreres automatisk via Tessie for dette køretøj."
 
 #: app/templates/charging/form.html:116
 msgid "e.g., Home, Walmart, ChargePoint Station"
@@ -4141,10 +4111,10 @@ msgid "Log Charge"
 msgstr "Registrer opladning"
 
 #: app/templates/components/forms.html:60 app/templates/expenses/form.html:194
-#: app/templates/fuel/form.html:266
-#: app/templates/import/backup_preview.html:75
+#: app/templates/fuel/form.html:266 app/templates/import/backup_preview.html:75
 #: app/templates/import/csv_mapping.html:95
 #: app/templates/maintenance/index.html:94
+#: app/templates/recurring/preview.html:35
 msgid "Cancel"
 msgstr "Annuller"
 
@@ -4219,14 +4189,13 @@ msgstr "Påmind mig før udløb"
 msgid "Days before to remind"
 msgstr "Dage før for påmindelse"
 
-#: app/templates/documents/form.html:78 app/templates/recurring/form.html:108
+#: app/templates/documents/form.html:78 app/templates/recurring/form.html:119
 msgid "Optional notes"
 msgstr "Valgfrie noter"
 
 #: app/templates/documents/form.html:82
 #: app/templates/import/csv_mapping.html:15
-#: app/templates/import/csv_upload.html:10
-#: app/templates/vehicles/view.html:625
+#: app/templates/import/csv_upload.html:10 app/templates/vehicles/view.html:625
 msgid "Upload"
 msgstr "Upload"
 
@@ -4259,10 +4228,8 @@ msgid "No documents for this vehicle yet."
 msgstr "Ingen dokumenter for dette køretøj endnu."
 
 #: app/templates/documents/index.html:68
-msgid ""
-"Store your vehicle documents, insurance policies, and MOT certificates."
-msgstr ""
-"Opbevar dine køretøjsdokumenter, forsikringspolicer og synscertifikater."
+msgid "Store your vehicle documents, insurance policies, and MOT certificates."
+msgstr "Opbevar dine køretøjsdokumenter, forsikringspolicer og synscertifikater."
 
 #: app/templates/documents/view.html:16
 msgid "This document has expired!"
@@ -4369,8 +4336,7 @@ msgstr "Du kan vælge mere end én fil"
 
 #: app/templates/expenses/index.html:20
 msgid "Track maintenance, repairs, insurance, and other costs"
-msgstr ""
-"Registrer vedligeholdelse, reparationer, forsikring og andre omkostninger"
+msgstr "Registrer vedligeholdelse, reparationer, forsikring og andre omkostninger"
 
 #: app/templates/expenses/index.html:35
 msgid "All Categories"
@@ -4524,11 +4490,11 @@ msgstr "Seneste kilometertæller"
 
 #: app/templates/fuel/form.html:96
 msgid ""
-"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine "
-"zero reading."
+"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine"
+" zero reading."
 msgstr ""
-"Lad feltet være tomt, hvis tællerstanden ikke blev registreret. Indtast 0 "
-"for at bekræfte en reel nulværdi."
+"Lad feltet være tomt, hvis tællerstanden ikke blev registreret. Indtast 0"
+" for at bekræfte en reel nulværdi."
 
 #: app/templates/fuel/form.html:164
 msgid "e.g., Shell, BP"
@@ -4553,8 +4519,9 @@ msgstr "Distance på dette brændstof"
 
 #: app/templates/fuel/form.html:184
 msgid ""
-"Distance run on this fuel since your last fill-up of it. The odometer can’t "
-"tell the fuels apart, so consumption for a dual-fuel vehicle needs this."
+"Distance run on this fuel since your last fill-up of it. The odometer "
+"can’t tell the fuels apart, so consumption for a dual-fuel vehicle needs "
+"this."
 msgstr ""
 "Distance kørt på dette brændstof siden din seneste tankning af det. "
 "Kilometertælleren kan ikke skelne brændstofferne, så forbruget for et "
@@ -4585,8 +4552,8 @@ msgid ""
 "Optional. Sales tax shown on the receipt, already included in the total "
 "cost. Add the amounts together where more than one tax applies."
 msgstr ""
-"Valgfrit. Moms angivet på kvitteringen, som allerede er med i den samlede "
-"pris. Læg beløbene sammen, hvis der gælder flere afgifter."
+"Valgfrit. Moms angivet på kvitteringen, som allerede er med i den samlede"
+" pris. Læg beløbene sammen, hvis der gælder flere afgifter."
 
 #: app/templates/fuel/form.html:230
 msgid "Missed fill-up (incomplete data)"
@@ -4676,8 +4643,7 @@ msgid "Restore Preview"
 msgstr "Forhåndsvisning af gendannelse"
 
 #: app/templates/import/backup_preview.html:9
-msgid ""
-"Nothing has been changed yet. This is what will be added to your account."
+msgid "Nothing has been changed yet. This is what will be added to your account."
 msgstr "Der er ikke ændret noget endnu. Dette bliver føjet til din konto."
 
 #: app/templates/import/backup_preview.html:12
@@ -4731,8 +4697,8 @@ msgid ""
 "Everything in this backup is already in your account. Restoring it will "
 "change nothing."
 msgstr ""
-"Alt i denne sikkerhedskopi findes allerede i din konto. Gendannelsen ændrer "
-"ikke noget."
+"Alt i denne sikkerhedskopi findes allerede i din konto. Gendannelsen "
+"ændrer ikke noget."
 
 #: app/templates/import/backup_upload.html:8
 #: app/templates/import/csv_upload.html:8
@@ -4745,27 +4711,28 @@ msgstr "Gendan en May-sikkerhedskopi"
 
 #: app/templates/import/backup_upload.html:9
 msgid "Restore a JSON export or a full backup ZIP produced by May."
-msgstr ""
-"Gendan en JSON-eksport eller en fuld sikkerhedskopi som ZIP lavet af May."
+msgstr "Gendan en JSON-eksport eller en fuld sikkerhedskopi som ZIP lavet af May."
 
 #: app/templates/import/backup_upload.html:14
 msgid ""
-"The backup is merged into your account. Nothing is deleted or overwritten, "
-"and records that are already here are skipped rather than duplicated. You "
-"will see a summary of what will be added before anything is written."
+"The backup is merged into your account. Nothing is deleted or "
+"overwritten, and records that are already here are skipped rather than "
+"duplicated. You will see a summary of what will be added before anything "
+"is written."
 msgstr ""
 "Sikkerhedskopien flettes ind i din konto. Intet bliver slettet eller "
-"overskrevet, og poster, der allerede findes, springes over i stedet for at "
-"blive duplikeret. Du får en oversigt over, hvad der tilføjes, før noget "
-"skrives."
+"overskrevet, og poster, der allerede findes, springes over i stedet for "
+"at blive duplikeret. Du får en oversigt over, hvad der tilføjes, før "
+"noget skrives."
 
 #: app/templates/import/backup_upload.html:15
 msgid ""
-"Documents, attachments and vehicle images can only be restored from a full "
-"backup ZIP, because a JSON export does not contain the files."
+"Documents, attachments and vehicle images can only be restored from a "
+"full backup ZIP, because a JSON export does not contain the files."
 msgstr ""
-"Dokumenter, vedhæftninger og køretøjsbilleder kan kun gendannes fra en fuld "
-"sikkerhedskopi som ZIP, fordi en JSON-eksport ikke indeholder filerne."
+"Dokumenter, vedhæftninger og køretøjsbilleder kan kun gendannes fra en "
+"fuld sikkerhedskopi som ZIP, fordi en JSON-eksport ikke indeholder "
+"filerne."
 
 #: app/templates/import/backup_upload.html:22
 msgid "Backup File"
@@ -4776,6 +4743,7 @@ msgid "Accepts may_backup_*.json and may_full_backup_*.zip files."
 msgstr "Accepterer filerne may_backup_*.json og may_full_backup_*.zip."
 
 #: app/templates/import/backup_upload.html:26
+#: app/templates/recurring/form.html:104
 msgid "Next: Preview"
 msgstr "Næste: forhåndsvisning"
 
@@ -4852,10 +4820,8 @@ msgid "Import from CSV"
 msgstr "Importér fra CSV"
 
 #: app/templates/import/csv_upload.html:9
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file."
-msgstr ""
-"Importér tankninger, udgifter, ture eller opladninger fra enhver CSV-fil."
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file."
+msgstr "Importér tankninger, udgifter, ture eller opladninger fra enhver CSV-fil."
 
 #: app/templates/import/csv_upload.html:38
 msgid "CSV File"
@@ -4865,13 +4831,11 @@ msgstr "CSV-fil"
 msgid "Next: Map Columns"
 msgstr "Næste: tilknyt kolonner"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "Edit Maintenance Schedule"
 msgstr "Rediger vedligeholdelsesplan"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "New Maintenance Schedule"
 msgstr "Ny vedligeholdelsesplan"
 
@@ -4882,8 +4846,7 @@ msgstr "Tilbage til vedligeholdelse"
 
 #: app/templates/maintenance/form.html:32 app/templates/recurring/form.html:26
 #: app/templates/stations/form.html:16 app/templates/tires/form.html:22
-#: app/templates/vehicles/form.html:38
-#: app/templates/vehicles/part_form.html:24
+#: app/templates/vehicles/form.html:38 app/templates/vehicles/part_form.html:24
 msgid "Name"
 msgstr "Navn"
 
@@ -4914,8 +4877,8 @@ msgstr "Serviceinterval"
 
 #: app/templates/maintenance/form.html:64
 msgid ""
-"Set how often this maintenance should be performed. You can set distance, "
-"time, or both."
+"Set how often this maintenance should be performed. You can set distance,"
+" time, or both."
 msgstr ""
 "Indstil, hvor ofte denne vedligeholdelse skal udføres. Du kan indstille "
 "distance, tid eller begge dele."
@@ -4954,10 +4917,9 @@ msgstr "f.eks. 12"
 
 #: app/templates/maintenance/form.html:97
 msgid ""
-"This vehicle is metered in engine hours, so its service interval is counted "
-"in hours."
-msgstr ""
-"Dette køretøj måles i motortimer, så serviceintervallet tælles i timer."
+"This vehicle is metered in engine hours, so its service interval is "
+"counted in hours."
+msgstr "Dette køretøj måles i motortimer, så serviceintervallet tælles i timer."
 
 #: app/templates/maintenance/form.html:102
 msgid "Last Performed"
@@ -4966,8 +4928,8 @@ msgstr "Sidst udført"
 #: app/templates/maintenance/form.html:103
 msgid "When was this maintenance last done? Leave blank if never."
 msgstr ""
-"Hvornår blev denne vedligeholdelse sidst udført? Lad feltet stå tomt, hvis "
-"aldrig."
+"Hvornår blev denne vedligeholdelse sidst udført? Lad feltet stå tomt, "
+"hvis aldrig."
 
 #: app/templates/maintenance/form.html:116
 msgid "e.g., 50000"
@@ -5003,8 +4965,8 @@ msgstr "Ingen vedligeholdelseshistorik endnu."
 
 #: app/templates/maintenance/history.html:70
 msgid ""
-"History includes recorded completions and the latest saved service details. "
-"Earlier overwritten details cannot be recovered."
+"History includes recorded completions and the latest saved service "
+"details. Earlier overwritten details cannot be recovered."
 msgstr ""
 "Historikken omfatter registrerede serviceeftersyn og de senest gemte "
 "oplysninger. Tidligere overskrevne oplysninger kan ikke gendannes."
@@ -5101,7 +5063,8 @@ msgstr "Hvad skete der?"
 
 #: app/templates/notes/index.html:11
 msgid ""
-"Record events and observations that don't fit fuel, expenses or maintenance"
+"Record events and observations that don't fit fuel, expenses or "
+"maintenance"
 msgstr ""
 "Registrer hændelser og observationer, der ikke passer under brændstof, "
 "udgifter eller vedligeholdelse"
@@ -5214,15 +5177,28 @@ msgstr "Næste forfald"
 msgid "Remind days before"
 msgstr "Påmind dage før"
 
-#: app/templates/recurring/form.html:104
+#: app/templates/recurring/form.html:105
+msgid "Past payments"
+msgstr "Tidligere betalinger"
+
+#: app/templates/recurring/form.html:107
+msgid "Start with the next payment"
+msgstr "Start med næste betaling"
+
+#: app/templates/recurring/form.html:109 app/templates/recurring/preview.html:3
+msgid "Choose past payments to add"
+msgstr "Vælg tidligere betalinger at tilføje"
+
+#: app/templates/recurring/form.html:115
 msgid "Auto-create expense when due"
 msgstr "Opret automatisk udgift ved forfald"
 
-#: app/templates/recurring/form.html:112 app/templates/recurring/index.html:12
+#: app/templates/recurring/form.html:123 app/templates/recurring/index.html:12
+#: app/templates/recurring/preview.html:36
 msgid "Add Recurring"
 msgstr "Tilføj tilbagevendende"
 
-#: app/templates/recurring/form.html:113
+#: app/templates/recurring/form.html:124
 msgid "Delete this recurring expense?"
 msgstr "Slet denne tilbagevendende udgift?"
 
@@ -5235,6 +5211,7 @@ msgid "Inactive"
 msgstr "Inaktiv"
 
 #: app/templates/recurring/index.html:35
+#: app/templates/recurring/preview.html:33
 msgid "Next due"
 msgstr "Næste forfald"
 
@@ -5255,11 +5232,23 @@ msgid "No recurring expenses"
 msgstr "Ingen tilbagevendende udgifter"
 
 #: app/templates/recurring/index.html:58
-msgid ""
-"Set up recurring expenses like insurance, road tax, or parking permits."
+msgid "Set up recurring expenses like insurance, road tax, or parking permits."
 msgstr ""
 "Opsæt tilbagevendende udgifter som forsikring, vejskat eller "
 "parkeringstilladelser."
+
+#: app/templates/recurring/preview.html:10
+#, python-format
+msgid "Add %(count)s payments · %(total)s"
+msgstr "Tilføj betalinger (%(count)s) · %(total)s"
+
+#: app/templates/recurring/preview.html:20
+msgid "Select year"
+msgstr "Vælg år"
+
+#: app/templates/recurring/preview.html:27
+msgid "Possible match"
+msgstr "Muligt match"
 
 #: app/templates/reminders/_reminder_row.html:11
 msgid "Mark as not completed"
@@ -5364,8 +5353,7 @@ msgid "Get started by adding a reminder for your vehicle."
 msgstr "Kom i gang ved at tilføje en påmindelse for dit køretøj."
 
 #: app/templates/search/index.html:36
-msgid ""
-"Find expenses, fuel logs, documents, notes, trips, and charging sessions"
+msgid "Find expenses, fuel logs, documents, notes, trips, and charging sessions"
 msgstr ""
 "Find udgifter, brændstoflogger, dokumenter, noter, ture og "
 "opladningssessioner"
@@ -5403,8 +5391,7 @@ msgstr "Ingen resultater"
 msgid "Try a different search term or a wider date range."
 msgstr "Prøv et andet søgeord eller et bredere datointerval."
 
-#: app/templates/stations/cheapest.html:8
-#: app/templates/stations/prices.html:14
+#: app/templates/stations/cheapest.html:8 app/templates/stations/prices.html:14
 msgid "Back to stations"
 msgstr "Tilbage til stationer"
 
@@ -5417,8 +5404,8 @@ msgstr "Stationer rangeret efter senest rapporterede priser"
 msgid "Add a Station"
 msgstr "Tilføj en station"
 
-#: app/templates/stations/cheapest.html:27
-#: app/templates/stations/index.html:32 app/templates/stations/prices.html:15
+#: app/templates/stations/cheapest.html:27 app/templates/stations/index.html:32
+#: app/templates/stations/prices.html:15
 msgid "No address"
 msgstr "Ingen adresse"
 
@@ -5433,7 +5420,8 @@ msgstr "Ingen prisdata tilgængelig"
 #: app/templates/stations/cheapest.html:45
 msgid "Prices are automatically tracked when you log fuel at saved stations."
 msgstr ""
-"Priser spores automatisk, når du registrerer brændstof hos gemte stationer."
+"Priser spores automatisk, når du registrerer brændstof hos gemte "
+"stationer."
 
 #: app/templates/stations/form.html:4 app/templates/stations/form.html:9
 msgid "Edit Fuel Station"
@@ -5516,8 +5504,7 @@ msgstr "Ingen tankstationer"
 
 #: app/templates/stations/index.html:48
 msgid "Save your favorite stations for quick access when logging fuel."
-msgstr ""
-"Gem dine favoritstationer for hurtig adgang, når du registrerer brændstof."
+msgstr "Gem dine favoritstationer for hurtig adgang, når du registrerer brændstof."
 
 #: app/templates/stations/prices.html:58
 msgid "Delete this price entry? This cannot be undone."
@@ -5603,8 +5590,8 @@ msgstr "Købsdato"
 
 #: app/templates/tires/form.html:69
 msgid ""
-"Optional. Kept for reference; the distance covered comes from when the set "
-"is on the vehicle."
+"Optional. Kept for reference; the distance covered comes from when the "
+"set is on the vehicle."
 msgstr ""
 "Valgfrit. Gemmes til reference; den kørte distance tælles, mens sættet "
 "sidder på køretøjet."
@@ -5618,7 +5605,8 @@ msgid ""
 "Track each set of tires on and off the vehicle, and the distance it has "
 "covered"
 msgstr ""
-"Følg hvert dæksæt, når det monteres og tages af, og hvor langt det har kørt"
+"Følg hvert dæksæt, når det monteres og tages af, og hvor langt det har "
+"kørt"
 
 #: app/templates/tires/index.html:27
 msgid "Fitted"
@@ -5793,8 +5781,7 @@ msgstr "Ingen ture matcher disse filtre."
 
 #: app/templates/trips/index.html:157
 msgid "Start logging your trips for mileage tracking and tax deductions."
-msgstr ""
-"Begynd at registrere dine ture til kilometerregistrering og skattefradrag."
+msgstr "Begynd at registrere dine ture til kilometerregistrering og skattefradrag."
 
 #: app/templates/trips/index.html:158
 msgid "Log Your First Trip"
@@ -5891,8 +5878,7 @@ msgstr "Ingen skabeloner endnu"
 
 #: app/templates/trips/templates_index.html:54
 msgid "Save common routes as templates to log trips faster."
-msgstr ""
-"Gem almindelige ruter som skabeloner for at registrere ture hurtigere."
+msgstr "Gem almindelige ruter som skabeloner for at registrere ture hurtigere."
 
 #: app/templates/trips/templates_index.html:55
 msgid "Create Your First Template"
@@ -5979,8 +5965,8 @@ msgid ""
 "Optional. Use for vehicles with a secondary fluid to track, e.g. AdBlue "
 "alongside Diesel."
 msgstr ""
-"Valgfrit. Bruges til køretøjer med en sekundær væske, der skal registreres, "
-"f.eks. AdBlue sammen med diesel."
+"Valgfrit. Bruges til køretøjer med en sekundær væske, der skal "
+"registreres, f.eks. AdBlue sammen med diesel."
 
 #: app/templates/vehicles/form.html:106
 msgid "Tank Capacity (L)"
@@ -6008,11 +5994,11 @@ msgstr "Brug kontoens standard"
 
 #: app/templates/vehicles/form.html:130
 msgid ""
-"Override the odometer unit for this vehicle. Useful when you have vehicles "
-"with different odometer units."
+"Override the odometer unit for this vehicle. Useful when you have "
+"vehicles with different odometer units."
 msgstr ""
-"Tilsidesæt kilometertællerenheden for dette køretøj. Nyttigt, hvis du har "
-"køretøjer med forskellige kilometertællerenheder."
+"Tilsidesæt kilometertællerenheden for dette køretøj. Nyttigt, hvis du har"
+" køretøjer med forskellige kilometertællerenheder."
 
 #: app/templates/vehicles/form.html:132
 msgid "Starting odometer"
@@ -6020,8 +6006,8 @@ msgstr "Startaflæsning"
 
 #: app/templates/vehicles/form.html:132
 msgid ""
-"Optional reading when cost tracking began, in the vehicle’s odometer unit or"
-" engine hours."
+"Optional reading when cost tracking began, in the vehicle’s odometer unit"
+" or engine hours."
 msgstr ""
 "Valgfri aflæsning ved starten af omkostningsregistreringen, i køretøjets "
 "afstandsenhed eller i motortimer."
@@ -6035,10 +6021,10 @@ msgid "Active (show in lists and calculations)"
 msgstr "Aktiv (vises i lister og beregninger)"
 
 #: app/templates/vehicles/form.html:160
-msgid ""
-"Shared — all users on this instance can view and log against this vehicle"
+msgid "Shared — all users on this instance can view and log against this vehicle"
 msgstr ""
-"Delt — alle brugere på denne instans kan se og registrere mod dette køretøj"
+"Delt — alle brugere på denne instans kan se og registrere mod dette "
+"køretøj"
 
 #: app/templates/vehicles/form.html:168
 msgid ""
@@ -6083,7 +6069,8 @@ msgstr "Årlig kilometerregistrering"
 #: app/templates/vehicles/form.html:198
 msgid "Add technical details like tire sizes, oil type, wiper sizes, etc."
 msgstr ""
-"Tilføj tekniske detaljer som dækstørrelser, olietype, viskerstørrelser osv."
+"Tilføj tekniske detaljer som dækstørrelser, olietype, viskerstørrelser "
+"osv."
 
 #: app/templates/vehicles/form.html:202
 msgid "Add Specification"
@@ -6091,8 +6078,8 @@ msgstr "Tilføj specifikation"
 
 #: app/templates/vehicles/form.html:208
 msgid ""
-"Set a yearly distance limit to track progress — useful for leasing contracts"
-" or insurance policies."
+"Set a yearly distance limit to track progress — useful for leasing "
+"contracts or insurance policies."
 msgstr ""
 "Angiv en årlig distancegrænse for at spore fremskridt — nyttigt til "
 "leasingaftaler eller forsikringspolicer."
@@ -6381,7 +6368,8 @@ msgstr "Tilføj opladning"
 
 #: app/templates/vehicles/view.html:82
 msgid ""
-"This vehicle is archived. It won't appear in regular lists or calculations."
+"This vehicle is archived. It won't appear in regular lists or "
+"calculations."
 msgstr ""
 "Dette køretøj er arkiveret. Det vises ikke i almindelige lister eller "
 "beregninger."
@@ -6421,22 +6409,22 @@ msgstr "På linje med dit gennemsnit"
 #: app/templates/vehicles/view.html:139
 msgid "A missed fill-up in the range means we can’t calculate this honestly."
 msgstr ""
-"En manglet optankning i intervallet betyder, at vi ikke kan beregne dette "
-"pålideligt."
+"En manglet optankning i intervallet betyder, at vi ikke kan beregne dette"
+" pålideligt."
 
 #: app/templates/vehicles/view.html:141
 msgid ""
 "Consumption can’t be worked out until the distance run on each fuel is "
-"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-ups."
+"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-"
+"ups."
 msgstr ""
-"Forbruget kan ikke beregnes, før distancen på hvert brændstof er registreret"
-" – kilometertælleren kan ikke skelne benzin fra LPG. Tilføj den ved dine "
-"tankninger."
+"Forbruget kan ikke beregnes, før distancen på hvert brændstof er "
+"registreret – kilometertælleren kan ikke skelne benzin fra LPG. Tilføj "
+"den ved dine tankninger."
 
 #: app/templates/vehicles/view.html:143
 msgid "Not enough distance or fuel data yet to calculate this."
-msgstr ""
-"Der er endnu ikke nok distance- eller brændstofdata til at beregne dette."
+msgstr "Der er endnu ikke nok distance- eller brændstofdata til at beregne dette."
 
 #: app/templates/vehicles/view.html:145
 msgid "Needs at least two full-tank fill-ups."
@@ -6665,8 +6653,8 @@ msgid ""
 "Archived vehicles won't appear in regular lists or calculations. You can "
 "restore them later."
 msgstr ""
-"Arkiverede køretøjer vises ikke i almindelige lister eller beregninger. Du "
-"kan gendanne dem senere."
+"Arkiverede køretøjer vises ikke i almindelige lister eller beregninger. "
+"Du kan gendanne dem senere."
 
 #: app/templates/vehicles/view.html:687
 msgid "Restore this vehicle"
@@ -6674,7 +6662,8 @@ msgstr "Gendan dette køretøj"
 
 #: app/templates/vehicles/view.html:688
 msgid ""
-"Restore this vehicle to make it active again and include it in calculations."
+"Restore this vehicle to make it active again and include it in "
+"calculations."
 msgstr ""
 "Gendan dette køretøj for at gøre det aktivt igen og inkludere det i "
 "beregninger."
@@ -6693,15 +6682,16 @@ msgstr "Slet dette køretøj"
 
 #: app/templates/vehicles/view.html:706
 msgid ""
-"Once you delete a vehicle, there is no going back. This will also delete all"
-" associated fuel logs and expenses."
+"Once you delete a vehicle, there is no going back. This will also delete "
+"all associated fuel logs and expenses."
 msgstr ""
-"Når du sletter et køretøj, kan det ikke fortrydes. Dette sletter også alle "
-"tilknyttede brændstoflogs og udgifter."
+"Når du sletter et køretøj, kan det ikke fortrydes. Dette sletter også "
+"alle tilknyttede brændstoflogs og udgifter."
 
 #: app/templates/vehicles/view.html:709
 msgid ""
-"Are you sure you want to delete this vehicle? This action cannot be undone."
+"Are you sure you want to delete this vehicle? This action cannot be "
+"undone."
 msgstr ""
 "Er du sikker på, at du vil slette dette køretøj? Denne handling kan ikke "
 "fortrydes."
@@ -6712,11 +6702,11 @@ msgstr "Slet køretøj"
 
 #: app/templates/vehicles/view.html:926
 msgid ""
-"Not enough data to show consumption trend. Add more fuel logs with full tank"
-" fills."
+"Not enough data to show consumption trend. Add more fuel logs with full "
+"tank fills."
 msgstr ""
-"Ikke nok data til at vise forbrugstendens. Tilføj flere brændstoflogger med "
-"fulde optankninger."
+"Ikke nok data til at vise forbrugstendens. Tilføj flere brændstoflogger "
+"med fulde optankninger."
 
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."

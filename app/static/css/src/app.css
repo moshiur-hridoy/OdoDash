@@ -466,6 +466,21 @@ textarea.ds-control { height: auto; min-height: 96px; padding: 10px 12px; resize
 .ds-password__toggle:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 .ds-btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
 
+/* Creation-time preview of selected recurring expenses. */
+.past-year { overflow: hidden; }
+.past-year__header { padding-block: 10px; background: var(--ds-surface-sunken); }
+.past-year .ds-check { align-items: center; }
+.past-year .ds-check input { margin: 0; flex-shrink: 0; }
+.past-year__header .ds-check { min-height: 32px; font-size: var(--ds-text-sm); }
+.past-payment { padding-inline: 24px; border-top: 1px solid var(--ds-border-soft); }
+.past-payment__row { min-height: 44px; font-variant-numeric: tabular-nums; }
+.past-payment__amount { margin-inline-start: auto; white-space: nowrap; }
+.past-payment__amount small { color: var(--ds-text-muted); font-size: var(--ds-text-xs); }
+.past-payment__matches { padding-inline-start: 28px; padding-bottom: 10px; }
+@media (max-width: 640px) {
+  .past-payment { padding-inline: 16px; }
+}
+
 /* ---- Steps ----------------------------------------------------------- */
 .ds-steps { display: flex; flex-wrap: wrap; gap: 8px 4px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
 .ds-steps__item { display: flex; align-items: center; gap: 8px; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }

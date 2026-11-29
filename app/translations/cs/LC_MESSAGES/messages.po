@@ -5,17 +5,18 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: May\n"
+"Project-Id-Version:  May\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 23:38+0600\n"
+"POT-Creation-Date: 2026-11-29 13:22-0400\n"
 "PO-Revision-Date: 2026-03-08 17:23+0000\n"
 "Last-Translator: javlk <jv.vlk83@gmail.com>\n"
-"Language-Team: Czech <https://hosted.weblate.org/projects/may/may-0-15-0/cs/>\n"
 "Language: cs\n"
+"Language-Team: Czech "
+"<https://hosted.weblate.org/projects/may/may-0-15-0/cs/>\n"
+"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: app/models.py:60
@@ -593,9 +594,9 @@ msgstr "Heslo musí obsahovat alespoň jedno malé písmeno"
 msgid "Password must contain at least one digit"
 msgstr "Heslo musí obsahovat alespoň jednu číslici"
 
-#: app/routes/allowance.py:62 app/routes/expenses.py:257
-#: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/allowance.py:62 app/routes/expenses.py:257 app/routes/fuel.py:223
+#: app/routes/fuel.py:635 app/routes/notes.py:44 app/routes/reminders.py:70
+#: app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "Nejprve prosím přidejte vozidlo"
@@ -631,6 +632,7 @@ msgid "Access denied"
 msgstr "Přístup odepřen"
 
 #: app/routes/allowance.py:86 app/routes/allowance.py:121
+#: app/routes/recurring.py:70 app/routes/recurring.py:83
 msgid "Invalid data submitted. Please check the date and amount fields."
 msgstr "Byla odeslána neplatná data. Zkontrolujte prosím pole data a částky."
 
@@ -691,8 +693,8 @@ msgid ""
 "Import failed due to a database error. Check that the file is a valid "
 "Hammond database. Error: %(error)s"
 msgstr ""
-"Import se nezdařil kvůli chybě databáze. Zkontrolujte, zda je soubor platnou"
-" databází Hammond. Chyba: %(error)s"
+"Import se nezdařil kvůli chybě databáze. Zkontrolujte, zda je soubor "
+"platnou databází Hammond. Chyba: %(error)s"
 
 #: app/routes/api.py:2575 app/routes/api.py:2720 app/routes/api.py:2893
 #: app/routes/api.py:3465
@@ -702,19 +704,17 @@ msgstr "Import se nezdařil: %(error)s"
 
 #: app/routes/api.py:2716
 #, python-format
-msgid ""
-"Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
+msgid "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
 "Import Clarksonu dokončen: %(vehicles)s vozidel, %(fuel_logs)s záznamů o "
 "spotřebě paliva"
 
 #: app/routes/api.py:2889
 #, python-format
-msgid ""
-"Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
+msgid "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
 msgstr ""
-"Import paliva dokončen: %(vehicles)s nových vozidel, %(fuel_logs)s záznamů o"
-" palivu"
+"Import paliva dokončen: %(vehicles)s nových vozidel, %(fuel_logs)s "
+"záznamů o palivu"
 
 #: app/routes/api.py:3301
 msgid "Please add a vehicle before importing data."
@@ -775,8 +775,8 @@ msgstr "Nahraná záloha vypršela. Nahrajte ji prosím znovu."
 #: app/routes/api.py:3555
 #, python-format
 msgid ""
-"Backup restored: %(added)s records added, %(skipped)s already present and "
-"left alone."
+"Backup restored: %(added)s records added, %(skipped)s already present and"
+" left alone."
 msgstr ""
 "Záloha obnovena: přidáno %(added)s záznamů, %(skipped)s již existovalo a "
 "zůstalo beze změny."
@@ -790,22 +790,21 @@ msgstr "Obnovení selhalo: %(error)s"
 #, python-format
 msgid "Too many failed sign-in attempts. Try again in %(minutes)s minutes."
 msgstr ""
-"Příliš mnoho neúspěšných pokusů o přihlášení. Zkuste to znovu za %(minutes)s"
-" min."
+"Příliš mnoho neúspěšných pokusů o přihlášení. Zkuste to znovu za "
+"%(minutes)s min."
 
 #: app/routes/auth.py:57
 msgid "Invalid username or password"
 msgstr "Neplatné uživatelské jméno nebo heslo"
 
 #: app/routes/auth.py:84
-msgid ""
-"Password reset by email is not available. Please contact an administrator."
+msgid "Password reset by email is not available. Please contact an administrator."
 msgstr ""
-"Obnovení hesla e-mailem není k dispozici. Kontaktujte prosím administrátora."
+"Obnovení hesla e-mailem není k dispozici. Kontaktujte prosím "
+"administrátora."
 
 #: app/routes/auth.py:113
-msgid ""
-"If an account with that email exists, a password reset link has been sent."
+msgid "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Pokud účet s touto e-mailovou adresou existuje, byl odeslán odkaz pro "
 "resetování hesla."
@@ -977,8 +976,8 @@ msgstr "Stav nabití musí být celé číslo od 0 do 100"
 #: app/routes/charging.py:113
 msgid "No electric vehicles found. Add an EV or hybrid vehicle first."
 msgstr ""
-"Nenalezena žádná elektromobily. Nejprve přidejte elektromobil nebo hybridní "
-"vozidlo."
+"Nenalezena žádná elektromobily. Nejprve přidejte elektromobil nebo "
+"hybridní vozidlo."
 
 #: app/routes/charging.py:166
 msgid "Charging session logged successfully"
@@ -1017,9 +1016,11 @@ msgstr "Dokument „%(title)s“ byl smazán"
 #: app/routes/expenses.py:63 app/routes/vehicles.py:489
 #, python-format
 msgid ""
-"These files were not saved because the file type is not supported: %(names)s"
+"These files were not saved because the file type is not supported: "
+"%(names)s"
 msgstr ""
-"Tyto soubory nebyly uloženy, protože typ souboru není podporován: %(names)s"
+"Tyto soubory nebyly uloženy, protože typ souboru není podporován: "
+"%(names)s"
 
 #: app/routes/expenses.py:316
 msgid "Expense added successfully"
@@ -1135,36 +1136,40 @@ msgstr "Poznámka byla úspěšně aktualizována"
 msgid "Note deleted successfully"
 msgstr "Poznámka byla úspěšně smazána"
 
-#: app/routes/recurring.py:38
+#: app/routes/recurring.py:42
 msgid "Please add a vehicle first."
 msgstr "Nejprve prosím přidejte vozidlo."
 
-#: app/routes/recurring.py:47
+#: app/routes/recurring.py:51
 msgid "Invalid vehicle."
 msgstr "Neplatné vozidlo."
 
-#: app/routes/recurring.py:52 app/routes/recurring.py:98
+#: app/routes/recurring.py:56 app/routes/recurring.py:134
 msgid "Please choose a start date."
 msgstr "Zvolte prosím datum zahájení."
 
-#: app/routes/recurring.py:75
+#: app/routes/recurring.py:99
+msgid "The preview has changed. Please start again."
+msgstr "Náhled se změnil. Začněte prosím znovu."
+
+#: app/routes/recurring.py:111
 msgid "Recurring expense created."
 msgstr "Vytvořen opakující se výdaj."
 
-#: app/routes/recurring.py:119
+#: app/routes/recurring.py:155
 msgid "Recurring expense updated."
 msgstr "Opakující se výdaje aktualizovány."
 
-#: app/routes/recurring.py:143
+#: app/routes/recurring.py:179
 msgid "Recurring expense deleted."
 msgstr "Opakující se výdaj smazán."
 
-#: app/routes/recurring.py:163
+#: app/routes/recurring.py:199
 #, python-format
 msgid "Expense created for %(name)s."
 msgstr "Výdaj vytvořen pro %(name)s."
 
-#: app/routes/recurring.py:182
+#: app/routes/recurring.py:218
 #, python-format
 msgid "Recurring expense %(status)s."
 msgstr "Opakující se výdaje %(status)s."
@@ -1216,8 +1221,7 @@ msgstr "Stanice „%(name)s“ byla smazána"
 #: app/routes/stations.py:182
 #, python-format
 msgid "Updated %(prices)s live prices from %(matched)s forecourts"
-msgstr ""
-"Aktualizováno %(prices)s aktuálních cen z %(matched)s čerpacích stanic"
+msgstr "Aktualizováno %(prices)s aktuálních cen z %(matched)s čerpacích stanic"
 
 #: app/routes/stations.py:187
 msgid "Fuel price sources are unavailable. Saved prices have been kept."
@@ -1227,8 +1231,7 @@ msgstr "Zdroje cen paliv nejsou dostupné. Uložené ceny byly zachovány."
 msgid ""
 "Some stations could not be matched because fuel price coverage is "
 "incomplete."
-msgstr ""
-"Některé stanice nebylo možné přiřadit, protože cenové údaje nejsou úplné."
+msgstr "Některé stanice nebylo možné přiřadit, protože cenové údaje nejsou úplné."
 
 #: app/routes/stations.py:192
 msgid ""
@@ -1245,8 +1248,7 @@ msgstr "Některé zdroje prodejců se nepodařilo načíst: %(errors)s"
 
 #: app/routes/stations.py:209 app/routes/stations.py:225
 msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
-msgstr ""
-"Britské ceny paliv nejsou povoleny. Správce je může zapnout v Nastavení."
+msgstr "Britské ceny paliv nejsou povoleny. Správce je může zapnout v Nastavení."
 
 #: app/routes/stations.py:245
 msgid "You can only delete your own price entries"
@@ -1287,8 +1289,7 @@ msgstr "Neplatná náprava"
 
 #: app/routes/tires.py:194
 msgid "The fitting date and reading cannot precede the current fitting."
-msgstr ""
-"Datum a stav počítadla při montáži nemohou předcházet aktuální montáži."
+msgstr "Datum a stav počítadla při montáži nemohou předcházet aktuální montáži."
 
 #: app/routes/tires.py:206 app/routes/tires.py:247
 #, python-format
@@ -1305,8 +1306,7 @@ msgid "That tire set is not on the vehicle"
 msgstr "Tato sada pneumatik není na vozidle"
 
 #: app/routes/tires.py:240
-msgid ""
-"The odometer reading cannot be lower than the one the set was fitted at"
+msgid "The odometer reading cannot be lower than the one the set was fitted at"
 msgstr "Stav tachometru nemůže být nižší než při nasazení sady"
 
 #: app/routes/tires.py:264
@@ -1360,8 +1360,8 @@ msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
 msgstr ""
-"Jednotku evidence už nelze změnit, jakmile jsou pro toto vozidlo zaznamenány"
-" údaje. Stávající záznamy zůstaly beze změny."
+"Jednotku evidence už nelze změnit, jakmile jsou pro toto vozidlo "
+"zaznamenány údaje. Stávající záznamy zůstaly beze změny."
 
 #: app/routes/vehicles.py:406
 msgid "Vehicle updated successfully"
@@ -1445,8 +1445,7 @@ msgstr "Část byla úspěšně aktualizována"
 msgid "Part deleted successfully"
 msgstr "Část byla úspěšně smazána"
 
-#: app/services/account_deletion.py:16
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:16 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:531
 #: app/templates/partials/mobile_nav.html:22
 #: app/templates/vehicles/index.html:3 app/templates/vehicles/index.html:7
@@ -1454,8 +1453,7 @@ msgstr "Část byla úspěšně smazána"
 msgid "Vehicles"
 msgstr "Vozidla"
 
-#: app/services/account_deletion.py:17
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:17 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:532
 #: app/templates/fuel/index.html:4 app/templates/fuel/index.html:14
 #: app/templates/fuel/index.html:82 app/templates/import/csv_upload.html:18
@@ -1463,28 +1461,24 @@ msgstr "Vozidla"
 msgid "Fuel Logs"
 msgstr "Záznamy o palivu"
 
-#: app/services/account_deletion.py:18
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:18 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:534
 #: app/templates/expenses/index.html:5 app/templates/expenses/index.html:20
 #: app/templates/expenses/index.html:80 app/templates/expenses/index.html:89
 #: app/templates/expenses/index.html:229
 #: app/templates/import/csv_upload.html:18
-#: app/templates/partials/mobile_nav.html:25
-#: app/templates/search/index.html:55 app/templates/timeline/index.html:15
-#: app/templates/timeline/index.html:101 app/templates/vehicles/view.html:467
-#: app/templates/vehicles/view.html:567
+#: app/templates/partials/mobile_nav.html:25 app/templates/search/index.html:55
+#: app/templates/timeline/index.html:15 app/templates/timeline/index.html:101
+#: app/templates/vehicles/view.html:467 app/templates/vehicles/view.html:567
 msgid "Expenses"
 msgstr "Výdaje"
 
-#: app/services/account_deletion.py:19
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:19 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:536
 #: app/templates/import/csv_upload.html:19
-#: app/templates/partials/mobile_nav.html:27
-#: app/templates/search/index.html:89 app/templates/trips/index.html:4
-#: app/templates/trips/index.html:20 app/templates/trips/index.html:66
-#: app/templates/trips/index.html:73
+#: app/templates/partials/mobile_nav.html:27 app/templates/search/index.html:89
+#: app/templates/trips/index.html:4 app/templates/trips/index.html:20
+#: app/templates/trips/index.html:66 app/templates/trips/index.html:73
 msgid "Trips"
 msgstr "Výlety"
 
@@ -1496,13 +1490,12 @@ msgid "Trip Templates"
 msgstr "Šablony cest"
 
 #: app/services/account_deletion.py:21 app/templates/charging/index.html:3
-#: app/templates/charging/index.html:13
-#: app/templates/import/csv_upload.html:19 app/templates/search/index.html:98
+#: app/templates/charging/index.html:13 app/templates/import/csv_upload.html:19
+#: app/templates/search/index.html:98
 msgid "Charging Sessions"
 msgstr "Záznamy o nabíjení"
 
-#: app/services/account_deletion.py:22
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:22 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10 app/templates/base.html:535
 #: app/templates/partials/mobile_nav.html:26
 #: app/templates/reminders/index.html:4 app/templates/reminders/index.html:24
@@ -1515,28 +1508,23 @@ msgstr "Připomenutí"
 msgid "Maintenance Schedules"
 msgstr "Plány údržby"
 
-#: app/services/account_deletion.py:24
-#: app/templates/maintenance/history.html:3
+#: app/services/account_deletion.py:24 app/templates/maintenance/history.html:3
 #: app/templates/maintenance/history.html:10
-#: app/templates/maintenance/index.html:11
-#: app/templates/vehicles/view.html:255
+#: app/templates/maintenance/index.html:11 app/templates/vehicles/view.html:255
 msgid "Maintenance History"
 msgstr "Historie údržby"
 
-#: app/services/account_deletion.py:25
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:25 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10
 #: app/templates/recurring/index.html:4 app/templates/recurring/index.html:11
 #: app/templates/recurring/index.html:16
 msgid "Recurring Expenses"
 msgstr "Opakující se výdaje"
 
-#: app/services/account_deletion.py:26
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:26 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:539
 #: app/templates/documents/index.html:4 app/templates/documents/index.html:11
-#: app/templates/partials/mobile_nav.html:30
-#: app/templates/search/index.html:73
+#: app/templates/partials/mobile_nav.html:30 app/templates/search/index.html:73
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -1547,8 +1535,7 @@ msgstr "Dokumenty"
 msgid "Tires"
 msgstr "Pneumatiky"
 
-#: app/services/account_deletion.py:29
-#: app/templates/auth/settings/_menu.html:8
+#: app/services/account_deletion.py:29 app/templates/auth/settings/_menu.html:8
 #: app/templates/auth/settings/_menu.html:12 app/templates/base.html:543
 #: app/templates/charging/form.html:125 app/templates/dashboard.html:256
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
@@ -1573,8 +1560,7 @@ msgstr "Poznámky"
 msgid "Mileage Allowance"
 msgstr "Náhrada za nájezd"
 
-#: app/services/account_deletion.py:31
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:31 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:540
 #: app/templates/partials/mobile_nav.html:31
 #: app/templates/stations/index.html:4 app/templates/stations/index.html:9
@@ -1594,13 +1580,15 @@ msgid ""
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Add a vehicle name if you have more than one. /undo removes the last entry, /unlink disconnects this chat."
+"Add a vehicle name if you have more than one. /undo removes the last "
+"entry, /unlink disconnects this chat."
 msgstr ""
 "Pošlete tankování na jednom řádku, například:\n"
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Pokud máte více vozidel, přidejte jeho název. /undo odstraní poslední záznam, /unlink odpojí tento chat."
+"Pokud máte více vozidel, přidejte jeho název. /undo odstraní poslední "
+"záznam, /unlink odpojí tento chat."
 
 #: app/services/telegram_bot.py:144
 msgid "full tank"
@@ -1616,18 +1604,16 @@ msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "Uloženo pro %(vehicle)s: %(details)s"
 
 #: app/services/telegram_bot.py:148
-msgid ""
-"No odometer reading, so this fill-up will not count towards consumption."
-msgstr ""
-"Chybí stav tachometru, takže se toto tankování nezapočítá do spotřeby."
+msgid "No odometer reading, so this fill-up will not count towards consumption."
+msgstr "Chybí stav tachometru, takže se toto tankování nezapočítá do spotřeby."
 
 #: app/services/telegram_bot.py:150
 msgid ""
-"The odometer is lower than the last reading for this vehicle. Check it, or "
-"/undo."
+"The odometer is lower than the last reading for this vehicle. Check it, "
+"or /undo."
 msgstr ""
-"Stav tachometru je nižší než poslední údaj tohoto vozidla. Zkontrolujte ho, "
-"nebo /undo."
+"Stav tachometru je nižší než poslední údaj tohoto vozidla. Zkontrolujte "
+"ho, nebo /undo."
 
 #: app/services/telegram_bot.py:152
 msgid "Some numbers were not understood and were left out."
@@ -1671,8 +1657,7 @@ msgstr "Poslední tankování pro %(vehicle)s bylo odstraněno."
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
-msgstr ""
-"Tento kód je neplatný nebo vypršel. Získejte nový v Nastavení v OdoDash."
+msgstr "Tento kód je neplatný nebo vypršel. Získejte nový v Nastavení v OdoDash."
 
 #: app/services/telegram_bot.py:213
 #, python-format
@@ -1681,8 +1666,8 @@ msgstr "Propojeno s %(username)s."
 
 #: app/services/telegram_bot.py:219
 msgid ""
-"This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
-" choose Connect Telegram, and send the code it shows here."
+"This chat is not linked to an OdoDash account yet. Open Settings in "
+"OdoDash, choose Connect Telegram, and send the code it shows here."
 msgstr ""
 "Tento chat ještě není propojen s účtem OdoDash. Otevřete Nastavení v "
 "OdoDash, zvolte Připojit Telegram a pošlete sem zobrazený kód."
@@ -1693,11 +1678,11 @@ msgstr "Tento chat už není propojen. Znovu ho můžete propojit v Nastavení."
 
 #: app/services/telegram_bot.py:232
 msgid ""
-"Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
-"45230km"
+"Photos are not read yet. Send the fill-up as text, for example: 40L "
+"4800tk 45230km"
 msgstr ""
-"Fotky se zatím nečtou. Pošlete tankování jako text, například: 40L 4800tk "
-"45230km"
+"Fotky se zatím nečtou. Pošlete tankování jako text, například: 40L 4800tk"
+" 45230km"
 
 #: app/templates/_toasts.html:102
 msgid "Dismiss"
@@ -1719,9 +1704,8 @@ msgid "What's new"
 msgstr "Co je nového"
 
 #: app/templates/base.html:572 app/templates/base.html:658
-#: app/templates/partials/mobile_nav.html:129
-#: app/templates/search/index.html:4 app/templates/search/index.html:36
-#: app/templates/search/index.html:49
+#: app/templates/partials/mobile_nav.html:129 app/templates/search/index.html:4
+#: app/templates/search/index.html:36 app/templates/search/index.html:49
 msgid "Search"
 msgstr "Hledat"
 
@@ -2064,8 +2048,7 @@ msgstr "Celková vzdálenost"
 #: app/templates/dashboard.html:286 app/templates/trips/index.html:16
 #: app/templates/trips/report.html:10
 msgid "This total covers vehicles metered in distance and in engine hours."
-msgstr ""
-"Tento součet zahrnuje vozidla evidovaná v kilometrech i v motohodinách."
+msgstr "Tento součet zahrnuje vozidla evidovaná v kilometrech i v motohodinách."
 
 #: app/templates/dashboard.html:289 app/templates/vehicles/view.html:222
 msgid "Net Cost"
@@ -2084,8 +2067,8 @@ msgid ""
 "It looks like you've lost your internet connection. Please check your "
 "network settings and try again."
 msgstr ""
-"Zdá se, že jste ztratili připojení k internetu. Zkontrolujte nastavení sítě "
-"a zkuste to znovu."
+"Zdá se, že jste ztratili připojení k internetu. Zkontrolujte nastavení "
+"sítě a zkuste to znovu."
 
 #: app/templates/offline.html:54
 msgid "Try Again"
@@ -2112,9 +2095,8 @@ msgstr "Zpět k náhradě za nájezd"
 #: app/templates/allowance/form.html:26 app/templates/allowance/index.html:51
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:95
-#: app/templates/maintenance/form.html:56
-#: app/templates/recurring/form.html:107 app/templates/trips/form.html:124
-#: app/templates/trips/report.html:62
+#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:118
+#: app/templates/trips/form.html:124 app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
 msgid "Description"
 msgstr "Popis"
@@ -2138,7 +2120,7 @@ msgstr ""
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:112 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:134
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -2147,11 +2129,10 @@ msgid "Save Changes"
 msgstr "Uložit změny"
 
 #: app/templates/allowance/index.html:11
-msgid ""
-"Record allowance income for business use; it offsets your running costs"
+msgid "Record allowance income for business use; it offsets your running costs"
 msgstr ""
-"Zaznamenejte příjem z náhrady za pracovní použití; kompenzuje vaše provozní "
-"náklady"
+"Zaznamenejte příjem z náhrady za pracovní použití; kompenzuje vaše "
+"provozní náklady"
 
 #: app/templates/allowance/index.html:16 app/templates/charging/index.html:18
 #: app/templates/documents/index.html:16 app/templates/documents/index.html:64
@@ -2272,8 +2253,7 @@ msgstr "Role"
 msgid "Administrators always have full access, whatever role is set."
 msgstr "Správci mají vždy plný přístup bez ohledu na nastavenou roli."
 
-#: app/templates/auth/create_user.html:5
-#: app/templates/auth/create_user.html:11
+#: app/templates/auth/create_user.html:5 app/templates/auth/create_user.html:11
 #: app/templates/auth/create_user.html:51
 #: app/templates/auth/settings/_users.html:6 app/templates/auth/users.html:10
 msgid "Create User"
@@ -2350,10 +2330,8 @@ msgid "Reset your password"
 msgstr "Obnovit heslo"
 
 #: app/templates/auth/forgot_password.html:6
-msgid ""
-"Enter your email address and we'll send you a link to reset your password."
-msgstr ""
-"Zadejte svou e-mailovou adresu a my vám zašleme odkaz pro obnovení hesla."
+msgid "Enter your email address and we'll send you a link to reset your password."
+msgstr "Zadejte svou e-mailovou adresu a my vám zašleme odkaz pro obnovení hesla."
 
 #: app/templates/auth/forgot_password.html:15
 msgid "Send Reset Link"
@@ -2493,15 +2471,16 @@ msgstr "Něco se pokazilo. Zkuste to prosím znovu."
 
 #: app/templates/auth/settings.html:84
 msgid ""
-"Are you sure you want to regenerate your API key? The current key will stop "
-"working immediately."
+"Are you sure you want to regenerate your API key? The current key will "
+"stop working immediately."
 msgstr ""
-"Opravdu chcete vygenerovat nový klíč API? Stávající klíč okamžitě přestane "
-"fungovat."
+"Opravdu chcete vygenerovat nový klíč API? Stávající klíč okamžitě "
+"přestane fungovat."
 
 #: app/templates/auth/settings.html:85
 msgid ""
-"Are you sure you want to revoke your API key? This action cannot be undone."
+"Are you sure you want to revoke your API key? This action cannot be "
+"undone."
 msgstr "Opravdu chcete zneplatnit svůj klíč API? Tuto akci nelze vrátit."
 
 #: app/templates/auth/settings.html:86
@@ -2522,16 +2501,16 @@ msgstr "Klíč API je platný!"
 
 #: app/templates/auth/settings.html:89
 msgid ""
-"Regenerate the Home Assistant key? Home Assistant will ask for the new key "
-"before it updates again."
+"Regenerate the Home Assistant key? Home Assistant will ask for the new "
+"key before it updates again."
 msgstr ""
 "Znovu vygenerovat klíč pro Home Assistant? Home Assistant si před další "
 "aktualizací vyžádá nový klíč."
 
 #: app/templates/auth/settings.html:90
 msgid ""
-"Revoke the Home Assistant key? Home Assistant will stop updating until you "
-"create a new one."
+"Revoke the Home Assistant key? Home Assistant will stop updating until "
+"you create a new one."
 msgstr ""
 "Zrušit klíč pro Home Assistant? Home Assistant se přestane aktualizovat, "
 "dokud nevytvoříte nový."
@@ -2642,11 +2621,11 @@ msgstr "Člen od"
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
-"Your account can see the data but cannot change it. Ask an administrator if "
-"you need more access."
+"Your account can see the data but cannot change it. Ask an administrator "
+"if you need more access."
 msgstr ""
-"Váš účet data vidí, ale nemůže je měnit. Pokud potřebujete větší oprávnění, "
-"požádejte správce."
+"Váš účet data vidí, ale nemůže je měnit. Pokud potřebujete větší "
+"oprávnění, požádejte správce."
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
@@ -2666,7 +2645,8 @@ msgstr "Uložit jméno"
 
 #: app/templates/auth/settings/_account.html:28
 msgid ""
-"Shown in the greeting and the sidebar. You still sign in with your username."
+"Shown in the greeting and the sidebar. You still sign in with your "
+"username."
 msgstr ""
 "Zobrazuje se v pozdravu a v postranním panelu. Přihlašujete se i nadále "
 "uživatelským jménem."
@@ -2772,8 +2752,9 @@ msgid ""
 "Generate an API key to access May programmatically. You can use it to "
 "integrate with other applications or build your own tools."
 msgstr ""
-"Vygenerujte si API klíč pro programový přístup k aplikaci May. Můžete jej "
-"použít k integraci s jinými aplikacemi nebo k vytváření vlastních nástrojů."
+"Vygenerujte si API klíč pro programový přístup k aplikaci May. Můžete jej"
+" použít k integraci s jinými aplikacemi nebo k vytváření vlastních "
+"nástrojů."
 
 #: app/templates/auth/settings/_api.html:31
 msgid "Generate API Key"
@@ -2828,11 +2809,11 @@ msgstr "Počet ponechaných kopií"
 
 #: app/templates/auth/settings/_backups.html:21
 msgid ""
-"Applies to every account. Each copy includes all uploaded files, so keeping "
-"more copies uses more disk space."
+"Applies to every account. Each copy includes all uploaded files, so "
+"keeping more copies uses more disk space."
 msgstr ""
-"Platí pro všechny účty. Každá kopie obsahuje všechny nahrané soubory, takže "
-"více kopií zabere více místa na disku."
+"Platí pro všechny účty. Každá kopie obsahuje všechny nahrané soubory, "
+"takže více kopií zabere více místa na disku."
 
 #: app/templates/auth/settings/_backups.html:22
 msgid "Save Schedule"
@@ -2861,8 +2842,8 @@ msgstr "Váš účet nemá žádná vlastní vozidla ani čerpací stanice k zá
 
 #: app/templates/auth/settings/_backups.html:45
 msgid ""
-"A copy on this server does not protect against a failed disk. Download one "
-"now and then and keep it somewhere else."
+"A copy on this server does not protect against a failed disk. Download "
+"one now and then and keep it somewhere else."
 msgstr ""
 "Kopie na tomto serveru vás neochrání před poruchou disku. Čas od času si "
 "jednu stáhněte a uložte jinam."
@@ -2999,8 +2980,7 @@ msgstr "Obnovit zálohu May"
 msgid ""
 "Restore a JSON export (.json) or full backup (.zip) from another May "
 "instance"
-msgstr ""
-"Obnovte export JSON (.json) nebo úplnou zálohu (.zip) z jiné instance May"
+msgstr "Obnovte export JSON (.json) nebo úplnou zálohu (.zip) z jiné instance May"
 
 #: app/templates/auth/settings/_data.html:49
 msgid "Restore"
@@ -3012,10 +2992,8 @@ msgid "CSV Import"
 msgstr "Import CSV"
 
 #: app/templates/auth/settings/_data.html:54
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file"
-msgstr ""
-"Import tankování, výdajů, jízd nebo nabíjení z libovolného souboru CSV"
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file"
+msgstr "Import tankování, výdajů, jízd nebo nabíjení z libovolného souboru CSV"
 
 #: app/templates/auth/settings/_data.html:61
 msgid "Import from Hammond SQLite database (.db file)"
@@ -3160,11 +3138,11 @@ msgstr "Přihlaste se k odběru připomenutí v jakékoli aplikaci kalendáře"
 
 #: app/templates/auth/settings/_integrations.html:94
 msgid ""
-"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any other "
-"calendar app that supports iCal subscriptions."
+"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any "
+"other calendar app that supports iCal subscriptions."
 msgstr ""
-"Přidejte tento kalendář do Kalendáře Apple, Kalendáře Google, Outlooku nebo "
-"jakékoli jiné aplikace kalendáře, která podporuje předplatné iCal."
+"Přidejte tento kalendář do Kalendáře Apple, Kalendáře Google, Outlooku "
+"nebo jakékoli jiné aplikace kalendáře, která podporuje předplatné iCal."
 
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Webcal URL"
@@ -3173,8 +3151,8 @@ msgstr "URL adresa Webcalu"
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Use this URL for most calendar apps (Apple Calendar, Outlook, etc.)"
 msgstr ""
-"Tuto adresu URL použijte pro většinu kalendářových aplikací (Apple Calendar,"
-" Outlook atd.)"
+"Tuto adresu URL použijte pro většinu kalendářových aplikací (Apple "
+"Calendar, Outlook atd.)"
 
 #: app/templates/auth/settings/_integrations.html:97
 msgid "HTTPS URL"
@@ -3213,8 +3191,8 @@ msgid ""
 "Each vehicle becomes a Home Assistant device with sensors and alerts. No "
 "YAML needed."
 msgstr ""
-"Každé vozidlo se stane zařízením v Home Assistant se senzory a upozorněními."
-" Bez YAML."
+"Každé vozidlo se stane zařízením v Home Assistant se senzory a "
+"upozorněními. Bez YAML."
 
 #: app/templates/auth/settings/_integrations.html:122
 msgid "Create key"
@@ -3263,8 +3241,7 @@ msgid "Install the integration"
 msgstr "Nainstalujte integraci"
 
 #: app/templates/auth/settings/_integrations.html:160
-msgid ""
-"Opens your Home Assistant and adds the OdoDash integration through HACS."
+msgid "Opens your Home Assistant and adds the OdoDash integration through HACS."
 msgstr "Otevře váš Home Assistant a přidá integraci OdoDash přes HACS."
 
 #: app/templates/auth/settings/_integrations.html:164
@@ -3305,8 +3282,8 @@ msgid ""
 "Add this to configuration.yaml to create a sensor with the REST platform "
 "instead."
 msgstr ""
-"Přidejte toto do configuration.yaml, chcete-li místo toho vytvořit senzor s "
-"platformou REST."
+"Přidejte toto do configuration.yaml, chcete-li místo toho vytvořit senzor"
+" s platformou REST."
 
 #: app/templates/auth/settings/_integrations.html:206
 msgid "Copy configuration"
@@ -3338,11 +3315,11 @@ msgstr "Kombinovaný souhrn"
 
 #: app/templates/auth/settings/_integrations.html:222
 msgid ""
-"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, and "
-"it is saved as a fuel log."
+"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, "
+"and it is saved as a fuel log."
 msgstr ""
-"Pošlete botovi tankování na jednom řádku, například 40L 4800tk 45230km, a "
-"uloží se jako záznam o palivu."
+"Pošlete botovi tankování na jednom řádku, například 40L 4800tk 45230km, a"
+" uloží se jako záznam o palivu."
 
 #: app/templates/auth/settings/_integrations.html:228
 msgid "Your account is connected to Telegram."
@@ -3404,8 +3381,8 @@ msgid ""
 msgstr ""
 "Služba DVLA pro dotazy na vozidla vám umožňuje vyhledávat stav technické "
 "prohlídky, daňový status a podrobnosti o vozidlech registrovaných ve "
-"Spojeném království. To umožňuje automatické vyplňování informací o vozidle "
-"při přidávání nových vozidel."
+"Spojeném království. To umožňuje automatické vyplňování informací o "
+"vozidle při přidávání nových vozidel."
 
 #: app/templates/auth/settings/_integrations.html:274
 msgid "How to get an API key"
@@ -3456,9 +3433,9 @@ msgstr "Synchronizace dat vozidel Tesla přes Tessie"
 
 #: app/templates/auth/settings/_integrations.html:302
 msgid ""
-"Tessie allows you to automatically sync odometer readings, battery level, "
-"and range from your Tesla vehicles. When enabled for a vehicle, odometer "
-"tracking becomes automatic."
+"Tessie allows you to automatically sync odometer readings, battery level,"
+" and range from your Tesla vehicles. When enabled for a vehicle, odometer"
+" tracking becomes automatic."
 msgstr ""
 "Tessie umožňuje automaticky synchronizovat údaje o stavu počítadla "
 "kilometrů, stav baterie a dojezd s vašimi vozidly Tesla. Pokud je tato "
@@ -3479,8 +3456,7 @@ msgstr "Vaše Tesla musí být připojena k Tessie"
 
 #: app/templates/auth/settings/_integrations.html:303
 msgid "When enabled, manual odometer entry is disabled"
-msgstr ""
-"Pokud je povoleno, ruční zadávání stavu počítadla kilometrů je zakázáno"
+msgstr "Pokud je povoleno, ruční zadávání stavu počítadla kilometrů je zakázáno"
 
 #: app/templates/auth/settings/_integrations.html:307
 msgid "How to get an API token"
@@ -3513,14 +3489,14 @@ msgstr "Uložit nastavení Tessie"
 #: app/templates/auth/settings/_integrations.html:335
 msgid ""
 "UK retailers publish forecourt prices under the government fuel price "
-"transparency scheme. May matches your saved stations to those forecourts by "
-"postcode and records the prices, so price history and Cheapest Fuel stay up "
-"to date without manual entry."
+"transparency scheme. May matches your saved stations to those forecourts "
+"by postcode and records the prices, so price history and Cheapest Fuel "
+"stay up to date without manual entry."
 msgstr ""
 "Britští prodejci zveřejňují ceny na čerpacích stanicích v rámci vládního "
-"programu cenové transparentnosti. May podle PSČ spáruje vaše uložené stanice"
-" s těmito čerpacími stanicemi a zaznamenává ceny, takže historie cen i "
-"nejlevnější palivo zůstávají aktuální bez ručního zadávání."
+"programu cenové transparentnosti. May podle PSČ spáruje vaše uložené "
+"stanice s těmito čerpacími stanicemi a zaznamenává ceny, takže historie "
+"cen i nejlevnější palivo zůstávají aktuální bez ručního zadávání."
 
 #: app/templates/auth/settings/_integrations.html:339
 msgid "Before you start"
@@ -3598,8 +3574,8 @@ msgstr "Žádné výchozí"
 
 #: app/templates/auth/settings/_menu.html:33
 msgid ""
-"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging "
-"sessions"
+"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging"
+" sessions"
 msgstr ""
 "Přednastavené vozidlo při přidávání záznamů o palivu, výdajů, cest a "
 "nabíjení"
@@ -3716,8 +3692,8 @@ msgstr "Oznámení budou zasílána na"
 #: app/templates/auth/settings/_notifications.html:56
 msgid "Email not configured. Ask an administrator to configure SMTP settings."
 msgstr ""
-"E-mail není nakonfigurován. Požádejte administrátora o konfiguraci nastavení"
-" SMTP."
+"E-mail není nakonfigurován. Požádejte administrátora o konfiguraci "
+"nastavení SMTP."
 
 #: app/templates/auth/settings/_notifications.html:61
 msgid "is a simple pub-sub notification service. Enter your topic below."
@@ -3732,8 +3708,8 @@ msgid ""
 "For ntfy.sh, just enter your topic name. For self-hosted, enter the full "
 "URL."
 msgstr ""
-"Pro ntfy.sh stačí zadat název tématu. Pro vlastní hostování zadejte celou "
-"URL adresu."
+"Pro ntfy.sh stačí zadat název tématu. Pro vlastní hostování zadejte celou"
+" URL adresu."
 
 #: app/templates/auth/settings/_notifications.html:69
 msgid "ntfy Access Token"
@@ -3757,8 +3733,7 @@ msgstr "Odebrat uložený token"
 
 #: app/templates/auth/settings/_notifications.html:79
 msgid "sends notifications to your devices. Enter your User Key below."
-msgstr ""
-"odesílá oznámení na vaše zařízení. Zadejte níže svůj uživatelský klíč."
+msgstr "odesílá oznámení na vaše zařízení. Zadejte níže svůj uživatelský klíč."
 
 #: app/templates/auth/settings/_notifications.html:81
 msgid "Pushover User Key"
@@ -3775,7 +3750,8 @@ msgstr "Připomínky budou odesílány do vašeho propojeného chatu Telegram."
 #: app/templates/auth/settings/_notifications.html:94
 msgid "Link your Telegram chat under Services to receive reminders there."
 msgstr ""
-"Propojte svůj chat Telegram v části Služby, abyste tam dostávali připomínky."
+"Propojte svůj chat Telegram v části Služby, abyste tam dostávali "
+"připomínky."
 
 #: app/templates/auth/settings/_notifications.html:100
 msgid "Notifications will be sent as JSON POST requests to your webhook URL."
@@ -3790,8 +3766,7 @@ msgstr "Webhook URL"
 #: app/templates/auth/settings/_notifications.html:105
 #, python-brace-format
 msgid "JSON payload: {title, message, reminder_id, vehicle_name, due_date}"
-msgstr ""
-"Datová část JSON: {title, message, reminder_id, vehicle_name, due_date}"
+msgstr "Datová část JSON: {title, message, reminder_id, vehicle_name, due_date}"
 
 #: app/templates/auth/settings/_notifications.html:110
 msgid "Send Test Notification"
@@ -3873,8 +3848,8 @@ msgid ""
 "configuration. Users can set their own topic."
 msgstr ""
 "je bezplatná open-source notifikační služba, která nevyžaduje žádnou "
-"konfiguraci ze strany administrátora. Uživatelé si mohou nastavit vlastní "
-"téma."
+"konfiguraci ze strany administrátora. Uživatelé si mohou nastavit vlastní"
+" téma."
 
 #: app/templates/auth/settings/_notifications.html:181
 msgid "Webhook"
@@ -3882,11 +3857,11 @@ msgstr "Webhook"
 
 #: app/templates/auth/settings/_notifications.html:182
 msgid ""
-"Webhooks allow users to integrate with any service that accepts HTTP POST "
-"requests (Home Assistant, Discord, Slack, etc.)"
+"Webhooks allow users to integrate with any service that accepts HTTP POST"
+" requests (Home Assistant, Discord, Slack, etc.)"
 msgstr ""
-"Webhooky umožňují uživatelům integraci s jakoukoli službou, která přijímá "
-"HTTP POST požadavky (Home Assistant, Discord, Slack atd.)"
+"Webhooky umožňují uživatelům integraci s jakoukoli službou, která přijímá"
+" HTTP POST požadavky (Home Assistant, Discord, Slack atd.)"
 
 #: app/templates/auth/settings/_notifications.html:186
 msgid "Save Notification Settings"
@@ -4136,10 +4111,10 @@ msgid "Log Charge"
 msgstr "Protokol nabíjení"
 
 #: app/templates/components/forms.html:60 app/templates/expenses/form.html:194
-#: app/templates/fuel/form.html:266
-#: app/templates/import/backup_preview.html:75
+#: app/templates/fuel/form.html:266 app/templates/import/backup_preview.html:75
 #: app/templates/import/csv_mapping.html:95
 #: app/templates/maintenance/index.html:94
+#: app/templates/recurring/preview.html:35
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -4214,14 +4189,13 @@ msgstr "Připomeň mi před vypršením platnosti"
 msgid "Days before to remind"
 msgstr "Dny před připomenutím"
 
-#: app/templates/documents/form.html:78 app/templates/recurring/form.html:108
+#: app/templates/documents/form.html:78 app/templates/recurring/form.html:119
 msgid "Optional notes"
 msgstr "Volitelné poznámky"
 
 #: app/templates/documents/form.html:82
 #: app/templates/import/csv_mapping.html:15
-#: app/templates/import/csv_upload.html:10
-#: app/templates/vehicles/view.html:625
+#: app/templates/import/csv_upload.html:10 app/templates/vehicles/view.html:625
 msgid "Upload"
 msgstr "Nahrát"
 
@@ -4254,8 +4228,7 @@ msgid "No documents for this vehicle yet."
 msgstr "Pro toto vozidlo zatím nejsou žádné dokumenty."
 
 #: app/templates/documents/index.html:68
-msgid ""
-"Store your vehicle documents, insurance policies, and MOT certificates."
+msgid "Store your vehicle documents, insurance policies, and MOT certificates."
 msgstr "Uložte si dokumenty k vozidlu, pojistné smlouvy a technické kontroly."
 
 #: app/templates/documents/view.html:16
@@ -4517,11 +4490,11 @@ msgstr "Poslední stav tachometru"
 
 #: app/templates/fuel/form.html:96
 msgid ""
-"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine "
-"zero reading."
+"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine"
+" zero reading."
 msgstr ""
-"Pokud stav počítadla nebyl zaznamenán, ponechte prázdné. Skutečnou nulovou "
-"hodnotu potvrďte zadáním 0."
+"Pokud stav počítadla nebyl zaznamenán, ponechte prázdné. Skutečnou "
+"nulovou hodnotu potvrďte zadáním 0."
 
 #: app/templates/fuel/form.html:164
 msgid "e.g., Shell, BP"
@@ -4546,8 +4519,9 @@ msgstr "Vzdálenost na toto palivo"
 
 #: app/templates/fuel/form.html:184
 msgid ""
-"Distance run on this fuel since your last fill-up of it. The odometer can’t "
-"tell the fuels apart, so consumption for a dual-fuel vehicle needs this."
+"Distance run on this fuel since your last fill-up of it. The odometer "
+"can’t tell the fuels apart, so consumption for a dual-fuel vehicle needs "
+"this."
 msgstr ""
 "Vzdálenost ujetá na toto palivo od jeho posledního tankování. Tachometr "
 "paliva nerozliší, takže spotřeba u vozidla na dvě paliva tento údaj "
@@ -4669,8 +4643,7 @@ msgid "Restore Preview"
 msgstr "Náhled obnovení"
 
 #: app/templates/import/backup_preview.html:9
-msgid ""
-"Nothing has been changed yet. This is what will be added to your account."
+msgid "Nothing has been changed yet. This is what will be added to your account."
 msgstr "Zatím se nic nezměnilo. Toto bude přidáno do vašeho účtu."
 
 #: app/templates/import/backup_preview.html:12
@@ -4736,23 +4709,23 @@ msgstr "Obnovit zálohu May"
 
 #: app/templates/import/backup_upload.html:9
 msgid "Restore a JSON export or a full backup ZIP produced by May."
-msgstr ""
-"Obnovte export JSON nebo ZIP s úplnou zálohou vytvořenou aplikací May."
+msgstr "Obnovte export JSON nebo ZIP s úplnou zálohou vytvořenou aplikací May."
 
 #: app/templates/import/backup_upload.html:14
 msgid ""
-"The backup is merged into your account. Nothing is deleted or overwritten, "
-"and records that are already here are skipped rather than duplicated. You "
-"will see a summary of what will be added before anything is written."
+"The backup is merged into your account. Nothing is deleted or "
+"overwritten, and records that are already here are skipped rather than "
+"duplicated. You will see a summary of what will be added before anything "
+"is written."
 msgstr ""
 "Záloha se sloučí s vaším účtem. Nic se nemaže ani nepřepisuje a záznamy, "
-"které tu už jsou, se přeskočí, místo aby se zdvojily. Než se cokoli zapíše, "
-"uvidíte souhrn toho, co bude přidáno."
+"které tu už jsou, se přeskočí, místo aby se zdvojily. Než se cokoli "
+"zapíše, uvidíte souhrn toho, co bude přidáno."
 
 #: app/templates/import/backup_upload.html:15
 msgid ""
-"Documents, attachments and vehicle images can only be restored from a full "
-"backup ZIP, because a JSON export does not contain the files."
+"Documents, attachments and vehicle images can only be restored from a "
+"full backup ZIP, because a JSON export does not contain the files."
 msgstr ""
 "Dokumenty, přílohy a fotky vozidel lze obnovit jen z úplné zálohy ZIP, "
 "protože export JSON soubory neobsahuje."
@@ -4766,6 +4739,7 @@ msgid "Accepts may_backup_*.json and may_full_backup_*.zip files."
 msgstr "Přijímá soubory may_backup_*.json a may_full_backup_*.zip."
 
 #: app/templates/import/backup_upload.html:26
+#: app/templates/recurring/form.html:104
 msgid "Next: Preview"
 msgstr "Další: náhled"
 
@@ -4842,10 +4816,10 @@ msgid "Import from CSV"
 msgstr "Importovat z CSV"
 
 #: app/templates/import/csv_upload.html:9
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file."
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file."
 msgstr ""
-"Importujte tankování, výdaje, jízdy nebo nabíjení z libovolného souboru CSV."
+"Importujte tankování, výdaje, jízdy nebo nabíjení z libovolného souboru "
+"CSV."
 
 #: app/templates/import/csv_upload.html:38
 msgid "CSV File"
@@ -4855,13 +4829,11 @@ msgstr "Soubor CSV"
 msgid "Next: Map Columns"
 msgstr "Další: přiřadit sloupce"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "Edit Maintenance Schedule"
 msgstr "Upravit plán údržby"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "New Maintenance Schedule"
 msgstr "Nový plán údržby"
 
@@ -4872,8 +4844,7 @@ msgstr "Zpět k údržbě"
 
 #: app/templates/maintenance/form.html:32 app/templates/recurring/form.html:26
 #: app/templates/stations/form.html:16 app/templates/tires/form.html:22
-#: app/templates/vehicles/form.html:38
-#: app/templates/vehicles/part_form.html:24
+#: app/templates/vehicles/form.html:38 app/templates/vehicles/part_form.html:24
 msgid "Name"
 msgstr "Jméno"
 
@@ -4904,11 +4875,11 @@ msgstr "Servisní interval"
 
 #: app/templates/maintenance/form.html:64
 msgid ""
-"Set how often this maintenance should be performed. You can set distance, "
-"time, or both."
+"Set how often this maintenance should be performed. You can set distance,"
+" time, or both."
 msgstr ""
-"Nastavte, jak často se má tato údržba provádět. Můžete nastavit vzdálenost, "
-"čas nebo obojí."
+"Nastavte, jak často se má tato údržba provádět. Můžete nastavit "
+"vzdálenost, čas nebo obojí."
 
 #: app/templates/maintenance/form.html:68
 msgid "Every (hours)"
@@ -4944,11 +4915,11 @@ msgstr "např., 12"
 
 #: app/templates/maintenance/form.html:97
 msgid ""
-"This vehicle is metered in engine hours, so its service interval is counted "
-"in hours."
+"This vehicle is metered in engine hours, so its service interval is "
+"counted in hours."
 msgstr ""
-"Toto vozidlo se měří v motohodinách, takže jeho servisní interval se počítá "
-"v hodinách."
+"Toto vozidlo se měří v motohodinách, takže jeho servisní interval se "
+"počítá v hodinách."
 
 #: app/templates/maintenance/form.html:102
 msgid "Last Performed"
@@ -4957,7 +4928,8 @@ msgstr "Naposledy provedeno"
 #: app/templates/maintenance/form.html:103
 msgid "When was this maintenance last done? Leave blank if never."
 msgstr ""
-"Kdy byla tato údržba provedena naposledy? Pokud nikdy, nechte pole prázdné."
+"Kdy byla tato údržba provedena naposledy? Pokud nikdy, nechte pole "
+"prázdné."
 
 #: app/templates/maintenance/form.html:116
 msgid "e.g., 50000"
@@ -4993,11 +4965,11 @@ msgstr "Zatím žádná historie údržby."
 
 #: app/templates/maintenance/history.html:70
 msgid ""
-"History includes recorded completions and the latest saved service details. "
-"Earlier overwritten details cannot be recovered."
+"History includes recorded completions and the latest saved service "
+"details. Earlier overwritten details cannot be recovered."
 msgstr ""
-"Historie zahrnuje zaznamenané úkony a poslední uložené servisní údaje. Dříve"
-" přepsané údaje nelze obnovit."
+"Historie zahrnuje zaznamenané úkony a poslední uložené servisní údaje. "
+"Dříve přepsané údaje nelze obnovit."
 
 #: app/templates/maintenance/index.html:10
 msgid "Set up recurring maintenance with automatic reminders"
@@ -5091,7 +5063,8 @@ msgstr "Co se stalo?"
 
 #: app/templates/notes/index.html:11
 msgid ""
-"Record events and observations that don't fit fuel, expenses or maintenance"
+"Record events and observations that don't fit fuel, expenses or "
+"maintenance"
 msgstr ""
 "Zaznamenejte události a poznatky, které nespadají pod palivo, výdaje ani "
 "údržbu"
@@ -5204,15 +5177,28 @@ msgstr "Další termín"
 msgid "Remind days before"
 msgstr "Připomenout dní předem"
 
-#: app/templates/recurring/form.html:104
+#: app/templates/recurring/form.html:105
+msgid "Past payments"
+msgstr "Minulé platby"
+
+#: app/templates/recurring/form.html:107
+msgid "Start with the next payment"
+msgstr "Začít příští platbou"
+
+#: app/templates/recurring/form.html:109 app/templates/recurring/preview.html:3
+msgid "Choose past payments to add"
+msgstr "Vybrat minulé platby k přidání"
+
+#: app/templates/recurring/form.html:115
 msgid "Auto-create expense when due"
 msgstr "Automaticky vytvářet výdaje v okamžiku splatnosti"
 
-#: app/templates/recurring/form.html:112 app/templates/recurring/index.html:12
+#: app/templates/recurring/form.html:123 app/templates/recurring/index.html:12
+#: app/templates/recurring/preview.html:36
 msgid "Add Recurring"
 msgstr "Přidat opakující se"
 
-#: app/templates/recurring/form.html:113
+#: app/templates/recurring/form.html:124
 msgid "Delete this recurring expense?"
 msgstr "Smazat tento opakující se výdaj?"
 
@@ -5225,6 +5211,7 @@ msgid "Inactive"
 msgstr "Neaktivní"
 
 #: app/templates/recurring/index.html:35
+#: app/templates/recurring/preview.html:33
 msgid "Next due"
 msgstr "Příští termín"
 
@@ -5245,11 +5232,23 @@ msgid "No recurring expenses"
 msgstr "Žádné opakující se výdaje"
 
 #: app/templates/recurring/index.html:58
-msgid ""
-"Set up recurring expenses like insurance, road tax, or parking permits."
+msgid "Set up recurring expenses like insurance, road tax, or parking permits."
 msgstr ""
 "Nastavte si opakující se výdaje, jako je pojištění, silniční daň nebo "
 "parkovací povolení."
+
+#: app/templates/recurring/preview.html:10
+#, python-format
+msgid "Add %(count)s payments · %(total)s"
+msgstr "Přidat platby (%(count)s) · %(total)s"
+
+#: app/templates/recurring/preview.html:20
+msgid "Select year"
+msgstr "Vybrat rok"
+
+#: app/templates/recurring/preview.html:27
+msgid "Possible match"
+msgstr "Možná shoda"
 
 #: app/templates/reminders/_reminder_row.html:11
 msgid "Mark as not completed"
@@ -5306,8 +5305,8 @@ msgid ""
 "e.g. \"Every 2 Year(s)\" for an MOT due every two years. When marked "
 "complete, the next occurrence is created automatically."
 msgstr ""
-"např. „Každé 2 roky“ pro STK, která se koná každé dva roky. Po označení jako"
-" dokončené se automaticky vytvoří další výskyt."
+"např. „Každé 2 roky“ pro STK, která se koná každé dva roky. Po označení "
+"jako dokončené se automaticky vytvoří další výskyt."
 
 #: app/templates/reminders/form.html:68
 msgid "Notify me"
@@ -5354,8 +5353,7 @@ msgid "Get started by adding a reminder for your vehicle."
 msgstr "Začněte přidáním připomenutí pro své vozidlo."
 
 #: app/templates/search/index.html:36
-msgid ""
-"Find expenses, fuel logs, documents, notes, trips, and charging sessions"
+msgid "Find expenses, fuel logs, documents, notes, trips, and charging sessions"
 msgstr ""
 "Najít výdaje, záznamy o palivu, dokumenty, poznámky, výlety a záznamy o "
 "nabíjení"
@@ -5393,8 +5391,7 @@ msgstr "Žádné výsledky"
 msgid "Try a different search term or a wider date range."
 msgstr "Zkuste jiný hledaný výraz nebo širší rozsah dat."
 
-#: app/templates/stations/cheapest.html:8
-#: app/templates/stations/prices.html:14
+#: app/templates/stations/cheapest.html:8 app/templates/stations/prices.html:14
 msgid "Back to stations"
 msgstr "Zpět na stanice"
 
@@ -5407,8 +5404,8 @@ msgstr "Stanice seřazené podle nejnovějších hlášených cen"
 msgid "Add a Station"
 msgstr "Přidat stanici"
 
-#: app/templates/stations/cheapest.html:27
-#: app/templates/stations/index.html:32 app/templates/stations/prices.html:15
+#: app/templates/stations/cheapest.html:27 app/templates/stations/index.html:32
+#: app/templates/stations/prices.html:15
 msgid "No address"
 msgstr "Žádná adresa"
 
@@ -5508,7 +5505,8 @@ msgstr "Žádné čerpací stanice"
 #: app/templates/stations/index.html:48
 msgid "Save your favorite stations for quick access when logging fuel."
 msgstr ""
-"Uložte si své oblíbené stanice pro rychlý přístup při zaznamenávání paliva."
+"Uložte si své oblíbené stanice pro rychlý přístup při zaznamenávání "
+"paliva."
 
 #: app/templates/stations/prices.html:58
 msgid "Delete this price entry? This cannot be undone."
@@ -5594,11 +5592,11 @@ msgstr "Datum nákupu"
 
 #: app/templates/tires/form.html:69
 msgid ""
-"Optional. Kept for reference; the distance covered comes from when the set "
-"is on the vehicle."
+"Optional. Kept for reference; the distance covered comes from when the "
+"set is on the vehicle."
 msgstr ""
-"Volitelné. Slouží jen pro přehled; ujetá vzdálenost se počítá z doby, kdy je"
-" sada na vozidle."
+"Volitelné. Slouží jen pro přehled; ujetá vzdálenost se počítá z doby, kdy"
+" je sada na vozidle."
 
 #: app/templates/tires/form.html:77
 msgid "Retired (worn out or sold)"
@@ -5677,8 +5675,7 @@ msgstr "Žádné sady pneumatik"
 
 #: app/templates/tires/index.html:129
 msgid "Add a set of tires to track when it goes on and off the vehicle."
-msgstr ""
-"Přidejte sadu pneumatik, abyste měli přehled, kdy je na vozidle a kdy ne."
+msgstr "Přidejte sadu pneumatik, abyste měli přehled, kdy je na vozidle a kdy ne."
 
 #: app/templates/trips/form.html:6 app/templates/trips/form.html:17
 msgid "Edit Trip"
@@ -5968,8 +5965,8 @@ msgid ""
 "Optional. Use for vehicles with a secondary fluid to track, e.g. AdBlue "
 "alongside Diesel."
 msgstr ""
-"Volitelné. Použijte u vozidel se sekundární kapalinou ke sledování, např. "
-"AdBlue vedle nafty."
+"Volitelné. Použijte u vozidel se sekundární kapalinou ke sledování, např."
+" AdBlue vedle nafty."
 
 #: app/templates/vehicles/form.html:106
 msgid "Tank Capacity (L)"
@@ -5997,11 +5994,11 @@ msgstr "Použít výchozí nastavení účtu"
 
 #: app/templates/vehicles/form.html:130
 msgid ""
-"Override the odometer unit for this vehicle. Useful when you have vehicles "
-"with different odometer units."
+"Override the odometer unit for this vehicle. Useful when you have "
+"vehicles with different odometer units."
 msgstr ""
-"Přepsat jednotku tachometru pro toto vozidlo. Užitečné, pokud máte vozidla s"
-" různými jednotkami tachometru."
+"Přepsat jednotku tachometru pro toto vozidlo. Užitečné, pokud máte "
+"vozidla s různými jednotkami tachometru."
 
 #: app/templates/vehicles/form.html:132
 msgid "Starting odometer"
@@ -6009,8 +6006,8 @@ msgstr "Počáteční stav počítadla"
 
 #: app/templates/vehicles/form.html:132
 msgid ""
-"Optional reading when cost tracking began, in the vehicle’s odometer unit or"
-" engine hours."
+"Optional reading when cost tracking began, in the vehicle’s odometer unit"
+" or engine hours."
 msgstr ""
 "Volitelný stav při zahájení sledování nákladů, v jednotkách počítadla "
 "vozidla nebo v motohodinách."
@@ -6024,8 +6021,7 @@ msgid "Active (show in lists and calculations)"
 msgstr "Aktivní (zobrazit v seznamech a výpočtech)"
 
 #: app/templates/vehicles/form.html:160
-msgid ""
-"Shared — all users on this instance can view and log against this vehicle"
+msgid "Shared — all users on this instance can view and log against this vehicle"
 msgstr ""
 "Sdílené — všichni uživatelé této instance mohou toto vozidlo prohlížet a "
 "zaznamenávat záznamy"
@@ -6035,8 +6031,8 @@ msgid ""
 "Link this vehicle to Tessie for automatic odometer and battery tracking. "
 "When enabled, manual odometer entry will be disabled."
 msgstr ""
-"Propojte toto vozidlo s Tessie pro automatické sledování stavu tachometru a "
-"baterie. Po zapnutí bude ruční zadávání stavu tachometru zakázáno."
+"Propojte toto vozidlo s Tessie pro automatické sledování stavu tachometru"
+" a baterie. Po zapnutí bude ruční zadávání stavu tachometru zakázáno."
 
 #: app/templates/vehicles/form.html:170
 msgid "Tessie VIN"
@@ -6052,8 +6048,7 @@ msgstr "Vyhledat"
 
 #: app/templates/vehicles/form.html:181
 msgid "Enable Tessie tracking (disables manual odometer entry)"
-msgstr ""
-"Povolit sledování přes Tessie (zakáže ruční zadávání stavu tachometru)"
+msgstr "Povolit sledování přes Tessie (zakáže ruční zadávání stavu tachometru)"
 
 #: app/templates/vehicles/form.html:184
 msgid "Tessie tracking is active for this vehicle"
@@ -6071,8 +6066,8 @@ msgstr "Sledování ročního nájezdu"
 #: app/templates/vehicles/form.html:198
 msgid "Add technical details like tire sizes, oil type, wiper sizes, etc."
 msgstr ""
-"Přidejte technické údaje jako rozměry pneumatik, typ oleje, rozměry stěračů "
-"apod."
+"Přidejte technické údaje jako rozměry pneumatik, typ oleje, rozměry "
+"stěračů apod."
 
 #: app/templates/vehicles/form.html:202
 msgid "Add Specification"
@@ -6080,8 +6075,8 @@ msgstr "Přidat specifikaci"
 
 #: app/templates/vehicles/form.html:208
 msgid ""
-"Set a yearly distance limit to track progress — useful for leasing contracts"
-" or insurance policies."
+"Set a yearly distance limit to track progress — useful for leasing "
+"contracts or insurance policies."
 msgstr ""
 "Nastavte roční limit vzdálenosti pro sledování postupu — užitečné pro "
 "leasingové smlouvy nebo pojistky."
@@ -6286,8 +6281,7 @@ msgstr "Žádné přidané díly"
 
 #: app/templates/vehicles/parts.html:60
 msgid "Track the parts and consumables needed for servicing this vehicle."
-msgstr ""
-"Sledujte díly a spotřební materiál potřebné pro servis tohoto vozidla."
+msgstr "Sledujte díly a spotřební materiál potřebné pro servis tohoto vozidla."
 
 #: app/templates/vehicles/parts.html:61
 msgid "Add First Part"
@@ -6371,10 +6365,11 @@ msgstr "Přidat nabíjení"
 
 #: app/templates/vehicles/view.html:82
 msgid ""
-"This vehicle is archived. It won't appear in regular lists or calculations."
+"This vehicle is archived. It won't appear in regular lists or "
+"calculations."
 msgstr ""
-"Toto vozidlo je archivováno. Nebude se zobrazovat v běžných seznamech ani "
-"výpočtech."
+"Toto vozidlo je archivováno. Nebude se zobrazovat v běžných seznamech ani"
+" výpočtech."
 
 #: app/templates/vehicles/view.html:90 app/templates/vehicles/view.html:92
 msgid "Last Odometer"
@@ -6417,16 +6412,16 @@ msgstr ""
 #: app/templates/vehicles/view.html:141
 msgid ""
 "Consumption can’t be worked out until the distance run on each fuel is "
-"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-ups."
+"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-"
+"ups."
 msgstr ""
 "Spotřebu nelze spočítat, dokud není zaznamenána vzdálenost ujetá na "
-"jednotlivá paliva — tachometr benzin od LPG nerozliší. Doplňte ji u svých "
-"tankování."
+"jednotlivá paliva — tachometr benzin od LPG nerozliší. Doplňte ji u svých"
+" tankování."
 
 #: app/templates/vehicles/view.html:143
 msgid "Not enough distance or fuel data yet to calculate this."
-msgstr ""
-"Zatím není dostatek údajů o vzdálenosti nebo palivu pro tento výpočet."
+msgstr "Zatím není dostatek údajů o vzdálenosti nebo palivu pro tento výpočet."
 
 #: app/templates/vehicles/view.html:145
 msgid "Needs at least two full-tank fill-ups."
@@ -6655,8 +6650,8 @@ msgid ""
 "Archived vehicles won't appear in regular lists or calculations. You can "
 "restore them later."
 msgstr ""
-"Archivovaná vozidla se nebudou zobrazovat v běžných seznamech ani výpočtech."
-" Později je můžete obnovit."
+"Archivovaná vozidla se nebudou zobrazovat v běžných seznamech ani "
+"výpočtech. Později je můžete obnovit."
 
 #: app/templates/vehicles/view.html:687
 msgid "Restore this vehicle"
@@ -6664,9 +6659,9 @@ msgstr "Obnovit toto vozidlo"
 
 #: app/templates/vehicles/view.html:688
 msgid ""
-"Restore this vehicle to make it active again and include it in calculations."
-msgstr ""
-"Obnovte toto vozidlo, aby bylo opět aktivní a bylo zahrnuto do výpočtů."
+"Restore this vehicle to make it active again and include it in "
+"calculations."
+msgstr "Obnovte toto vozidlo, aby bylo opět aktivní a bylo zahrnuto do výpočtů."
 
 #: app/templates/vehicles/view.html:694
 msgid "Archive Vehicle"
@@ -6682,15 +6677,16 @@ msgstr "Smazat toto vozidlo"
 
 #: app/templates/vehicles/view.html:706
 msgid ""
-"Once you delete a vehicle, there is no going back. This will also delete all"
-" associated fuel logs and expenses."
+"Once you delete a vehicle, there is no going back. This will also delete "
+"all associated fuel logs and expenses."
 msgstr ""
 "Jakmile vozidlo smažete, není cesty zpět. Tím se také smažou všechny "
 "související záznamy o palivu a výdaje."
 
 #: app/templates/vehicles/view.html:709
 msgid ""
-"Are you sure you want to delete this vehicle? This action cannot be undone."
+"Are you sure you want to delete this vehicle? This action cannot be "
+"undone."
 msgstr "Opravdu chcete toto vozidlo smazat? Tuto akci nelze vzít zpět."
 
 #: app/templates/vehicles/view.html:711
@@ -6699,11 +6695,11 @@ msgstr "Smazat vozidlo"
 
 #: app/templates/vehicles/view.html:926
 msgid ""
-"Not enough data to show consumption trend. Add more fuel logs with full tank"
-" fills."
+"Not enough data to show consumption trend. Add more fuel logs with full "
+"tank fills."
 msgstr ""
-"Nedostatek dat pro zobrazení trendu spotřeby. Přidejte více záznamů o palivu"
-" s plným natankováním."
+"Nedostatek dat pro zobrazení trendu spotřeby. Přidejte více záznamů o "
+"palivu s plným natankováním."
 
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."

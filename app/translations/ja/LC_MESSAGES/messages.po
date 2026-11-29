@@ -7,15 +7,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 23:38+0600\n"
+"POT-Creation-Date: 2026-11-29 13:22-0400\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: ja <LL@li.org>\n"
 "Language: ja\n"
+"Language-Team: ja <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=1; plural=0;\n"
 "Generated-By: Babel 2.18.0\n"
 
 #: app/models.py:60
@@ -593,9 +593,9 @@ msgstr "パスワードには小文字を1文字以上含めてください"
 msgid "Password must contain at least one digit"
 msgstr "パスワードには数字を1文字以上含めてください"
 
-#: app/routes/allowance.py:62 app/routes/expenses.py:257
-#: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/allowance.py:62 app/routes/expenses.py:257 app/routes/fuel.py:223
+#: app/routes/fuel.py:635 app/routes/notes.py:44 app/routes/reminders.py:70
+#: app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "まず車両を追加してください"
@@ -631,6 +631,7 @@ msgid "Access denied"
 msgstr "アクセスが拒否されました"
 
 #: app/routes/allowance.py:86 app/routes/allowance.py:121
+#: app/routes/recurring.py:70 app/routes/recurring.py:83
 msgid "Invalid data submitted. Please check the date and amount fields."
 msgstr "無効なデータが送信されました。日付と金額の項目を確認してください。"
 
@@ -687,7 +688,8 @@ msgid ""
 "Import failed due to a database error. Check that the file is a valid "
 "Hammond database. Error: %(error)s"
 msgstr ""
-"データベースエラーによりインポートに失敗しました。ファイルが有効なHammondデータベースであることを確認してください。エラー: %(error)s"
+"データベースエラーによりインポートに失敗しました。ファイルが有効なHammondデータベースであることを確認してください。エラー: "
+"%(error)s"
 
 #: app/routes/api.py:2575 app/routes/api.py:2720 app/routes/api.py:2893
 #: app/routes/api.py:3465
@@ -697,14 +699,12 @@ msgstr "インポートに失敗しました: %(error)s"
 
 #: app/routes/api.py:2716
 #, python-format
-msgid ""
-"Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
+msgid "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
 msgstr "Clarksonインポート完了: %(vehicles)s台の車両、%(fuel_logs)s件の給油記録"
 
 #: app/routes/api.py:2889
 #, python-format
-msgid ""
-"Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
+msgid "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
 msgstr "Fuellyインポート完了: %(vehicles)s台の新規車両、%(fuel_logs)s件の給油記録"
 
 #: app/routes/api.py:3301
@@ -766,8 +766,8 @@ msgstr "アップロードしたバックアップの有効期限が切れまし
 #: app/routes/api.py:3555
 #, python-format
 msgid ""
-"Backup restored: %(added)s records added, %(skipped)s already present and "
-"left alone."
+"Backup restored: %(added)s records added, %(skipped)s already present and"
+" left alone."
 msgstr "バックアップを復元しました: %(added)s 件を追加、%(skipped)s 件は既に存在するためそのままにしました。"
 
 #: app/routes/api.py:3563
@@ -785,13 +785,11 @@ msgid "Invalid username or password"
 msgstr "ユーザー名またはパスワードが正しくありません"
 
 #: app/routes/auth.py:84
-msgid ""
-"Password reset by email is not available. Please contact an administrator."
+msgid "Password reset by email is not available. Please contact an administrator."
 msgstr "メールによるパスワードリセットは利用できません。管理者にお問い合わせください。"
 
 #: app/routes/auth.py:113
-msgid ""
-"If an account with that email exists, a password reset link has been sent."
+msgid "If an account with that email exists, a password reset link has been sent."
 msgstr "そのメールアドレスのアカウントが存在する場合、パスワードリセットリンクが送信されました。"
 
 #: app/routes/auth.py:126
@@ -914,8 +912,7 @@ msgstr "%(username)sの管理者ステータスが更新されました"
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
 "%(records)s. Remove them first."
-msgstr ""
-"ユーザー%(username)sは削除されませんでした。アカウントに次の記録が残っています: %(records)s。先にこれらを削除してください。"
+msgstr "ユーザー%(username)sは削除されませんでした。アカウントに次の記録が残っています: %(records)s。先にこれらを削除してください。"
 
 #: app/routes/auth.py:657
 #, python-format
@@ -998,7 +995,8 @@ msgstr "ドキュメント「%(title)s」が削除されました"
 #: app/routes/expenses.py:63 app/routes/vehicles.py:489
 #, python-format
 msgid ""
-"These files were not saved because the file type is not supported: %(names)s"
+"These files were not saved because the file type is not supported: "
+"%(names)s"
 msgstr "ファイル形式が未対応のため、次のファイルは保存されませんでした: %(names)s"
 
 #: app/routes/expenses.py:316
@@ -1113,36 +1111,40 @@ msgstr "メモが正常に更新されました"
 msgid "Note deleted successfully"
 msgstr "メモが正常に削除されました"
 
-#: app/routes/recurring.py:38
+#: app/routes/recurring.py:42
 msgid "Please add a vehicle first."
 msgstr "まず車両を追加してください。"
 
-#: app/routes/recurring.py:47
+#: app/routes/recurring.py:51
 msgid "Invalid vehicle."
 msgstr "無効な車両です。"
 
-#: app/routes/recurring.py:52 app/routes/recurring.py:98
+#: app/routes/recurring.py:56 app/routes/recurring.py:134
 msgid "Please choose a start date."
 msgstr "開始日を選択してください。"
 
-#: app/routes/recurring.py:75
+#: app/routes/recurring.py:99
+msgid "The preview has changed. Please start again."
+msgstr "プレビューが変わりました。最初からやり直してください。"
+
+#: app/routes/recurring.py:111
 msgid "Recurring expense created."
 msgstr "定期経費が作成されました。"
 
-#: app/routes/recurring.py:119
+#: app/routes/recurring.py:155
 msgid "Recurring expense updated."
 msgstr "定期経費が更新されました。"
 
-#: app/routes/recurring.py:143
+#: app/routes/recurring.py:179
 msgid "Recurring expense deleted."
 msgstr "定期経費が削除されました。"
 
-#: app/routes/recurring.py:163
+#: app/routes/recurring.py:199
 #, python-format
 msgid "Expense created for %(name)s."
 msgstr "%(name)sの経費が作成されました。"
 
-#: app/routes/recurring.py:182
+#: app/routes/recurring.py:218
 #, python-format
 msgid "Recurring expense %(status)s."
 msgstr "定期経費が%(status)sになりました。"
@@ -1277,8 +1279,7 @@ msgid "That tire set is not on the vehicle"
 msgstr "そのタイヤセットは車両に装着されていません"
 
 #: app/routes/tires.py:240
-msgid ""
-"The odometer reading cannot be lower than the one the set was fitted at"
+msgid "The odometer reading cannot be lower than the one the set was fitted at"
 msgstr "走行距離は装着時の値より小さくできません"
 
 #: app/routes/tires.py:264
@@ -1415,8 +1416,7 @@ msgstr "パーツが正常に更新されました"
 msgid "Part deleted successfully"
 msgstr "パーツが正常に削除されました"
 
-#: app/services/account_deletion.py:16
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:16 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:531
 #: app/templates/partials/mobile_nav.html:22
 #: app/templates/vehicles/index.html:3 app/templates/vehicles/index.html:7
@@ -1424,8 +1424,7 @@ msgstr "パーツが正常に削除されました"
 msgid "Vehicles"
 msgstr "車両"
 
-#: app/services/account_deletion.py:17
-#: app/templates/auth/settings/_menu.html:5
+#: app/services/account_deletion.py:17 app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:532
 #: app/templates/fuel/index.html:4 app/templates/fuel/index.html:14
 #: app/templates/fuel/index.html:82 app/templates/import/csv_upload.html:18
@@ -1433,28 +1432,24 @@ msgstr "車両"
 msgid "Fuel Logs"
 msgstr "給油記録"
 
-#: app/services/account_deletion.py:18
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:18 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:534
 #: app/templates/expenses/index.html:5 app/templates/expenses/index.html:20
 #: app/templates/expenses/index.html:80 app/templates/expenses/index.html:89
 #: app/templates/expenses/index.html:229
 #: app/templates/import/csv_upload.html:18
-#: app/templates/partials/mobile_nav.html:25
-#: app/templates/search/index.html:55 app/templates/timeline/index.html:15
-#: app/templates/timeline/index.html:101 app/templates/vehicles/view.html:467
-#: app/templates/vehicles/view.html:567
+#: app/templates/partials/mobile_nav.html:25 app/templates/search/index.html:55
+#: app/templates/timeline/index.html:15 app/templates/timeline/index.html:101
+#: app/templates/vehicles/view.html:467 app/templates/vehicles/view.html:567
 msgid "Expenses"
 msgstr "経費"
 
-#: app/services/account_deletion.py:19
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:19 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:536
 #: app/templates/import/csv_upload.html:19
-#: app/templates/partials/mobile_nav.html:27
-#: app/templates/search/index.html:89 app/templates/trips/index.html:4
-#: app/templates/trips/index.html:20 app/templates/trips/index.html:66
-#: app/templates/trips/index.html:73
+#: app/templates/partials/mobile_nav.html:27 app/templates/search/index.html:89
+#: app/templates/trips/index.html:4 app/templates/trips/index.html:20
+#: app/templates/trips/index.html:66 app/templates/trips/index.html:73
 msgid "Trips"
 msgstr "走行記録"
 
@@ -1466,13 +1461,12 @@ msgid "Trip Templates"
 msgstr "走行記録テンプレート"
 
 #: app/services/account_deletion.py:21 app/templates/charging/index.html:3
-#: app/templates/charging/index.html:13
-#: app/templates/import/csv_upload.html:19 app/templates/search/index.html:98
+#: app/templates/charging/index.html:13 app/templates/import/csv_upload.html:19
+#: app/templates/search/index.html:98
 msgid "Charging Sessions"
 msgstr "充電セッション"
 
-#: app/services/account_deletion.py:22
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:22 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10 app/templates/base.html:535
 #: app/templates/partials/mobile_nav.html:26
 #: app/templates/reminders/index.html:4 app/templates/reminders/index.html:24
@@ -1485,28 +1479,23 @@ msgstr "リマインダー"
 msgid "Maintenance Schedules"
 msgstr "メンテナンススケジュール"
 
-#: app/services/account_deletion.py:24
-#: app/templates/maintenance/history.html:3
+#: app/services/account_deletion.py:24 app/templates/maintenance/history.html:3
 #: app/templates/maintenance/history.html:10
-#: app/templates/maintenance/index.html:11
-#: app/templates/vehicles/view.html:255
+#: app/templates/maintenance/index.html:11 app/templates/vehicles/view.html:255
 msgid "Maintenance History"
 msgstr "整備履歴"
 
-#: app/services/account_deletion.py:25
-#: app/templates/auth/settings/_menu.html:6
+#: app/services/account_deletion.py:25 app/templates/auth/settings/_menu.html:6
 #: app/templates/auth/settings/_menu.html:10
 #: app/templates/recurring/index.html:4 app/templates/recurring/index.html:11
 #: app/templates/recurring/index.html:16
 msgid "Recurring Expenses"
 msgstr "定期経費"
 
-#: app/services/account_deletion.py:26
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:26 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:539
 #: app/templates/documents/index.html:4 app/templates/documents/index.html:11
-#: app/templates/partials/mobile_nav.html:30
-#: app/templates/search/index.html:73
+#: app/templates/partials/mobile_nav.html:30 app/templates/search/index.html:73
 msgid "Documents"
 msgstr "ドキュメント"
 
@@ -1517,8 +1506,7 @@ msgstr "ドキュメント"
 msgid "Tires"
 msgstr "タイヤ"
 
-#: app/services/account_deletion.py:29
-#: app/templates/auth/settings/_menu.html:8
+#: app/services/account_deletion.py:29 app/templates/auth/settings/_menu.html:8
 #: app/templates/auth/settings/_menu.html:12 app/templates/base.html:543
 #: app/templates/charging/form.html:125 app/templates/dashboard.html:256
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
@@ -1543,8 +1531,7 @@ msgstr "メモ"
 msgid "Mileage Allowance"
 msgstr "マイレージ手当"
 
-#: app/services/account_deletion.py:31
-#: app/templates/auth/settings/_menu.html:7
+#: app/services/account_deletion.py:31 app/templates/auth/settings/_menu.html:7
 #: app/templates/auth/settings/_menu.html:11 app/templates/base.html:540
 #: app/templates/partials/mobile_nav.html:31
 #: app/templates/stations/index.html:4 app/templates/stations/index.html:9
@@ -1564,7 +1551,8 @@ msgid ""
 "40L 4800tk 45230km\n"
 "35.5 l @120 odo 45230 partial\n"
 "\n"
-"Add a vehicle name if you have more than one. /undo removes the last entry, /unlink disconnects this chat."
+"Add a vehicle name if you have more than one. /undo removes the last "
+"entry, /unlink disconnects this chat."
 msgstr ""
 "給油を1行で送信してください。例:\n"
 "40L 4800tk 45230km\n"
@@ -1586,14 +1574,13 @@ msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "%(vehicle)s に保存しました: %(details)s"
 
 #: app/services/telegram_bot.py:148
-msgid ""
-"No odometer reading, so this fill-up will not count towards consumption."
+msgid "No odometer reading, so this fill-up will not count towards consumption."
 msgstr "走行距離がないため、この給油は燃費の計算に含まれません。"
 
 #: app/services/telegram_bot.py:150
 msgid ""
-"The odometer is lower than the last reading for this vehicle. Check it, or "
-"/undo."
+"The odometer is lower than the last reading for this vehicle. Check it, "
+"or /undo."
 msgstr "走行距離がこの車両の前回の値より小さくなっています。確認するか、/undo してください。"
 
 #: app/services/telegram_bot.py:152
@@ -1647,8 +1634,8 @@ msgstr "%(username)s と連携しました。"
 
 #: app/services/telegram_bot.py:219
 msgid ""
-"This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
-" choose Connect Telegram, and send the code it shows here."
+"This chat is not linked to an OdoDash account yet. Open Settings in "
+"OdoDash, choose Connect Telegram, and send the code it shows here."
 msgstr ""
 "このチャットはまだ OdoDash アカウントと連携していません。OdoDash の設定を開き、「Telegram "
 "を接続」を選んで、表示されたコードをここに送信してください。"
@@ -1659,8 +1646,8 @@ msgstr "このチャットの連携は解除されています。設定から再
 
 #: app/services/telegram_bot.py:232
 msgid ""
-"Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
-"45230km"
+"Photos are not read yet. Send the fill-up as text, for example: 40L "
+"4800tk 45230km"
 msgstr "写真はまだ読み取れません。給油をテキストで送信してください。例: 40L 4800tk 45230km"
 
 #: app/templates/_toasts.html:102
@@ -1683,9 +1670,8 @@ msgid "What's new"
 msgstr "新機能"
 
 #: app/templates/base.html:572 app/templates/base.html:658
-#: app/templates/partials/mobile_nav.html:129
-#: app/templates/search/index.html:4 app/templates/search/index.html:36
-#: app/templates/search/index.html:49
+#: app/templates/partials/mobile_nav.html:129 app/templates/search/index.html:4
+#: app/templates/search/index.html:36 app/templates/search/index.html:49
 msgid "Search"
 msgstr "検索"
 
@@ -2073,9 +2059,8 @@ msgstr "マイレージ手当に戻る"
 #: app/templates/allowance/form.html:26 app/templates/allowance/index.html:51
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:95
-#: app/templates/maintenance/form.html:56
-#: app/templates/recurring/form.html:107 app/templates/trips/form.html:124
-#: app/templates/trips/report.html:62
+#: app/templates/maintenance/form.html:56 app/templates/recurring/form.html:118
+#: app/templates/trips/form.html:124 app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
 msgid "Description"
 msgstr "説明"
@@ -2097,7 +2082,7 @@ msgstr "任意項目です。距離と一緒に設定すると、金額が自動
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:112 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:134
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -2106,8 +2091,7 @@ msgid "Save Changes"
 msgstr "変更を保存"
 
 #: app/templates/allowance/index.html:11
-msgid ""
-"Record allowance income for business use; it offsets your running costs"
+msgid "Record allowance income for business use; it offsets your running costs"
 msgstr "業務利用の手当収入を記録します。ランニングコストの相殺に利用されます"
 
 #: app/templates/allowance/index.html:16 app/templates/charging/index.html:18
@@ -2229,8 +2213,7 @@ msgstr "役割"
 msgid "Administrators always have full access, whatever role is set."
 msgstr "管理者は設定された役割にかかわらず、常にフルアクセスを持ちます。"
 
-#: app/templates/auth/create_user.html:5
-#: app/templates/auth/create_user.html:11
+#: app/templates/auth/create_user.html:5 app/templates/auth/create_user.html:11
 #: app/templates/auth/create_user.html:51
 #: app/templates/auth/settings/_users.html:6 app/templates/auth/users.html:10
 msgid "Create User"
@@ -2307,8 +2290,7 @@ msgid "Reset your password"
 msgstr "パスワードをリセット"
 
 #: app/templates/auth/forgot_password.html:6
-msgid ""
-"Enter your email address and we'll send you a link to reset your password."
+msgid "Enter your email address and we'll send you a link to reset your password."
 msgstr "メールアドレスを入力すると、パスワードリセット用のリンクをお送りします。"
 
 #: app/templates/auth/forgot_password.html:15
@@ -2449,13 +2431,14 @@ msgstr "問題が発生しました。もう一度お試しください。"
 
 #: app/templates/auth/settings.html:84
 msgid ""
-"Are you sure you want to regenerate your API key? The current key will stop "
-"working immediately."
+"Are you sure you want to regenerate your API key? The current key will "
+"stop working immediately."
 msgstr "API キーを再生成しますか？現在のキーはすぐに使えなくなります。"
 
 #: app/templates/auth/settings.html:85
 msgid ""
-"Are you sure you want to revoke your API key? This action cannot be undone."
+"Are you sure you want to revoke your API key? This action cannot be "
+"undone."
 msgstr "API キーを無効にしますか？この操作は元に戻せません。"
 
 #: app/templates/auth/settings.html:86
@@ -2476,14 +2459,14 @@ msgstr "API キーは有効です！"
 
 #: app/templates/auth/settings.html:89
 msgid ""
-"Regenerate the Home Assistant key? Home Assistant will ask for the new key "
-"before it updates again."
+"Regenerate the Home Assistant key? Home Assistant will ask for the new "
+"key before it updates again."
 msgstr "Home Assistant キーを再生成しますか？Home Assistant は次の更新の前に新しいキーを求めます。"
 
 #: app/templates/auth/settings.html:90
 msgid ""
-"Revoke the Home Assistant key? Home Assistant will stop updating until you "
-"create a new one."
+"Revoke the Home Assistant key? Home Assistant will stop updating until "
+"you create a new one."
 msgstr "Home Assistant キーを取り消しますか？新しいキーを作成するまで Home Assistant は更新されません。"
 
 #: app/templates/auth/settings.html:305
@@ -2592,8 +2575,8 @@ msgstr "登録日"
 
 #: app/templates/auth/settings/_account.html:19
 msgid ""
-"Your account can see the data but cannot change it. Ask an administrator if "
-"you need more access."
+"Your account can see the data but cannot change it. Ask an administrator "
+"if you need more access."
 msgstr "このアカウントはデータを閲覧できますが変更はできません。より広い権限が必要な場合は管理者に依頼してください。"
 
 #: app/templates/auth/settings/_account.html:19
@@ -2612,7 +2595,8 @@ msgstr "名前を保存"
 
 #: app/templates/auth/settings/_account.html:28
 msgid ""
-"Shown in the greeting and the sidebar. You still sign in with your username."
+"Shown in the greeting and the sidebar. You still sign in with your "
+"username."
 msgstr "あいさつとサイドバーに表示されます。ログインには引き続きユーザー名を使います。"
 
 #: app/templates/auth/settings/_account.html:34
@@ -2768,8 +2752,8 @@ msgstr "保存する件数"
 
 #: app/templates/auth/settings/_backups.html:21
 msgid ""
-"Applies to every account. Each copy includes all uploaded files, so keeping "
-"more copies uses more disk space."
+"Applies to every account. Each copy includes all uploaded files, so "
+"keeping more copies uses more disk space."
 msgstr "すべてのアカウントに適用されます。各バックアップにはアップロードした全ファイルが含まれるため、保存数を増やすとディスク容量も多く使います。"
 
 #: app/templates/auth/settings/_backups.html:22
@@ -2799,8 +2783,8 @@ msgstr "このアカウントには、バックアップする自分の車両や
 
 #: app/templates/auth/settings/_backups.html:45
 msgid ""
-"A copy on this server does not protect against a failed disk. Download one "
-"now and then and keep it somewhere else."
+"A copy on this server does not protect against a failed disk. Download "
+"one now and then and keep it somewhere else."
 msgstr "このサーバー上のコピーは、ディスクの故障には備えられません。ときどきダウンロードして別の場所に保管してください。"
 
 #: app/templates/auth/settings/_branding.html:9
@@ -2941,8 +2925,7 @@ msgid "CSV Import"
 msgstr "CSVインポート"
 
 #: app/templates/auth/settings/_data.html:54
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file"
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file"
 msgstr "任意の CSV ファイルから給油、支出、走行、充電を取り込みます"
 
 #: app/templates/auth/settings/_data.html:61
@@ -3086,10 +3069,9 @@ msgstr "任意のカレンダーアプリでリマインダーを購読"
 
 #: app/templates/auth/settings/_integrations.html:94
 msgid ""
-"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any other "
-"calendar app that supports iCal subscriptions."
-msgstr ""
-"このカレンダーをAppleカレンダー、Googleカレンダー、Outlook、またはiCal購読をサポートする他のカレンダーアプリに追加できます。"
+"Add this calendar to Apple Calendar, Google Calendar, Outlook, or any "
+"other calendar app that supports iCal subscriptions."
+msgstr "このカレンダーをAppleカレンダー、Googleカレンダー、Outlook、またはiCal購読をサポートする他のカレンダーアプリに追加できます。"
 
 #: app/templates/auth/settings/_integrations.html:95
 msgid "Webcal URL"
@@ -3182,8 +3164,7 @@ msgid "Install the integration"
 msgstr "インテグレーションをインストール"
 
 #: app/templates/auth/settings/_integrations.html:160
-msgid ""
-"Opens your Home Assistant and adds the OdoDash integration through HACS."
+msgid "Opens your Home Assistant and adds the OdoDash integration through HACS."
 msgstr "Home Assistant を開き、HACS 経由で OdoDash インテグレーションを追加します。"
 
 #: app/templates/auth/settings/_integrations.html:164
@@ -3255,8 +3236,8 @@ msgstr "統合サマリー"
 
 #: app/templates/auth/settings/_integrations.html:222
 msgid ""
-"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, and "
-"it is saved as a fuel log."
+"Send a fill-up to the bot as one line, for example 40L 4800tk 45230km, "
+"and it is saved as a fuel log."
 msgstr "ボットに給油を1行で送信すると (例: 40L 4800tk 45230km)、給油記録として保存されます。"
 
 #: app/templates/auth/settings/_integrations.html:228
@@ -3316,8 +3297,7 @@ msgid ""
 "The DVLA Vehicle Enquiry Service allows you to look up MOT status, tax "
 "status, and vehicle details for UK registered vehicles. This enables "
 "automatic population of vehicle information when adding new vehicles."
-msgstr ""
-"DVLA車両照会サービスを使用すると、英国登録車両のMOTステータス、税金ステータス、車両詳細を検索できます。新規車両追加時に車両情報を自動入力できるようになります。"
+msgstr "DVLA車両照会サービスを使用すると、英国登録車両のMOTステータス、税金ステータス、車両詳細を検索できます。新規車両追加時に車両情報を自動入力できるようになります。"
 
 #: app/templates/auth/settings/_integrations.html:274
 msgid "How to get an API key"
@@ -3368,11 +3348,10 @@ msgstr "Tessie経由でTesla車両データを同期"
 
 #: app/templates/auth/settings/_integrations.html:302
 msgid ""
-"Tessie allows you to automatically sync odometer readings, battery level, "
-"and range from your Tesla vehicles. When enabled for a vehicle, odometer "
-"tracking becomes automatic."
-msgstr ""
-"Tessieを使用すると、Tesla車両のオドメーター、バッテリー残量、航続距離を自動的に同期できます。車両でTessieを有効にすると、オドメーターの追跡が自動になります。"
+"Tessie allows you to automatically sync odometer readings, battery level,"
+" and range from your Tesla vehicles. When enabled for a vehicle, odometer"
+" tracking becomes automatic."
+msgstr "Tessieを使用すると、Tesla車両のオドメーター、バッテリー残量、航続距離を自動的に同期できます。車両でTessieを有効にすると、オドメーターの追跡が自動になります。"
 
 #: app/templates/auth/settings/_integrations.html:303
 msgid "Important"
@@ -3421,9 +3400,9 @@ msgstr "Tessie設定を保存"
 #: app/templates/auth/settings/_integrations.html:335
 msgid ""
 "UK retailers publish forecourt prices under the government fuel price "
-"transparency scheme. May matches your saved stations to those forecourts by "
-"postcode and records the prices, so price history and Cheapest Fuel stay up "
-"to date without manual entry."
+"transparency scheme. May matches your saved stations to those forecourts "
+"by postcode and records the prices, so price history and Cheapest Fuel "
+"stay up to date without manual entry."
 msgstr ""
 "英国の販売事業者は、政府の燃料価格透明化制度に基づいてスタンドの価格を公開しています。May "
 "は保存済みのスタンドを郵便番号でこれらのスタンドと照合して価格を記録するため、価格履歴と最安燃料が手入力なしで最新に保たれます。"
@@ -3500,8 +3479,8 @@ msgstr "デフォルトなし"
 
 #: app/templates/auth/settings/_menu.html:33
 msgid ""
-"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging "
-"sessions"
+"Pre-selected vehicle when adding fuel logs, expenses, trips, and charging"
+" sessions"
 msgstr "給油記録、経費、走行記録、充電セッションを追加する際に自動選択される車両"
 
 #: app/templates/auth/settings/_menu.html:36
@@ -3641,8 +3620,7 @@ msgstr "トークンは保存済みです — 変更する場合は新しいト�
 msgid ""
 "Optional — only needed for self-hosted ntfy servers with authentication "
 "enabled. Leave blank to keep the saved token."
-msgstr ""
-"任意項目です。認証を有効にしたセルフホストのntfyサーバーを利用する場合のみ必要です。保存済みのトークンを維持する場合は空欄のままにしてください。"
+msgstr "任意項目です。認証を有効にしたセルフホストのntfyサーバーを利用する場合のみ必要です。保存済みのトークンを維持する場合は空欄のままにしてください。"
 
 #: app/templates/auth/settings/_notifications.html:74
 msgid "Remove the saved token"
@@ -3767,8 +3745,8 @@ msgstr "Webhook"
 
 #: app/templates/auth/settings/_notifications.html:182
 msgid ""
-"Webhooks allow users to integrate with any service that accepts HTTP POST "
-"requests (Home Assistant, Discord, Slack, etc.)"
+"Webhooks allow users to integrate with any service that accepts HTTP POST"
+" requests (Home Assistant, Discord, Slack, etc.)"
 msgstr ""
 "Webhookを使用すると、HTTP POSTリクエストを受け付けるサービス（Home "
 "Assistant、Discord、Slackなど）と連携できます"
@@ -4019,10 +3997,10 @@ msgid "Log Charge"
 msgstr "充電を記録"
 
 #: app/templates/components/forms.html:60 app/templates/expenses/form.html:194
-#: app/templates/fuel/form.html:266
-#: app/templates/import/backup_preview.html:75
+#: app/templates/fuel/form.html:266 app/templates/import/backup_preview.html:75
 #: app/templates/import/csv_mapping.html:95
 #: app/templates/maintenance/index.html:94
+#: app/templates/recurring/preview.html:35
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -4097,14 +4075,13 @@ msgstr "有効期限前にリマインドする"
 msgid "Days before to remind"
 msgstr "何日前にリマインドするか"
 
-#: app/templates/documents/form.html:78 app/templates/recurring/form.html:108
+#: app/templates/documents/form.html:78 app/templates/recurring/form.html:119
 msgid "Optional notes"
 msgstr "任意のメモ"
 
 #: app/templates/documents/form.html:82
 #: app/templates/import/csv_mapping.html:15
-#: app/templates/import/csv_upload.html:10
-#: app/templates/vehicles/view.html:625
+#: app/templates/import/csv_upload.html:10 app/templates/vehicles/view.html:625
 msgid "Upload"
 msgstr "アップロード"
 
@@ -4137,8 +4114,7 @@ msgid "No documents for this vehicle yet."
 msgstr "この車両の書類はまだありません。"
 
 #: app/templates/documents/index.html:68
-msgid ""
-"Store your vehicle documents, insurance policies, and MOT certificates."
+msgid "Store your vehicle documents, insurance policies, and MOT certificates."
 msgstr "車両ドキュメント、保険証券、MOT証明書を保管しましょう。"
 
 #: app/templates/documents/view.html:16
@@ -4400,8 +4376,8 @@ msgstr "前回の走行距離計"
 
 #: app/templates/fuel/form.html:96
 msgid ""
-"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine "
-"zero reading."
+"Leave blank if the reading was not recorded. Enter 0 to confirm a genuine"
+" zero reading."
 msgstr "メーター値を記録していない場合は空欄にしてください。実際にゼロだった場合は0を入力してください。"
 
 #: app/templates/fuel/form.html:164
@@ -4427,8 +4403,9 @@ msgstr "この燃料での走行距離"
 
 #: app/templates/fuel/form.html:184
 msgid ""
-"Distance run on this fuel since your last fill-up of it. The odometer can’t "
-"tell the fuels apart, so consumption for a dual-fuel vehicle needs this."
+"Distance run on this fuel since your last fill-up of it. The odometer "
+"can’t tell the fuels apart, so consumption for a dual-fuel vehicle needs "
+"this."
 msgstr "前回この燃料を入れてからの走行距離です。オドメーターは燃料を区別できないため、バイフューエル車の燃費計算にはこの値が必要です。"
 
 #: app/templates/fuel/form.html:191
@@ -4545,8 +4522,7 @@ msgid "Restore Preview"
 msgstr "復元のプレビュー"
 
 #: app/templates/import/backup_preview.html:9
-msgid ""
-"Nothing has been changed yet. This is what will be added to your account."
+msgid "Nothing has been changed yet. This is what will be added to your account."
 msgstr "まだ何も変更されていません。アカウントに追加される内容は次のとおりです。"
 
 #: app/templates/import/backup_preview.html:12
@@ -4616,16 +4592,16 @@ msgstr "May が作成した JSON エクスポート、または完全バック�
 
 #: app/templates/import/backup_upload.html:14
 msgid ""
-"The backup is merged into your account. Nothing is deleted or overwritten, "
-"and records that are already here are skipped rather than duplicated. You "
-"will see a summary of what will be added before anything is written."
-msgstr ""
-"バックアップはアカウントに統合されます。何も削除も上書きもされず、既にある記録は重複せずスキップされます。書き込む前に、追加される内容の概要が表示されます。"
+"The backup is merged into your account. Nothing is deleted or "
+"overwritten, and records that are already here are skipped rather than "
+"duplicated. You will see a summary of what will be added before anything "
+"is written."
+msgstr "バックアップはアカウントに統合されます。何も削除も上書きもされず、既にある記録は重複せずスキップされます。書き込む前に、追加される内容の概要が表示されます。"
 
 #: app/templates/import/backup_upload.html:15
 msgid ""
-"Documents, attachments and vehicle images can only be restored from a full "
-"backup ZIP, because a JSON export does not contain the files."
+"Documents, attachments and vehicle images can only be restored from a "
+"full backup ZIP, because a JSON export does not contain the files."
 msgstr "JSON エクスポートにはファイルが含まれないため、書類・添付ファイル・車両画像は完全バックアップの ZIP からのみ復元できます。"
 
 #: app/templates/import/backup_upload.html:22
@@ -4637,6 +4613,7 @@ msgid "Accepts may_backup_*.json and may_full_backup_*.zip files."
 msgstr "may_backup_*.json と may_full_backup_*.zip のファイルに対応しています。"
 
 #: app/templates/import/backup_upload.html:26
+#: app/templates/recurring/form.html:104
 msgid "Next: Preview"
 msgstr "次へ: プレビュー"
 
@@ -4713,8 +4690,7 @@ msgid "Import from CSV"
 msgstr "CSVからインポート"
 
 #: app/templates/import/csv_upload.html:9
-msgid ""
-"Import fuel logs, expenses, trips, or charging sessions from any CSV file."
+msgid "Import fuel logs, expenses, trips, or charging sessions from any CSV file."
 msgstr "任意のCSVファイルから給油記録、経費、走行記録、充電記録をインポートします。"
 
 #: app/templates/import/csv_upload.html:38
@@ -4725,13 +4701,11 @@ msgstr "CSVファイル"
 msgid "Next: Map Columns"
 msgstr "次へ：列を割り当て"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "Edit Maintenance Schedule"
 msgstr "メンテナンススケジュールを編集"
 
-#: app/templates/maintenance/form.html:5
-#: app/templates/maintenance/form.html:17
+#: app/templates/maintenance/form.html:5 app/templates/maintenance/form.html:17
 msgid "New Maintenance Schedule"
 msgstr "新規メンテナンススケジュール"
 
@@ -4742,8 +4716,7 @@ msgstr "メンテナンスに戻る"
 
 #: app/templates/maintenance/form.html:32 app/templates/recurring/form.html:26
 #: app/templates/stations/form.html:16 app/templates/tires/form.html:22
-#: app/templates/vehicles/form.html:38
-#: app/templates/vehicles/part_form.html:24
+#: app/templates/vehicles/form.html:38 app/templates/vehicles/part_form.html:24
 msgid "Name"
 msgstr "名前"
 
@@ -4774,8 +4747,8 @@ msgstr "サービス間隔"
 
 #: app/templates/maintenance/form.html:64
 msgid ""
-"Set how often this maintenance should be performed. You can set distance, "
-"time, or both."
+"Set how often this maintenance should be performed. You can set distance,"
+" time, or both."
 msgstr "メンテナンスの頻度を設定します。距離、期間、または両方で設定できます。"
 
 #: app/templates/maintenance/form.html:68
@@ -4812,8 +4785,8 @@ msgstr "例: 12"
 
 #: app/templates/maintenance/form.html:97
 msgid ""
-"This vehicle is metered in engine hours, so its service interval is counted "
-"in hours."
+"This vehicle is metered in engine hours, so its service interval is "
+"counted in hours."
 msgstr "この車両はエンジンアワーで計測するため、点検間隔は時間で数えます。"
 
 #: app/templates/maintenance/form.html:102
@@ -4858,8 +4831,8 @@ msgstr "整備履歴はまだありません。"
 
 #: app/templates/maintenance/history.html:70
 msgid ""
-"History includes recorded completions and the latest saved service details. "
-"Earlier overwritten details cannot be recovered."
+"History includes recorded completions and the latest saved service "
+"details. Earlier overwritten details cannot be recovered."
 msgstr "履歴には記録された整備と最後に保存された整備情報が含まれます。以前に上書きされた情報は復元できません。"
 
 #: app/templates/maintenance/index.html:10
@@ -4954,7 +4927,8 @@ msgstr "何がありましたか？"
 
 #: app/templates/notes/index.html:11
 msgid ""
-"Record events and observations that don't fit fuel, expenses or maintenance"
+"Record events and observations that don't fit fuel, expenses or "
+"maintenance"
 msgstr "給油・経費・整備のいずれにも当てはまらない出来事や気付いたことを記録します"
 
 #: app/templates/notes/index.html:79
@@ -5065,15 +5039,28 @@ msgstr "次回期日"
 msgid "Remind days before"
 msgstr "何日前にリマインド"
 
-#: app/templates/recurring/form.html:104
+#: app/templates/recurring/form.html:105
+msgid "Past payments"
+msgstr "過去の支払い"
+
+#: app/templates/recurring/form.html:107
+msgid "Start with the next payment"
+msgstr "次回の支払いから開始"
+
+#: app/templates/recurring/form.html:109 app/templates/recurring/preview.html:3
+msgid "Choose past payments to add"
+msgstr "追加する過去の支払いを選択"
+
+#: app/templates/recurring/form.html:115
 msgid "Auto-create expense when due"
 msgstr "期日に経費を自動作成"
 
-#: app/templates/recurring/form.html:112 app/templates/recurring/index.html:12
+#: app/templates/recurring/form.html:123 app/templates/recurring/index.html:12
+#: app/templates/recurring/preview.html:36
 msgid "Add Recurring"
 msgstr "定期を追加"
 
-#: app/templates/recurring/form.html:113
+#: app/templates/recurring/form.html:124
 msgid "Delete this recurring expense?"
 msgstr "この定期経費を削除しますか？"
 
@@ -5086,6 +5073,7 @@ msgid "Inactive"
 msgstr "無効"
 
 #: app/templates/recurring/index.html:35
+#: app/templates/recurring/preview.html:33
 msgid "Next due"
 msgstr "次回期日"
 
@@ -5106,9 +5094,21 @@ msgid "No recurring expenses"
 msgstr "定期経費がありません"
 
 #: app/templates/recurring/index.html:58
-msgid ""
-"Set up recurring expenses like insurance, road tax, or parking permits."
+msgid "Set up recurring expenses like insurance, road tax, or parking permits."
 msgstr "保険、自動車税、駐車許可証などの定期経費を設定しましょう。"
+
+#: app/templates/recurring/preview.html:10
+#, python-format
+msgid "Add %(count)s payments · %(total)s"
+msgstr "%(count)s 件の支払いを追加 · %(total)s"
+
+#: app/templates/recurring/preview.html:20
+msgid "Select year"
+msgstr "年単位で選択"
+
+#: app/templates/recurring/preview.html:27
+msgid "Possible match"
+msgstr "一致する可能性のある支出"
 
 #: app/templates/reminders/_reminder_row.html:11
 msgid "Mark as not completed"
@@ -5211,8 +5211,7 @@ msgid "Get started by adding a reminder for your vehicle."
 msgstr "車両のリマインダーを追加して始めましょう。"
 
 #: app/templates/search/index.html:36
-msgid ""
-"Find expenses, fuel logs, documents, notes, trips, and charging sessions"
+msgid "Find expenses, fuel logs, documents, notes, trips, and charging sessions"
 msgstr "支出、給油記録、書類、メモ、走行、充電セッションを検索"
 
 #: app/templates/search/index.html:39
@@ -5248,8 +5247,7 @@ msgstr "結果がありません"
 msgid "Try a different search term or a wider date range."
 msgstr "別の検索キーワードを試すか、日付範囲を広げてください。"
 
-#: app/templates/stations/cheapest.html:8
-#: app/templates/stations/prices.html:14
+#: app/templates/stations/cheapest.html:8 app/templates/stations/prices.html:14
 msgid "Back to stations"
 msgstr "ステーション一覧に戻る"
 
@@ -5262,8 +5260,8 @@ msgstr "最新の報告価格によるステーションランキング"
 msgid "Add a Station"
 msgstr "ステーションを追加"
 
-#: app/templates/stations/cheapest.html:27
-#: app/templates/stations/index.html:32 app/templates/stations/prices.html:15
+#: app/templates/stations/cheapest.html:27 app/templates/stations/index.html:32
+#: app/templates/stations/prices.html:15
 msgid "No address"
 msgstr "住所なし"
 
@@ -5444,8 +5442,8 @@ msgstr "購入日"
 
 #: app/templates/tires/form.html:69
 msgid ""
-"Optional. Kept for reference; the distance covered comes from when the set "
-"is on the vehicle."
+"Optional. Kept for reference; the distance covered comes from when the "
+"set is on the vehicle."
 msgstr "任意。参考として保存されます。走行距離はセットが車両に装着されている間から計算されます。"
 
 #: app/templates/tires/form.html:77
@@ -5842,8 +5840,8 @@ msgstr "アカウントのデフォルトを使用"
 
 #: app/templates/vehicles/form.html:130
 msgid ""
-"Override the odometer unit for this vehicle. Useful when you have vehicles "
-"with different odometer units."
+"Override the odometer unit for this vehicle. Useful when you have "
+"vehicles with different odometer units."
 msgstr "この車両の走行距離計単位を個別に設定します。単位が異なる車両を複数お持ちの場合に便利です。"
 
 #: app/templates/vehicles/form.html:132
@@ -5852,8 +5850,8 @@ msgstr "メーターの開始値"
 
 #: app/templates/vehicles/form.html:132
 msgid ""
-"Optional reading when cost tracking began, in the vehicle’s odometer unit or"
-" engine hours."
+"Optional reading when cost tracking began, in the vehicle’s odometer unit"
+" or engine hours."
 msgstr "費用の記録を開始した時点の値（任意）。車両の走行距離計の単位またはエンジン稼働時間で入力します。"
 
 #: app/templates/vehicles/form.html:142
@@ -5865,8 +5863,7 @@ msgid "Active (show in lists and calculations)"
 msgstr "有効（一覧と計算に表示）"
 
 #: app/templates/vehicles/form.html:160
-msgid ""
-"Shared — all users on this instance can view and log against this vehicle"
+msgid "Shared — all users on this instance can view and log against this vehicle"
 msgstr "共有 — このインスタンスの全ユーザーがこの車両を閲覧・記録できます"
 
 #: app/templates/vehicles/form.html:168
@@ -5914,8 +5911,8 @@ msgstr "仕様を追加"
 
 #: app/templates/vehicles/form.html:208
 msgid ""
-"Set a yearly distance limit to track progress — useful for leasing contracts"
-" or insurance policies."
+"Set a yearly distance limit to track progress — useful for leasing "
+"contracts or insurance policies."
 msgstr "年間の走行距離上限を設定して進捗を記録します。リース契約や保険契約に便利です。"
 
 #: app/templates/vehicles/form.html:212
@@ -6200,7 +6197,8 @@ msgstr "充電を追加"
 
 #: app/templates/vehicles/view.html:82
 msgid ""
-"This vehicle is archived. It won't appear in regular lists or calculations."
+"This vehicle is archived. It won't appear in regular lists or "
+"calculations."
 msgstr "この車両はアーカイブされています。通常の一覧や計算には表示されません。"
 
 #: app/templates/vehicles/view.html:90 app/templates/vehicles/view.html:92
@@ -6242,9 +6240,9 @@ msgstr "この期間に記録漏れの給油があるため、正確に計算で
 #: app/templates/vehicles/view.html:141
 msgid ""
 "Consumption can’t be worked out until the distance run on each fuel is "
-"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-ups."
-msgstr ""
-"各燃料での走行距離が記録されるまで燃費は計算できません。オドメーターはガソリンと LPG を区別できないためです。給油記録に追加してください。"
+"recorded — the odometer can’t tell petrol from LPG. Add it to your fill-"
+"ups."
+msgstr "各燃料での走行距離が記録されるまで燃費は計算できません。オドメーターはガソリンと LPG を区別できないためです。給油記録に追加してください。"
 
 #: app/templates/vehicles/view.html:143
 msgid "Not enough distance or fuel data yet to calculate this."
@@ -6484,7 +6482,8 @@ msgstr "この車両を復元"
 
 #: app/templates/vehicles/view.html:688
 msgid ""
-"Restore this vehicle to make it active again and include it in calculations."
+"Restore this vehicle to make it active again and include it in "
+"calculations."
 msgstr "この車両を復元すると再び有効になり、計算にも含まれるようになります。"
 
 #: app/templates/vehicles/view.html:694
@@ -6501,13 +6500,14 @@ msgstr "この車両を削除"
 
 #: app/templates/vehicles/view.html:706
 msgid ""
-"Once you delete a vehicle, there is no going back. This will also delete all"
-" associated fuel logs and expenses."
+"Once you delete a vehicle, there is no going back. This will also delete "
+"all associated fuel logs and expenses."
 msgstr "車両を削除すると元に戻せません。関連する給油記録と経費もすべて削除されます。"
 
 #: app/templates/vehicles/view.html:709
 msgid ""
-"Are you sure you want to delete this vehicle? This action cannot be undone."
+"Are you sure you want to delete this vehicle? This action cannot be "
+"undone."
 msgstr "この車両を削除してもよろしいですか？この操作は取り消せません。"
 
 #: app/templates/vehicles/view.html:711
@@ -6516,8 +6516,8 @@ msgstr "車両を削除"
 
 #: app/templates/vehicles/view.html:926
 msgid ""
-"Not enough data to show consumption trend. Add more fuel logs with full tank"
-" fills."
+"Not enough data to show consumption trend. Add more fuel logs with full "
+"tank fills."
 msgstr "消費トレンドを表示するデータが不足しています。満タン給油の記録を追加してください。"
 
 #: app/templates/vehicles/view.html:964

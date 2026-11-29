@@ -13,6 +13,21 @@ logger = logging.getLogger(__name__)
 MAX_CATCHUP_PERIODS = 60
 
 
+def expense_for_date(recurring, period_date):
+    """Build an expense for one date without moving the schedule."""
+    expense = Expense(
+        vehicle_id=recurring.vehicle_id,
+        user_id=recurring.user_id,
+        date=period_date,
+        category=recurring.category,
+        description=f"{recurring.name} (auto-generated)",
+        cost=recurring.amount or 0,
+        vendor=recurring.vendor,
+        notes=recurring.description,
+    )
+    return expense
+
+
 def generate_expense_for_period(recurring, on_date=None):
     """Create one Expense from a recurring expense and advance its schedule.
 
@@ -32,16 +47,7 @@ def generate_expense_for_period(recurring, on_date=None):
     """
     period_date = on_date or recurring.next_due or date.today()
 
-    expense = Expense(
-        vehicle_id=recurring.vehicle_id,
-        user_id=recurring.user_id,
-        date=period_date,
-        category=recurring.category,
-        description=f"{recurring.name} (auto-generated)",
-        cost=recurring.amount or 0,
-        vendor=recurring.vendor,
-        notes=recurring.description,
-    )
+    expense = expense_for_date(recurring, period_date)
     db.session.add(expense)
 
     # Advance the schedule from the period we just generated so the same period
