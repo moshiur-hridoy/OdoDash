@@ -2073,6 +2073,14 @@ class MaintenanceEvent(db.Model):
         }
 
 
+class RecurringHistoryConfirmation(db.Model):
+    """Receipt kept until the signed preview can no longer be submitted."""
+    __tablename__ = 'recurring_history_confirmations'
+
+    nonce = db.Column(db.String(32), primary_key=True)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+
 class RecurringExpense(db.Model):
     """Recurring expenses that auto-generate expense entries"""
     __tablename__ = 'recurring_expenses'

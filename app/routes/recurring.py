@@ -1,16 +1,19 @@
+from datetime import date, timedelta
 from math import isfinite
+from secrets import token_hex
 
 from itsdangerous import BadData, URLSafeTimedSerializer
 from flask import abort, current_app, Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from flask_babel import gettext as _
 from app import db
-from app.utils import parse_decimal
-from app.models import RecurringExpense, Vehicle, EXPENSE_CATEGORIES
+from app.utils import parse_decimal, utcnow
+from app.models import RecurringExpense, RecurringHistoryConfirmation, Vehicle, EXPENSE_CATEGORIES
 from app.routes.expenses import _known_vendors
 from app.services.recurring_processor import expense_for_date, generate_expense_for_period
 from app.services.recurring_history import split_schedule, possible_matches, match_signature
-from datetime import date
+
+PREVIEW_LIFETIME = 3600
 
 bp = Blueprint('recurring', __name__, url_prefix='/recurring')
 
@@ -90,17 +93,23 @@ def new():
             state = [values, start_date.isoformat(), recurring.next_due.isoformat(), match_signature(matches)]
             if action == 'preview':
                 return render_template('recurring/preview.html', recurring=recurring, past=past,
-                                       matches=matches, token=signer.dumps(state), vehicle=vehicle)
+                                       matches=matches, token=signer.dumps([token_hex(16), state]), vehicle=vehicle)
             try:
-                reviewed = signer.loads(request.form.get('preview_token', ''), max_age=3600)
-            except BadData:
+                nonce, reviewed = signer.loads(request.form.get('preview_token', ''), max_age=PREVIEW_LIFETIME)
+            except (BadData, ValueError):
                 abort(400)
-            if reviewed != state:
+            if reviewed != state or db.session.get(RecurringHistoryConfirmation, nonce) is not None:
                 return _('The preview has changed. Please start again.'), 409
             selected = set(request.form.getlist('payment_date'))
             eligible = {day.isoformat(): day for day in past}
             if not selected or not selected.issubset(eligible):
                 abort(400)
+            # Commit the receipt with the expenses. It survives later edits and deletions.
+            now = utcnow()
+            RecurringHistoryConfirmation.query.filter(RecurringHistoryConfirmation.expires_at < now).delete()
+            # The signer accepts the entire last second of its validity window.
+            expires_at = now + timedelta(seconds=PREVIEW_LIFETIME + 1)
+            db.session.add(RecurringHistoryConfirmation(nonce=nonce, expires_at=expires_at))
             dates = sorted(eligible[value] for value in selected)
             db.session.add_all(expense_for_date(recurring, day) for day in dates)
             recurring.last_generated = dates[-1]

@@ -6,7 +6,7 @@
 <div class="ds form-page">
 {{ page_header(title, subtitle=vehicle.name ~ ' · ' ~ recurring.name) }}
 <form method="post" class="form-stack" data-busy-submit id="past-preview"
-      data-amount="{{ recurring.amount }}" data-currency="{{ current_user.currency }}"
+      data-amount="{{ recurring.amount }}" data-currency="{{ vehicle.owner.currency }}"
       data-grouping="{{ current_user.thousand_separator or 'none' }}" data-decimals="{{ 0 if current_user.round_costs else 2 }}"
       data-summary="{{ _('Add %(count)s payments · %(total)s', count='{count}', total='{total}') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -28,12 +28,12 @@
                 <input type="checkbox" name="payment_date" value="{{ day.isoformat() }}"
                        {% if matches.get(day) %}data-match aria-describedby="matches-{{ day.isoformat() }}"{% endif %}>
                 <time datetime="{{ day.isoformat() }}">{{ day|format_date }}</time>
-                <span class="past-payment__amount">{{ recurring.amount|money }} <small>{{ current_user.currency }}</small></span>
+                <span class="past-payment__amount">{{ recurring.amount|money }} <small>{{ vehicle.owner.currency }}</small></span>
             </label>
             {% if matches.get(day) %}
             <div id="matches-{{ day.isoformat() }}" class="past-payment__matches">
                 {% for entry in matches[day] %}
-                <p class="form-hint">{{ _('Possible match') }} · {{ entry.description }} · {{ entry.cost|money }} {{ current_user.currency }}</p>
+                <p class="form-hint">{{ _('Possible match') }} · {{ entry.description }} · {{ entry.cost|money }} {{ vehicle.owner.currency }}</p>
                 {% endfor %}
             </div>
             {% endif %}

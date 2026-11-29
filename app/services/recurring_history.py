@@ -32,7 +32,7 @@ def possible_matches(recurring, dates):
 
 
 def match_signature(matches):
-    """Detect stale previews, including a previously accepted confirmation."""
+    """Detect changes to possible matches since the preview was displayed."""
     rows = [(e.id, e.date.isoformat(), e.cost, e.description)
             for entries in matches.values() for e in entries]
     return sha256(repr(rows).encode()).hexdigest()

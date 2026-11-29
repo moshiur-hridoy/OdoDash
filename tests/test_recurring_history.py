@@ -101,3 +101,37 @@ def test_anchored_occurrences(frequency, start, steps):
         recurring.calculate_next_due()
         assert recurring.next_due.isoformat() == expected
         recurring.last_generated = recurring.next_due
+
+
+@pytest.mark.parametrize('change', ['move', 'recategorize', 'delete'])
+def test_confirmation_stays_used_after_payment_changes(auth_client, history_form, change):
+    _, confirm = preview(auth_client, history_form)
+    confirm['payment_date'] = '2026-07-01'
+    assert auth_client.post('/recurring/new', data=confirm).status_code == 302
+    payment = Expense.query.one()
+    if change == 'move':
+        payment.date = date(2026, 7, 2)
+    elif change == 'recategorize':
+        payment.category = 'other'
+    else:
+        db.session.delete(payment)
+    db.session.commit()
+
+    assert auth_client.post('/recurring/new', data=confirm).status_code == 409
+    assert RecurringExpense.query.count() == 1
+    assert Expense.query.count() == (0 if change == 'delete' else 1)
+
+
+def test_shared_vehicle_preview_uses_owner_currency(auth_client, history_form, sample_vehicle,
+                                                    test_user, admin_user):
+    admin_user.currency = 'EUR'
+    sample_vehicle.owner = admin_user
+    test_user.shared_vehicles.append(sample_vehicle)
+    db.session.add(Expense(vehicle_id=sample_vehicle.id, user_id=admin_user.id, category='insurance',
+                           date=date(2026, 9, 1), description='Existing premium', cost=110))
+    db.session.commit()
+
+    page, _ = preview(auth_client, history_form)
+    assert 'data-currency="EUR"' in page
+    assert '<small>EUR</small>' in page
+    assert re.search(r'Existing premium · 110(?:\.00)? EUR', page)
