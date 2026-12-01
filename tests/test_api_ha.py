@@ -344,7 +344,7 @@ class TestHaSummary:
         assert resp.get_json()['total_distance'] == pytest.approx(510)
 
     def test_summary_skips_hours_vehicle(
-        self, client, ha_headers, ha_vehicle
+        self, client, ha_headers, ha_vehicle, ha_trips
     ):
         ha_vehicle.tracking_unit = 'hours'
         _db_ext.session.commit()
