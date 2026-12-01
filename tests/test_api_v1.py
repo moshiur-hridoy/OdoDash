@@ -574,7 +574,7 @@ class TestV1Trips:
             f'/api/v1/vehicles/{sample_vehicle.id}/trips',
             json={
                 'date': '2024-03-05',
-                'start_odometer_resue_last': True,
+                'start_odometer_reuse_last': True,
                 'purpose': 'business',
             },
             headers=api_headers
@@ -605,7 +605,7 @@ class TestV1Trips:
             json={
                 'date': '2024-03-05',
                 'start_odometer': 20000,
-                'start_odometer_resue_last': True,
+                'start_odometer_reuse_last': True,
                 'purpose': 'business',
             },
             headers=api_headers
@@ -630,7 +630,7 @@ class TestV1Trips:
         assert resp.get_json()['code'] == 'validation_error'
         assert 'start_location' in resp.get_json()['error']
 
-    @pytest.mark.parametrize('flag', ['start_odometer_resue_last', 'start_location_reuse_last'])
+    @pytest.mark.parametrize('flag', ['start_odometer_reuse_last', 'start_location_reuse_last'])
     def test_create_trip_reuse_flags_must_be_boolean(self, client, api_headers, sample_vehicle, flag):
         resp = client.post(
             f'/api/v1/vehicles/{sample_vehicle.id}/trips',

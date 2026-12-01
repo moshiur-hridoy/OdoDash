@@ -969,9 +969,9 @@ def api_create_trip(vehicle_id):
     Create a trip
 
     Required fields: date, purpose; start_odometer is also required unless
-    start_odometer_resue_last is true
+    start_odometer_reuse_last is true
     Optional fields: end_odometer, start_fuel_level, end_fuel_level, description,
-    start_location, end_location, notes, start_odometer_resue_last,
+    start_location, end_location, notes, start_odometer_reuse_last,
     start_location_reuse_last
     """
     user = get_api_user()
@@ -984,11 +984,11 @@ def api_create_trip(vehicle_id):
     if not data:
         return jsonify({'error': 'JSON body required', 'code': 'invalid_request'}), 400
 
-    reuse_start_odometer = data.get('start_odometer_resue_last', False)
+    reuse_start_odometer = data.get('start_odometer_reuse_last', False)
     reuse_start_location = data.get('start_location_reuse_last', False)
 
     for flag, value in (
-        ('start_odometer_resue_last', reuse_start_odometer),
+        ('start_odometer_reuse_last', reuse_start_odometer),
         ('start_location_reuse_last', reuse_start_location),
     ):
         if not isinstance(value, bool):
@@ -999,7 +999,7 @@ def api_create_trip(vehicle_id):
 
     if reuse_start_odometer and data.get('start_odometer') not in (None, ''):
         return jsonify({
-            'error': 'start_odometer must not be provided when start_odometer_resue_last is true',
+            'error': 'start_odometer must not be provided when start_odometer_reuse_last is true',
             'code': 'validation_error'
         }), 400
 
