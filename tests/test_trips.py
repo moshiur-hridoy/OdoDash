@@ -462,6 +462,38 @@ class TestTripNewWithTemplate:
         assert b'Load template' in resp.data
         assert b'Office Commute' in resp.data
 
+    def test_template_loading_updates_and_restores_start_location(
+            self, auth_client, test_user, sample_vehicle, sample_trip,
+            sample_template):
+        resp = auth_client.get('/trips/new')
+        assert resp.status_code == 200
+        assert (
+            b'value="' + sample_trip.end_location.encode() + b'" '
+            b'placeholder="' in resp.data
+        )
+
+        no_location_template = TripTemplate(
+            user_id=test_user.id,
+            vehicle_id=sample_vehicle.id,
+            name='No Start Location',
+            purpose='business',
+            start_location=None,
+        )
+        db.session.add(no_location_template)
+        db.session.commit()
+
+        known = auth_client.get(
+            f'/trips/templates/{sample_template.id}/data'
+        )
+        assert known.status_code == 200
+        assert known.get_json()['start_location'] == sample_template.start_location
+
+        fallback = auth_client.get(
+            f'/trips/templates/{no_location_template.id}/data'
+        )
+        assert fallback.status_code == 200
+        assert fallback.get_json()['start_location'] is None
+
     def test_new_form_no_template_selector_without_templates(self, auth_client, sample_vehicle):
         resp = auth_client.get('/trips/new')
         assert resp.status_code == 200
