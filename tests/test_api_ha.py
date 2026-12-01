@@ -336,12 +336,15 @@ class TestHaSummary:
         self, client, ha_user, ha_headers, ha_vehicle, ha_trips
     ):
         ha_user.distance_unit = 'mi'
-        ha_vehicle.odometer_unit = 'mi'
+        ha_vehicle.odometer_unit = 'km'
         _db_ext.session.commit()
 
         resp = client.get('/api/ha/summary', headers=ha_headers)
         assert resp.status_code == 200
-        assert resp.get_json()['total_distance'] == pytest.approx(510)
+        assert resp.get_json()['total_distance'] == pytest.approx(
+            510 * 0.621371,
+            abs=0.1,
+        )
 
     def test_summary_skips_hours_vehicle(
         self, client, ha_headers, ha_vehicle, ha_trips
