@@ -227,7 +227,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 var purpose = data.purpose && form.querySelector('input[name="purpose"][value="' + data.purpose + '"]');
                 if (purpose) purpose.checked = true;
                 ['start_location', 'end_location', 'description', 'notes'].forEach(function (key) {
-                    if (data[key] !== null && data[key] !== undefined) document.getElementById(key).value = data[key] || '';
+                    if (data[key] !== null && data[key] !== undefined &&
+                        (key !== 'start_location' || data[key] !== '')) {
+                        document.getElementById(key).value = data[key] || '';
+                    }
                 });
             });
     }
