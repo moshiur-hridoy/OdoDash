@@ -401,8 +401,7 @@ def summary(user):
     alerts_count = 0
 
     for vehicle in vehicles:
-        total_distance += vehicle.get_total_distance()
-        total_distance += vehicle.get_total_distance(user.distance_unit)
+        total_distance += 0 if vehicle.tracks_hours() else vehicle.get_total_distance(user.distance_unit)
         fuel_logs = FuelLog.query.filter_by(vehicle_id=vehicle.id).all()
         total_fuel_cost += sum(log.total_cost for log in fuel_logs)
 
