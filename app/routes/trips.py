@@ -343,7 +343,12 @@ def templates_data(template_id):
     template = db.get_or_404(TripTemplate, template_id)
     if template.user_id != current_user.id:
         return jsonify({'error': 'Access denied'}), 403
-    return jsonify(template.to_dict())
+    data = template.to_dict()
+    data['start_location'] = template.start_location or ''
+    data['end_location'] = template.end_location or ''
+    data['description'] = template.description or ''
+    data['notes'] = template.notes or ''
+    return jsonify(data)
 
 
 @bp.route('/report')
