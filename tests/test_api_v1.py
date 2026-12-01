@@ -582,6 +582,24 @@ class TestV1Trips:
         assert resp.status_code == 201
         assert resp.get_json()['start_odometer'] == sample_fuel_log.odometer
 
+    def test_create_trip_reuse_odometer_requires_existing_reading(
+            self, client, api_headers, sample_vehicle):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'end_odometer': 100,
+                'start_odometer_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 400
+        assert resp.get_json() == {
+            'error': 'No previous odometer reading exists; set start_odometer_reuse_last to false and provide start_odometer',
+            'code': 'validation_error'
+        }
+
     def test_create_trip_reuses_last_location(self, client, api_headers, sample_vehicle, sample_trip):
         sample_trip.end_location = 'Client Office'
         _db_ext.session.commit()

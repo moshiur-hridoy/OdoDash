@@ -17,6 +17,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Fixed
 
+- The trip API no longer treats the zero fallback as a previous odometer reading when reusing the latest reading; callers must provide `start_odometer` if no reading exists. (#60)
 - Deleting a user who still had records, such as a vehicle, a fuel station or a fill-up on a shared vehicle, ended in a server error. The account is now kept, and the message lists what it still has. An account whose only record was maintenance history was deleted and left that history behind for the next new account; it is now kept too.
 
 ## [0.53.0] - 2026-11-27

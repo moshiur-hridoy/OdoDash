@@ -1029,6 +1029,14 @@ def api_create_trip(vehicle_id):
         return jsonify({'error': 'Invalid date format. Use YYYY-MM-DD', 'code': 'validation_error'}), 400
 
     if reuse_start_odometer:
+        has_cached_odometer = (
+            vehicle.uses_tessie_odometer() and vehicle.tessie_last_odometer
+        )
+        if not has_cached_odometer and not vehicle.has_odometer_readings():
+            return jsonify({
+                'error': 'No previous odometer reading exists; set start_odometer_reuse_last to false and provide start_odometer',
+                'code': 'validation_error'
+            }), 400
         start_odometer_value = vehicle.get_last_odometer()
     else:
         start_odometer_value = data['start_odometer']
