@@ -444,21 +444,6 @@ class TestTripTemplatesData:
         assert data['description'] == 'Daily commute'
         assert data['notes'] == 'Via motorway'
 
-    def test_empty_template_location_is_defined(self, auth_client, test_user, sample_vehicle):
-        tmpl = TripTemplate(
-            user_id=test_user.id,
-            vehicle_id=sample_vehicle.id,
-            name='No Start Location',
-            purpose='business',
-            start_location=None,
-        )
-        db.session.add(tmpl)
-        db.session.commit()
-
-        resp = auth_client.get(f'/trips/templates/{tmpl.id}/data')
-        assert resp.status_code == 200
-        assert json.loads(resp.data)['start_location'] == ''
-
     def test_cannot_access_other_users_template_data(self, client, app, sample_template):
         from app.models import User
         other = User(username='other4', email='other4@example.com')

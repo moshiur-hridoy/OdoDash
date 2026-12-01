@@ -155,7 +155,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var volumeUnit = {{ current_user.volume_unit|tojson }};
     var prefilled = null;   // the start reading this page filled in itself
     var prefilledLocation = locationInput.value;
-    var templateLocationLocked = false;
 
     function vehicle() { return window.dsSelectedVehicle(form); }
 
@@ -195,8 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
             prefilled = last;
         }
         var lastLocation = v.dataset.lastTripLocation || '';
-        if (!isEditing && !templateLocationLocked &&
-            (!locationInput.value || locationInput.value === prefilledLocation)) {
+        if (!isEditing && (!locationInput.value || locationInput.value === prefilledLocation)) {
             locationInput.value = lastLocation;
             prefilledLocation = lastLocation;
         }
@@ -225,15 +223,13 @@ document.addEventListener('DOMContentLoaded', function () {
         fetch({{ url_for('trips.templates_data', template_id=0)|tojson }}.replace('/0/', '/' + templateId + '/'))
             .then(function (r) { return r.json(); })
             .then(function (data) {
-                templateLocationLocked = true;
                 if (data.vehicle_id) chooseVehicle(data.vehicle_id);
                 var purpose = data.purpose && form.querySelector('input[name="purpose"][value="' + data.purpose + '"]');
                 if (purpose) purpose.checked = true;
                 ['start_location', 'end_location', 'description', 'notes'].forEach(function (key) {
-                    if (data[key] !== undefined) {
-                        var field = document.getElementById(key);
-                        field.value = data[key] || '';
-                        if (key === 'start_location') prefilledLocation = field.value;
+                    if (data[key] !== null && data[key] !== undefined &&
+                        (key !== 'start_location' || data[key] !== '')) {
+                        document.getElementById(key).value = data[key] || '';
                     }
                 });
             });
@@ -247,9 +243,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     startInput.addEventListener('input', calculateDistance);
     endInput.addEventListener('input', calculateDistance);
-    locationInput.addEventListener('input', function () {
-        templateLocationLocked = false;
-    });
     ['start_fuel_level', 'end_fuel_level'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', calculateFuelUsed);
     });

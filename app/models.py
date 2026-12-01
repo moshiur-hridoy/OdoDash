@@ -2442,10 +2442,10 @@ class TripTemplate(db.Model):
             'vehicle_id': self.vehicle_id,
             'name': self.name,
             'purpose': self.purpose,
-            'start_location': self.start_location or '',
-            'end_location': self.end_location or '',
-            'description': self.description or '',
-            'notes': self.notes or '',
+            'start_location': self.start_location,
+            'end_location': self.end_location,
+            'description': self.description,
+            'notes': self.notes,
         }
 
 
