@@ -190,6 +190,29 @@ class TestHaVehicleStats:
         assert 'total_distance' in data
         assert 'avg_consumption' in data
 
+    def test_vehicle_stats_tessie_miles(
+        self, client, ha_headers, ha_vehicle, monkeypatch
+    ):
+        from app.services.tessie import TessieService
+
+        monkeypatch.setattr(
+            TessieService, 'is_configured', staticmethod(lambda: True)
+        )
+        ha_vehicle.odometer_unit = 'mi'
+        ha_vehicle.tessie_enabled = True
+        ha_vehicle.tessie_vin = '5YJ3TEST'
+        ha_vehicle.tessie_last_odometer = 10000
+        _db_ext.session.commit()
+
+        resp = client.get(
+            f'/api/ha/vehicles/{ha_vehicle.id}/stats',
+            headers=ha_headers,
+        )
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data['distance_unit'] == 'mi'
+        assert data['total_distance'] == pytest.approx(10000 * 0.621371, abs=0.1)
+
     def test_vehicle_stats_with_fuel_logs(self, client, ha_headers, ha_vehicle, ha_fuel_log):
         resp = client.get(f'/api/ha/vehicles/{ha_vehicle.id}/stats', headers=ha_headers)
         assert resp.status_code == 200
@@ -308,6 +331,27 @@ class TestHaSummary:
         assert resp.get_json()['total_distance'] == (
             ha_trips[-1].end_odometer - ha_trips[0].start_odometer
         )
+
+    def test_summary_uses_account_miles(
+        self, client, ha_user, ha_headers, ha_vehicle, ha_trips
+    ):
+        ha_user.distance_unit = 'mi'
+        ha_vehicle.odometer_unit = 'mi'
+        _db_ext.session.commit()
+
+        resp = client.get('/api/ha/summary', headers=ha_headers)
+        assert resp.status_code == 200
+        assert resp.get_json()['total_distance'] == pytest.approx(510)
+
+    def test_summary_skips_hours_vehicle(
+        self, client, ha_headers, ha_vehicle
+    ):
+        ha_vehicle.tracking_unit = 'hours'
+        _db_ext.session.commit()
+
+        resp = client.get('/api/ha/summary', headers=ha_headers)
+        assert resp.status_code == 200
+        assert resp.get_json()['total_distance'] == 0
 
 
 class TestHaAddFuel:
