@@ -207,7 +207,7 @@ def _vehicle_stats(vehicle, user, days=None):
             since_date, date.today() + timedelta(days=1)
         )
     else:
-        total_distance = vehicle.get_total_distance()
+        total_distance = vehicle.get_total_distance(vehicle.get_effective_odometer_unit())
 
     # Calculate average consumption
     # Skip first fill for consumption calculation (don't know previous fill level)
@@ -402,6 +402,7 @@ def summary(user):
 
     for vehicle in vehicles:
         total_distance += vehicle.get_total_distance()
+        total_distance += vehicle.get_total_distance(user.distance_unit)
         fuel_logs = FuelLog.query.filter_by(vehicle_id=vehicle.id).all()
         total_fuel_cost += sum(log.total_cost for log in fuel_logs)
 
