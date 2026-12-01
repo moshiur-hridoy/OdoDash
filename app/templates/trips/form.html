@@ -224,12 +224,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     var templateRequestId = 0;
+    var templateLocation = null;   // the start location a template last put in the field
     function loadTemplate(templateId) {
         var requestId = ++templateRequestId;
         if (!templateId) {
-            var fallback = fallbackLocation();
-            locationInput.value = fallback;
-            prefilledLocation = fallback;
+            // Drop only what a template filled in; never a location typed by hand.
+            if (templateLocation !== null && locationInput.value === templateLocation) {
+                var fallback = fallbackLocation();
+                locationInput.value = fallback;
+                prefilledLocation = fallback;
+            }
+            templateLocation = null;
             return;
         }
         fetch({{ url_for('trips.templates_data', template_id=0)|tojson }}.replace('/0/', '/' + templateId + '/'))
@@ -243,10 +248,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (templateStartLocation !== null && templateStartLocation !== undefined &&
                     templateStartLocation !== '') {
                     locationInput.value = templateStartLocation;
+                    templateLocation = templateStartLocation;
                 } else {
                     var fallback = fallbackLocation();
                     locationInput.value = fallback;
                     prefilledLocation = fallback;
+                    templateLocation = null;
                 }
                 ['end_location', 'description', 'notes'].forEach(function (key) {
                     if (data[key] !== null && data[key] !== undefined) {

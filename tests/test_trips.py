@@ -504,6 +504,13 @@ class TestTripNewWithTemplate:
         assert 'locationInput.value = fallback;' in html
         assert 'if (!templateId)' in html
 
+    def test_choosing_no_template_keeps_a_hand_typed_start_location(
+            self, auth_client, sample_vehicle, sample_trip, sample_template):
+        html = auth_client.get('/trips/new').data.decode()
+        # Only a location that a template put there is dropped.
+        assert 'var templateLocation = null;' in html
+        assert 'locationInput.value === templateLocation' in html
+
     def test_template_switch_to_other_vehicle_uses_that_vehicle_location(
             self, auth_client, test_user, sample_vehicle, sample_trip,
             sample_template):
