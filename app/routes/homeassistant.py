@@ -204,7 +204,9 @@ def _vehicle_stats(vehicle, user, days=None):
 
     if since_date:
         total_distance = vehicle.get_distance_between(
-            since_date, date.today() + timedelta(days=1)
+            since_date,
+            date.today() + timedelta(days=1),
+            vehicle.get_effective_odometer_unit(),
         )
     else:
         total_distance = vehicle.get_total_distance(vehicle.get_effective_odometer_unit())
