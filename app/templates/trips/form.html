@@ -218,17 +218,38 @@ document.addEventListener('DOMContentLoaded', function () {
         target.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
+    function fallbackLocation() {
+        var v = vehicle();
+        return v ? (v.dataset.lastTripLocation || '') : '';
+    }
+
+    var templateRequestId = 0;
     function loadTemplate(templateId) {
-        if (!templateId) return;
+        var requestId = ++templateRequestId;
+        if (!templateId) {
+            var fallback = fallbackLocation();
+            locationInput.value = fallback;
+            prefilledLocation = fallback;
+            return;
+        }
         fetch({{ url_for('trips.templates_data', template_id=0)|tojson }}.replace('/0/', '/' + templateId + '/'))
             .then(function (r) { return r.json(); })
             .then(function (data) {
+                if (requestId !== templateRequestId) return;
                 if (data.vehicle_id) chooseVehicle(data.vehicle_id);
                 var purpose = data.purpose && form.querySelector('input[name="purpose"][value="' + data.purpose + '"]');
                 if (purpose) purpose.checked = true;
-                ['start_location', 'end_location', 'description', 'notes'].forEach(function (key) {
-                    if (data[key] !== null && data[key] !== undefined &&
-                        (key !== 'start_location' || data[key] !== '')) {
+                var templateStartLocation = data.start_location;
+                if (templateStartLocation !== null && templateStartLocation !== undefined &&
+                    templateStartLocation !== '') {
+                    locationInput.value = templateStartLocation;
+                } else {
+                    var fallback = fallbackLocation();
+                    locationInput.value = fallback;
+                    prefilledLocation = fallback;
+                }
+                ['end_location', 'description', 'notes'].forEach(function (key) {
+                    if (data[key] !== null && data[key] !== undefined) {
                         document.getElementById(key).value = data[key] || '';
                     }
                 });

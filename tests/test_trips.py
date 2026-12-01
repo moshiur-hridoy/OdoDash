@@ -1,7 +1,7 @@
 import json
 import pytest
 from app import db
-from app.models import Trip, TripTemplate
+from app.models import Trip, TripTemplate, Vehicle
 from datetime import date
 
 
@@ -461,6 +461,106 @@ class TestTripNewWithTemplate:
         assert resp.status_code == 200
         assert b'Load template' in resp.data
         assert b'Office Commute' in resp.data
+
+    def test_template_loading_updates_and_restores_start_location(
+            self, auth_client, test_user, sample_vehicle, sample_trip,
+            sample_template):
+        sample_trip.start_location = 'Office'
+        sample_trip.end_location = 'Client A'
+        db.session.commit()
+
+        resp = auth_client.get('/trips/new')
+        assert resp.status_code == 200
+        assert (
+            b'value="' + sample_trip.end_location.encode() + b'" '
+            b'placeholder="' in resp.data
+        )
+
+        no_location_template = TripTemplate(
+            user_id=test_user.id,
+            vehicle_id=sample_vehicle.id,
+            name='No Start Location',
+            purpose='business',
+            start_location=None,
+        )
+        db.session.add(no_location_template)
+        db.session.commit()
+
+        known = auth_client.get(
+            f'/trips/templates/{sample_template.id}/data'
+        )
+        assert known.status_code == 200
+        assert known.get_json()['start_location'] == sample_template.start_location
+
+        fallback = auth_client.get(
+            f'/trips/templates/{no_location_template.id}/data'
+        )
+        assert fallback.status_code == 200
+        assert fallback.get_json()['start_location'] is None
+
+        html = resp.data.decode()
+        assert 'data-last-trip-location="Client A"' in html
+        assert 'var templateStartLocation = data.start_location;' in html
+        assert 'locationInput.value = fallback;' in html
+        assert 'if (!templateId)' in html
+
+    def test_template_switch_to_other_vehicle_uses_that_vehicle_location(
+            self, auth_client, test_user, sample_vehicle, sample_trip,
+            sample_template):
+        sample_trip.start_location = 'Office'
+        sample_trip.end_location = 'Client A'
+
+        other_vehicle = Vehicle(
+            owner_id=test_user.id,
+            name='Other Car',
+            vehicle_type='car',
+            make='Honda',
+            model='Civic',
+            year=2022,
+            fuel_type='petrol',
+            odometer_unit='km',
+        )
+        db.session.add(other_vehicle)
+        db.session.flush()
+        db.session.add(Trip(
+            vehicle_id=other_vehicle.id,
+            user_id=test_user.id,
+            date=date(2024, 3, 2),
+            start_odometer=5000.0,
+            end_odometer=5100.0,
+            purpose='business',
+            start_location='Depot',
+            end_location='Warehouse',
+        ))
+        no_location_template = TripTemplate(
+            user_id=test_user.id,
+            vehicle_id=other_vehicle.id,
+            name='Other No Start',
+            purpose='business',
+            start_location=None,
+        )
+        db.session.add(no_location_template)
+        db.session.commit()
+
+        resp = auth_client.get('/trips/new')
+        assert resp.status_code == 200
+        html = resp.data.decode()
+        assert 'data-last-trip-location="Client A"' in html
+        assert 'data-last-trip-location="Warehouse"' in html
+
+        known = auth_client.get(
+            f'/trips/templates/{sample_template.id}/data'
+        )
+        assert known.status_code == 200
+        assert known.get_json()['start_location'] == sample_template.start_location
+        assert known.get_json()['vehicle_id'] == sample_vehicle.id
+
+        fallback = auth_client.get(
+            f'/trips/templates/{no_location_template.id}/data'
+        )
+        assert fallback.status_code == 200
+        assert fallback.get_json()['start_location'] is None
+        assert fallback.get_json()['vehicle_id'] == other_vehicle.id
 
     def test_new_form_no_template_selector_without_templates(self, auth_client, sample_vehicle):
         resp = auth_client.get('/trips/new')
