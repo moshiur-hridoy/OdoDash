@@ -81,6 +81,15 @@ class TestTripIndex:
                     start_location="Client B",
                     end_location="Latest Match",
                 ),
+                Trip(
+                    vehicle_id=sample_vehicle.id,
+                    user_id=test_user.id,
+                    date=date(2024, 3, 3),
+                    start_odometer=12000.0,
+                    end_odometer=12050.0,
+                    purpose="business",
+                    end_location="Inserted later, lower odometer",
+                ),
             ]
         )
         db.session.commit()
