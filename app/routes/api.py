@@ -968,9 +968,11 @@ def api_create_trip(vehicle_id):
     """
     Create a trip
 
-    Required fields: date, start_odometer, purpose
+    Required fields: date, purpose; start_odometer is also required unless
+    start_odometer_resue_last is true
     Optional fields: end_odometer, start_fuel_level, end_fuel_level, description,
-    start_location, end_location, notes
+    start_location, end_location, notes, start_odometer_resue_last,
+    start_location_reuse_last
     """
     user = get_api_user()
     vehicle = db.get_or_404(Vehicle, vehicle_id)
@@ -982,7 +984,34 @@ def api_create_trip(vehicle_id):
     if not data:
         return jsonify({'error': 'JSON body required', 'code': 'invalid_request'}), 400
 
-    required = ['date', 'start_odometer', 'purpose']
+    reuse_start_odometer = data.get('start_odometer_resue_last', False)
+    reuse_start_location = data.get('start_location_reuse_last', False)
+
+    for flag, value in (
+        ('start_odometer_resue_last', reuse_start_odometer),
+        ('start_location_reuse_last', reuse_start_location),
+    ):
+        if not isinstance(value, bool):
+            return jsonify({
+                'error': f'{flag} must be a boolean',
+                'code': 'validation_error'
+            }), 400
+
+    if reuse_start_odometer and data.get('start_odometer') not in (None, ''):
+        return jsonify({
+            'error': 'start_odometer must not be provided when start_odometer_resue_last is true',
+            'code': 'validation_error'
+        }), 400
+
+    if reuse_start_location and data.get('start_location') not in (None, ''):
+        return jsonify({
+            'error': 'start_location must not be provided when start_location_reuse_last is true',
+            'code': 'validation_error'
+        }), 400
+
+    required = ['date', 'purpose']
+    if not reuse_start_odometer:
+        required.append('start_odometer')
     for field in required:
         if data.get(field) is None or data.get(field) == '':
             return jsonify({'error': f'{field} is required', 'code': 'validation_error'}), 400
@@ -999,8 +1028,18 @@ def api_create_trip(vehicle_id):
     except (TypeError, ValueError):
         return jsonify({'error': 'Invalid date format. Use YYYY-MM-DD', 'code': 'validation_error'}), 400
 
+    if reuse_start_odometer:
+        start_odometer_value = vehicle.get_last_odometer()
+    else:
+        start_odometer_value = data['start_odometer']
+
+    if reuse_start_location:
+        start_location = vehicle.get_last_trip_location()
+    else:
+        start_location = data.get('start_location')
+
     try:
-        start_odometer = parse_decimal(data['start_odometer'])
+        start_odometer = parse_decimal(start_odometer_value)
         end_odometer = parse_decimal(data.get('end_odometer'))
     except ValueError:
         return jsonify({'error': 'Odometer values must be numeric', 'code': 'validation_error'}), 400
@@ -1024,7 +1063,7 @@ def api_create_trip(vehicle_id):
         end_fuel_level=end_fuel_level,
         purpose=data['purpose'],
         description=data.get('description'),
-        start_location=data.get('start_location'),
+        start_location=start_location,
         end_location=data.get('end_location'),
         notes=data.get('notes')
     )
