@@ -2104,6 +2104,14 @@ class MaintenanceEvent(db.Model):
         }
 
 
+class RecurringHistoryConfirmation(db.Model):
+    """Receipt kept until the signed preview can no longer be submitted."""
+    __tablename__ = 'recurring_history_confirmations'
+
+    nonce = db.Column(db.String(32), primary_key=True)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+
 class RecurringExpense(db.Model):
     """Recurring expenses that auto-generate expense entries"""
     __tablename__ = 'recurring_expenses'
@@ -2138,25 +2146,30 @@ class RecurringExpense(db.Model):
     vehicle = db.relationship('Vehicle', backref=db.backref('recurring_expenses', lazy='dynamic', cascade='all, delete-orphan'))
     user = db.relationship('User', backref=db.backref('recurring_expenses', lazy='dynamic'))
 
-    def calculate_next_due(self):
-        """Calculate next due date based on frequency"""
-        from datetime import date
+    WEEK_INTERVALS = {'weekly': 1, 'biweekly': 2}
+    MONTH_INTERVALS = {'monthly': 1, 'quarterly': 3, 'biannual': 6, 'yearly': 12}
+
+    def following_date(self, period, steps=1):
+        """Advance one period, restoring the original day after shorter months."""
         from dateutil.relativedelta import relativedelta
 
-        base_date = self.last_generated or self.start_date
+        if self.frequency in self.WEEK_INTERVALS:
+            return period + timedelta(weeks=steps * self.WEEK_INTERVALS[self.frequency])
+        if self.frequency in self.MONTH_INTERVALS:
+            last_day = calendar.monthrange(period.year, period.month)[1]
+            scheduled_day = min(self.start_date.day, last_day)
+            anchor = self.start_date.day if period.day == scheduled_day else period.day
+            return period + relativedelta(months=steps * self.MONTH_INTERVALS[self.frequency], day=anchor)
+        raise ValueError('Unknown recurrence frequency')
 
-        if self.frequency == 'weekly':
-            self.next_due = base_date + relativedelta(weeks=1)
-        elif self.frequency == 'biweekly':
-            self.next_due = base_date + relativedelta(weeks=2)
-        elif self.frequency == 'monthly':
-            self.next_due = base_date + relativedelta(months=1)
-        elif self.frequency == 'quarterly':
-            self.next_due = base_date + relativedelta(months=3)
-        elif self.frequency == 'biannual':
-            self.next_due = base_date + relativedelta(months=6)
-        elif self.frequency == 'yearly':
-            self.next_due = base_date + relativedelta(years=1)
+    def calculate_next_due(self):
+        """Update a saved schedule after generating its current occurrence."""
+        try:
+            self.next_due = self.following_date(self.last_generated or self.start_date)
+        except ValueError:
+            # Older schedules may contain an unknown frequency. Let the
+            # processor's non-advancing-date guard stop that catch-up run.
+            return
 
         # Check if past end date
         if self.end_date and self.next_due > self.end_date:
