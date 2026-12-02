@@ -516,7 +516,7 @@ class Vehicle(db.Model):
     def currency_symbol(self):
         return get_currency_symbol(self.owner.currency if self.owner else None)
 
-    def get_odometer_readings(self):
+    def get_odometer_readings(self, start=None, end=None):
         """Every logged odometer reading as ``(date, reading)``, oldest first.
 
         The same four sources as :meth:`get_last_odometer`: fuel logs, trips
@@ -524,17 +524,34 @@ class Vehicle(db.Model):
         vehicle's reading unit, as stored. A fuel log without a reading is
         left out by its own rule; elsewhere an empty or zero reading is.
         """
+        start = start.date() if isinstance(start, datetime) else start
+        end = end.date() if isinstance(end, datetime) else end
+
         readings = []
-        readings += db.session.query(FuelLog.date, FuelLog.odometer).filter(
-            FuelLog.vehicle_id == self.id, FuelLog.recorded_odometer_filter()).all()
-        readings += db.session.query(ChargingSession.date, ChargingSession.odometer).filter(
-            ChargingSession.vehicle_id == self.id, ChargingSession.odometer > 0).all()
-        readings += db.session.query(Expense.date, Expense.odometer).filter(
-            Expense.vehicle_id == self.id, Expense.odometer > 0).all()
-        readings += db.session.query(Trip.date, Trip.start_odometer).filter(
-            Trip.vehicle_id == self.id, Trip.start_odometer > 0).all()
-        readings += db.session.query(Trip.date, Trip.end_odometer).filter(
-            Trip.vehicle_id == self.id, Trip.end_odometer > 0).all()
+
+        def apply_date_filter(query, date_column):
+            if start is not None:
+                query = query.filter(date_column >= start)
+            if end is not None:
+                query = query.filter(date_column < end)
+            return query
+
+        fuel_query = db.session.query(FuelLog.date, FuelLog.odometer).filter(
+            FuelLog.vehicle_id == self.id, FuelLog.recorded_odometer_filter())
+        charging_query = db.session.query(ChargingSession.date, ChargingSession.odometer).filter(
+            ChargingSession.vehicle_id == self.id, ChargingSession.odometer > 0)
+        expense_query = db.session.query(Expense.date, Expense.odometer).filter(
+            Expense.vehicle_id == self.id, Expense.odometer > 0)
+        trip_start_query = db.session.query(Trip.date, Trip.start_odometer).filter(
+            Trip.vehicle_id == self.id, Trip.start_odometer > 0)
+        trip_end_query = db.session.query(Trip.date, Trip.end_odometer).filter(
+            Trip.vehicle_id == self.id, Trip.end_odometer > 0)
+
+        readings += apply_date_filter(fuel_query, FuelLog.date).all()
+        readings += apply_date_filter(charging_query, ChargingSession.date).all()
+        readings += apply_date_filter(expense_query, Expense.date).all()
+        readings += apply_date_filter(trip_start_query, Trip.date).all()
+        readings += apply_date_filter(trip_end_query, Trip.date).all()
         return sorted((day, float(value)) for day, value in readings)
 
     def _reading_in(self, raw, distance_unit):
@@ -592,12 +609,14 @@ class Vehicle(db.Model):
         """
         start = start.date() if isinstance(start, datetime) else start
         end = end.date() if isinstance(end, datetime) else end
-        before, within = [], []
-        for day, value in self.get_odometer_readings():
-            if day < start:
-                before.append(value)
-            elif day < end:
-                within.append(value)
+        before = [
+            value
+            for _, value in self.get_odometer_readings(end=start)
+        ]
+        within = [
+            value
+            for _, value in self.get_odometer_readings(start=start, end=end)
+        ]
         if not within:
             return 0
         baseline = max(before) if before else min(within)
@@ -922,6 +941,18 @@ class Vehicle(db.Model):
         expense_odo = last_expense.odometer if last_expense else 0
 
         return max(fuel_odo, trip_odo, charge_odo, expense_odo)
+
+    def get_last_trip_location(self):
+        """Get the most recent location based on the last trip.
+
+        Returns the location of the last trip, or None if no trips exist.
+        """
+        last_trip = self.trips.order_by(
+            Trip.date.desc(),
+            Trip.start_odometer.desc(),
+            Trip.id.desc(),
+        ).first()
+        return last_trip.end_location if last_trip else None
 
     def get_fitted_tire_set(self):
         """The tire set currently on this vehicle, or None (#293)."""
