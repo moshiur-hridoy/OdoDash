@@ -569,6 +569,101 @@ class TestV1Trips:
         assert resp.status_code == 201
         assert resp.get_json()['start_odometer'] == 0
 
+    def test_create_trip_reuses_last_odometer(self, client, api_headers, sample_vehicle, sample_fuel_log):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'start_odometer_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 201
+        assert resp.get_json()['start_odometer'] == sample_fuel_log.odometer
+
+    def test_create_trip_reuse_odometer_requires_existing_reading(
+            self, client, api_headers, sample_vehicle):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'end_odometer': 100,
+                'start_odometer_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 400
+        assert resp.get_json() == {
+            'error': 'No previous odometer reading exists; set start_odometer_reuse_last to false and provide start_odometer',
+            'code': 'validation_error'
+        }
+
+    def test_create_trip_reuses_last_location(self, client, api_headers, sample_vehicle, sample_trip):
+        sample_trip.end_location = 'Client Office'
+        _db_ext.session.commit()
+
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'start_odometer': 10100,
+                'start_location_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 201
+        assert resp.get_json()['start_location'] == 'Client Office'
+
+    def test_create_trip_reuse_odometer_rejects_explicit_value(self, client, api_headers, sample_vehicle):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'start_odometer': 20000,
+                'start_odometer_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()['code'] == 'validation_error'
+        assert 'start_odometer' in resp.get_json()['error']
+
+    def test_create_trip_reuse_location_rejects_explicit_value(self, client, api_headers, sample_vehicle):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'start_odometer': 20000,
+                'start_location': 'Home',
+                'start_location_reuse_last': True,
+                'purpose': 'business',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()['code'] == 'validation_error'
+        assert 'start_location' in resp.get_json()['error']
+
+    @pytest.mark.parametrize('flag', ['start_odometer_reuse_last', 'start_location_reuse_last'])
+    def test_create_trip_reuse_flags_must_be_boolean(self, client, api_headers, sample_vehicle, flag):
+        resp = client.post(
+            f'/api/v1/vehicles/{sample_vehicle.id}/trips',
+            json={
+                'date': '2024-03-05',
+                'start_odometer': 20000,
+                'purpose': 'business',
+                flag: 'true',
+            },
+            headers=api_headers
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()['code'] == 'validation_error'
+        assert 'must be a boolean' in resp.get_json()['error']
+
     def test_get_trip(self, client, api_headers, sample_trip):
         resp = client.get(f'/api/v1/trips/{sample_trip.id}', headers=api_headers)
         assert resp.status_code == 200

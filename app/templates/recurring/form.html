@@ -99,6 +99,17 @@
                    value="{{ recurring.notify_before_days if recurring.notify_before_days is not none else 7 }}">
         </div>
         {% endif %}
+        {% if not recurring %}
+        <fieldset class="ds-field" id="past-options" data-today="{{ today.isoformat() }}"
+                  data-preview="{{ _('Next: Preview') }}" hidden>
+            <legend class="ds-field__label">{{ _('Past payments') }}</legend>
+            <label class="ds-check"><input type="radio" name="history_action" value="skip" checked>
+                {{ _('Start with the next payment') }}</label>
+            <label class="ds-check"><input type="radio" name="history_action" value="preview">
+                {{ _('Choose past payments to add') }}</label>
+        </fieldset>
+        <script defer src="{{ url_for('static', filename='js/recurring-history.js') }}"></script>
+        {% endif %}
         <label class="ds-switch">
             <input type="checkbox" name="auto_create" id="auto_create"{% if not recurring or recurring.auto_create %} checked{% endif %}>
             {{ _('Auto-create expense when due') }}

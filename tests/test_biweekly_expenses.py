@@ -5,8 +5,14 @@ from app.models import Expense, RecurringExpense
 from app.services.recurring_processor import process_due_recurring_expenses
 
 
-def test_biweekly_form_save_and_generate(auth_client, sample_vehicle):
+def test_biweekly_form_save_and_generate(auth_client, sample_vehicle, monkeypatch):
     """Save a biweekly schedule and advance its generated payment across year-end."""
+    class BeforeFirstPayment(date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 12, 23)
+
+    monkeypatch.setattr('app.routes.recurring.date', BeforeFirstPayment)
     form = auth_client.get('/recurring/new')
     assert b'Biweekly (every 2 weeks)' in form.data
     response = auth_client.post('/recurring/new', data={

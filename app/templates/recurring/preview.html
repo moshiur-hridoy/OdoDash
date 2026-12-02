@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import page_header, button %}
+{% set title = _('Choose past payments to add') %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="ds form-page">
+{{ page_header(title, subtitle=vehicle.name ~ ' · ' ~ recurring.name) }}
+<form method="post" class="form-stack" data-busy-submit id="past-preview"
+      data-amount="{{ recurring.amount }}" data-currency="{{ vehicle.owner.currency }}"
+      data-grouping="{{ current_user.thousand_separator or 'none' }}" data-decimals="{{ 0 if current_user.round_costs else 2 }}"
+      data-summary="{{ _('Add %(count)s payments · %(total)s', count='{count}', total='{total}') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="history_action" value="confirm">
+    <input type="hidden" name="preview_token" value="{{ token }}">
+    {% for key in ('vehicle_id', 'name', 'category', 'frequency', 'amount', 'start_date', 'vendor', 'description', 'auto_create', 'remind_days_before') if key in request.form %}
+    <input type="hidden" name="{{ key }}" value="{{ request.form[key] }}">
+    {% endfor %}
+    {% for year, days in past|groupby('year') %}
+    <fieldset class="ds-card past-year" aria-labelledby="year-{{ year }}">
+        <div class="ds-card__header past-year__header">
+            <h2 class="ds-card__title" id="year-{{ year }}">{{ year }}</h2>
+            <label class="ds-check"><input type="checkbox" data-year>
+                <span>{{ _('Select year') }}</span></label>
+        </div>
+        {% for day in days %}
+        <div class="past-payment">
+            <label class="ds-check past-payment__row">
+                <input type="checkbox" name="payment_date" value="{{ day.isoformat() }}"
+                       {% if matches.get(day) %}data-match aria-describedby="matches-{{ day.isoformat() }}"{% endif %}>
+                <time datetime="{{ day.isoformat() }}">{{ day|format_date }}</time>
+                <span class="past-payment__amount">{{ recurring.amount|money }} <small>{{ vehicle.owner.currency }}</small></span>
+            </label>
+            {% if matches.get(day) %}
+            <div id="matches-{{ day.isoformat() }}" class="past-payment__matches">
+                {% for entry in matches[day] %}
+                <p class="form-hint">{{ _('Possible match') }} · <time datetime="{{ entry.date.isoformat() }}">{{ entry.date|format_date }}</time> · {{ entry.description }} · {{ entry.cost|money }} {{ vehicle.owner.currency }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <p class="form-hint">{{ _('Next due') }}: {{ recurring.next_due|format_date }}</p>
+    <div class="form-actions">
+        {{ button(_('Cancel'), href=url_for('recurring.index'), variant='ghost') }}
+        {{ button(_('Add Recurring'), type='submit', attrs={'aria-live':'polite'}) }}
+    </div>
+</form>
+</div>
+<script defer src="{{ url_for('static', filename='js/recurring-history.js') }}"></script>
+{% endblock %}

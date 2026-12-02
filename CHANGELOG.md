@@ -10,6 +10,25 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-02
+
+### Added
+
+- When creating a recurring expense, start with the next payment or choose past payments to record. The preview flags expenses within three days and supports up to 500 past payments. Month-based schedules recover after a short month and respect a manually moved next due date (#21).
+
+- Scheduled backups. An administrator can have the full backup made daily or weekly under Settings > Import / Export and choose how many copies to keep (7 by default, up to 30). Every account with a vehicle or fuel station of its own gets its own copies, which only that account can list, download or delete. They are stored in the `backups` folder inside the data folder, or in `BACKUP_FOLDER`. It is off until an administrator turns it on (#29).
+- The trip REST API now supports reusing the vehicle's latest odometer and latest trip location with `start_odometer_reuse_last` and `start_location_reuse_last`. Contributed by @ajain-93 in #60.
+- A new trip now starts with the Start Location filled in from the selected vehicle's last trip, and it follows the vehicle when you switch. A location you type yourself is kept, and so is the prefilled one when you load a template that has no start location. Contributed by @ajain-93 in #55 (#54).
+- A small database migration (a short-lived receipt table for the past-payment preview) runs automatically on start. Back up your data folder first (#21).
+
+### Fixed
+
+- The Home Assistant endpoints counted distance only up to the latest fuel-up. `total_distance` now comes from the odometer readings, as in the app, over the same period as the other figures, and the `/summary` total no longer adds kilometres, miles and engine hours together: it uses your distance unit and leaves out vehicles tracked in hours. Contributed by @ajain-93 in #53 (#52).
+- Switching trip templates now restores the vehicle's last known start location when the selected template does not define one. (#60)
+- The trip API no longer treats the zero fallback as a previous odometer reading when reusing the latest reading; callers must provide `start_odometer` if no reading exists. (#60)
+- Deleting a user who still had records, such as a vehicle, a fuel station or a fill-up on a shared vehicle, ended in a server error. The account is now kept, and the message lists what it still has. An account whose only record was maintenance history was deleted and left that history behind for the next new account; it is now kept too.
+- Choosing no template on the New Trip form no longer clears a start location you typed by hand.
+
 ## [0.53.0] - 2026-11-27
 
 ### Security
