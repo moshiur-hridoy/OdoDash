@@ -11,7 +11,8 @@ from app.utils import parse_decimal, utcnow
 from app.models import RecurringExpense, RecurringHistoryConfirmation, Vehicle, EXPENSE_CATEGORIES
 from app.routes.expenses import _known_vendors
 from app.services.recurring_processor import expense_for_date, generate_expense_for_period
-from app.services.recurring_history import split_schedule, possible_matches, match_signature
+from app.services.recurring_history import (HistoryLimitExceeded, MAX_PAST_PAYMENTS, split_schedule,
+                                            possible_matches, match_signature)
 
 PREVIEW_LIFETIME = 3600
 
@@ -77,10 +78,15 @@ def new():
                       vendor=request.form.get('vendor'), description=request.form.get('description'),
                       auto_create=request.form.get('auto_create') == 'on', notify_before_days=reminder)
         recurring = RecurringExpense(**values, start_date=start_date)
-        past, recurring.next_due = split_schedule(recurring, date.today())
         action = request.form.get('history_action', 'skip')
         if action not in ('skip', 'preview', 'confirm'):
             abort(400)
+        try:
+            past, recurring.next_due = split_schedule(recurring, date.today(), include_past=action != 'skip')
+        except HistoryLimitExceeded:
+            flash(_('Too many past payments to preview (limit %(limit)s). Please check the start date.',
+                    limit=MAX_PAST_PAYMENTS), 'error')
+            return redirect(url_for('recurring.new', vehicle=vehicle.id))
         if action != 'skip':
             if not past or amount is None:
                 return _('Invalid data submitted. Please check the date and amount fields.'), 400

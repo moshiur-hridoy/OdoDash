@@ -33,7 +33,7 @@
             {% if matches.get(day) %}
             <div id="matches-{{ day.isoformat() }}" class="past-payment__matches">
                 {% for entry in matches[day] %}
-                <p class="form-hint">{{ _('Possible match') }} · {{ entry.description }} · {{ entry.cost|money }} {{ vehicle.owner.currency }}</p>
+                <p class="form-hint">{{ _('Possible match') }} · <time datetime="{{ entry.date.isoformat() }}">{{ entry.date|format_date }}</time> · {{ entry.description }} · {{ entry.cost|money }} {{ vehicle.owner.currency }}</p>
                 {% endfor %}
             </div>
             {% endif %}

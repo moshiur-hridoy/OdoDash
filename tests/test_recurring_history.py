@@ -135,3 +135,69 @@ def test_shared_vehicle_preview_uses_owner_currency(auth_client, history_form, s
     assert 'data-currency="EUR"' in page
     assert '<small>EUR</small>' in page
     assert re.search(r'Existing premium · 110(?:\.00)? EUR', page)
+
+
+def test_edited_next_due_keeps_its_day(auth_client, history_form):
+    auth_client.post('/recurring/new', data=history_form)
+    schedule = RecurringExpense.query.one()
+    assert auth_client.post(f'/recurring/{schedule.id}/edit', data={
+        **history_form, 'next_due': '2026-12-15'}).status_code == 302
+    assert auth_client.post(f'/recurring/{schedule.id}/generate').status_code == 302
+    assert Expense.query.one().date == date(2026, 12, 15)
+    assert schedule.next_due == date(2027, 1, 15)
+
+
+def test_nearby_manual_matches_protect_year_selection(auth_client, history_form, test_user):
+    for day, description in [(date(2026, 8, 29), 'Three days early'),
+                             (date(2026, 9, 3), 'Two days late'),
+                             (date(2026, 9, 4), 'Three days late'),
+                             (date(2026, 9, 5), 'Four days late')]:
+        db.session.add(Expense(vehicle_id=history_form['vehicle_id'], user_id=test_user.id,
+                               date=day, category='insurance', cost=110, description=description))
+    db.session.commit()
+    page, confirm = preview(auth_client, history_form)
+    assert re.search(r'value="2026-09-01"\s+data-match', page)
+    assert page.count('data-match aria-describedby') == 1
+    group = page.split('id="matches-2026-09-01"', 1)[1].split('</div>', 1)[0]
+    assert all(label in group for label in ('Three days early', 'Two days late', 'Three days late'))
+    assert '<time datetime="2026-09-03">' in group
+    assert 'Four days late' not in page
+    # Changing a match after preview still invalidates confirmation.
+    Expense.query.filter_by(description='Two days late').one().date = date(2026, 9, 8)
+    db.session.commit()
+    assert auth_client.post('/recurring/new', data={**confirm, 'payment_date': '2026-08-01'}).status_code == 409
+
+
+def test_preview_limit_checks_start_date_before_building_rows(auth_client, history_form, monkeypatch):
+    from datetime import timedelta
+    from app.services.recurring_history import MAX_PAST_PAYMENTS
+
+    today = date(2026, 11, 28)
+    form = {**history_form, 'frequency': 'weekly', 'history_action': 'preview'}
+    boundary = today - timedelta(weeks=MAX_PAST_PAYMENTS)
+    page, _ = preview(auth_client, {**form, 'start_date': boundary.isoformat()})
+    assert page.count('name="payment_date"') == MAX_PAST_PAYMENTS
+
+    calls = []
+    advance = RecurringExpense.following_date
+
+    def counted(self, period, steps=1):
+        calls.append(steps)
+        return advance(self, period, steps)
+
+    monkeypatch.setattr(RecurringExpense, 'following_date', counted)
+    for start in ((boundary - timedelta(weeks=1)).isoformat(), '0202-01-01'):
+        for action in ('preview', 'confirm'):
+            calls.clear()
+            response = auth_client.post('/recurring/new', data={
+                **form, 'history_action': action, 'start_date': start}, follow_redirects=True)
+            assert 'Please check the start date.' in response.text
+            assert len(calls) <= 2
+            assert 'name="payment_date"' not in response.text
+    assert Expense.query.count() == RecurringExpense.query.count() == 0
+    calls.clear()
+    assert auth_client.post('/recurring/new', data={
+        **form, 'history_action': 'skip', 'start_date': '0202-01-01'}).status_code == 302
+    assert len(calls) <= 2
+    assert today <= RecurringExpense.query.one().next_due < today + timedelta(days=7)
+    assert Expense.query.count() == 0

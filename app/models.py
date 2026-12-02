@@ -2146,15 +2146,20 @@ class RecurringExpense(db.Model):
     vehicle = db.relationship('Vehicle', backref=db.backref('recurring_expenses', lazy='dynamic', cascade='all, delete-orphan'))
     user = db.relationship('User', backref=db.backref('recurring_expenses', lazy='dynamic'))
 
-    def following_date(self, period):
+    WEEK_INTERVALS = {'weekly': 1, 'biweekly': 2}
+    MONTH_INTERVALS = {'monthly': 1, 'quarterly': 3, 'biannual': 6, 'yearly': 12}
+
+    def following_date(self, period, steps=1):
         """Advance one period, restoring the original day after shorter months."""
         from dateutil.relativedelta import relativedelta
 
-        if self.frequency in ('weekly', 'biweekly'):
-            return period + timedelta(weeks=1 if self.frequency == 'weekly' else 2)
-        months = {'monthly': 1, 'quarterly': 3, 'biannual': 6, 'yearly': 12}
-        if self.frequency in months:
-            return period + relativedelta(months=months[self.frequency], day=self.start_date.day)
+        if self.frequency in self.WEEK_INTERVALS:
+            return period + timedelta(weeks=steps * self.WEEK_INTERVALS[self.frequency])
+        if self.frequency in self.MONTH_INTERVALS:
+            last_day = calendar.monthrange(period.year, period.month)[1]
+            scheduled_day = min(self.start_date.day, last_day)
+            anchor = self.start_date.day if period.day == scheduled_day else period.day
+            return period + relativedelta(months=steps * self.MONTH_INTERVALS[self.frequency], day=anchor)
         raise ValueError('Unknown recurrence frequency')
 
     def calculate_next_due(self):

@@ -1,33 +1,55 @@
 """Read-only preview of past dates for a new recurring expense."""
+from bisect import bisect_left
 from collections import defaultdict
+from datetime import timedelta
 from hashlib import sha256
 
 from app.models import Expense
 
 
-def split_schedule(recurring, today):
-    """Return past occurrences and the first occurrence due today or later."""
-    past = []
-    due = recurring.start_date
-    while due < today:
-        past.append(due)
-        due = recurring.following_date(due)
-    return past, due
+MAX_PAST_PAYMENTS = 500
+MATCH_WINDOW = timedelta(days=3)
+
+
+class HistoryLimitExceeded(ValueError):
+    """The schedule has too many past occurrences to display."""
+
+
+def split_schedule(recurring, today, *, include_past):
+    """Count from the original start before allocating any preview rows."""
+    start = recurring.start_date
+    if today <= start:
+        return [], start
+    if recurring.frequency in recurring.WEEK_INTERVALS:
+        count = (today - start).days // (7 * recurring.WEEK_INTERVALS[recurring.frequency])
+    else:
+        months = (today.year - start.year) * 12 + today.month - start.month
+        count = months // recurring.MONTH_INTERVALS[recurring.frequency]
+    due = recurring.following_date(start, count)
+    if due < today:
+        count += 1
+        due = recurring.following_date(start, count)
+    if not include_past:
+        return [], due
+    if count > MAX_PAST_PAYMENTS:
+        raise HistoryLimitExceeded
+    return [recurring.following_date(start, i) for i in range(count)], due
 
 
 def possible_matches(recurring, dates):
-    """Show same-day expenses even if the historical amount was different."""
+    """Match within three days either side, including across month and year boundaries."""
     matches = defaultdict(list)
     if dates:
-        eligible = set(dates)
         expenses = Expense.query.filter(
             Expense.vehicle_id == recurring.vehicle_id,
             Expense.category == recurring.category,
-            Expense.date.between(dates[0], dates[-1]),
+            Expense.date.between(dates[0] - MATCH_WINDOW, dates[-1] + MATCH_WINDOW),
         ).order_by(Expense.date, Expense.id)
         for expense in expenses:
-            if expense.date in eligible:
-                matches[expense.date].append(expense)
+            # Occurrences are at least seven days apart, so the windows never overlap.
+            index = bisect_left(dates, expense.date - MATCH_WINDOW)
+            if index < len(dates) and dates[index] <= expense.date + MATCH_WINDOW:
+                matches[dates[index]].append(expense)
     return matches
 
 
