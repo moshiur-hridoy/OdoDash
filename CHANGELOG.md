@@ -10,7 +10,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
-## [0.54.0] - 2026-12-01
+## [0.54.0] - 2026-12-02
 
 ### Added
 
@@ -19,6 +19,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 - Scheduled backups. An administrator can have the full backup made daily or weekly under Settings > Import / Export and choose how many copies to keep (7 by default, up to 30). Every account with a vehicle or fuel station of its own gets its own copies, which only that account can list, download or delete. They are stored in the `backups` folder inside the data folder, or in `BACKUP_FOLDER`. It is off until an administrator turns it on (#29).
 - The trip REST API now supports reusing the vehicle's latest odometer and latest trip location with `start_odometer_reuse_last` and `start_location_reuse_last`. Contributed by @ajain-93 in #60.
 - A new trip now starts with the Start Location filled in from the selected vehicle's last trip, and it follows the vehicle when you switch. A location you type yourself is kept, and so is the prefilled one when you load a template that has no start location. Contributed by @ajain-93 in #55 (#54).
+- A small database migration (a short-lived receipt table for the past-payment preview) runs automatically on start. Back up your data folder first (#21).
 
 ### Fixed
 
