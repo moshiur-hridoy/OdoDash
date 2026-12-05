@@ -4,6 +4,7 @@ import requests
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_babel import gettext as _
+from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from app import db
 from app.models import User, AppSettings, USER_ROLES, USER_ROLE_DESCRIPTIONS, ROLE_EDITOR, ROLE_WRITE_SCOPES
@@ -702,6 +703,24 @@ def edit_user(user_id):
     user = db.get_or_404(User, user_id)
 
     if request.method == 'POST':
+        # A form that does not send the field leaves the username alone, so
+        # older clients and scripts that only set an email keep working.
+        new_username = request.form.get('username')
+        if new_username is not None:
+            new_username = new_username.strip()
+            if not new_username or len(new_username) > User.username.type.length:
+                flash(_('Username is required, up to 64 characters'), 'error')
+                return render_template('auth/edit_user.html', user=user, roles=USER_ROLES,
+                                       role_descriptions=USER_ROLE_DESCRIPTIONS)
+            # Compare ignoring case, so "Admin" cannot sit next to "admin".
+            taken = User.query.filter(func.lower(User.username) == new_username.lower(),
+                                      User.id != user.id).first()
+            if taken:
+                flash(_('Username already exists'), 'error')
+                return render_template('auth/edit_user.html', user=user, roles=USER_ROLES,
+                                       role_descriptions=USER_ROLE_DESCRIPTIONS)
+            user.username = new_username
+
         new_email = request.form.get('email', '').strip()
         if new_email and new_email != user.email:
             existing = User.query.filter(User.email == new_email, User.id != user.id).first()

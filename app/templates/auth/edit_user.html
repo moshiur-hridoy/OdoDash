@@ -16,8 +16,8 @@
         <h2 class="form-section__title" id="account-title">{{ _('Account Details') }}</h2>
         <div class="form-grid">
             <div class="ds-field">
-                <span class="ds-field__label">{{ _('Username') }}</span>
-                <p class="ds-control ds-control--static">{{ user.username }}</p>
+                <label class="ds-field__label" for="username">{{ _('Username') }}</label>
+                <input type="text" name="username" id="username" class="ds-control" maxlength="64" required autocomplete="off" autocapitalize="none" spellcheck="false" value="{{ user.username }}">
             </div>
             <div class="ds-field">
                 <label class="ds-field__label" for="email">{{ _('Email') }}</label>
