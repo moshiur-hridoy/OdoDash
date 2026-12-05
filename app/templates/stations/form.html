@@ -50,15 +50,25 @@
                        value="{{ station.postcode if station and station.postcode else '' }}">
             </div>
         </div>
+        {# Live price providers match stations on these (CNE always, UK as a tie-break). #}
+        <div class="form-grid">
+            <div class="ds-field">
+                <label class="ds-field__label" for="latitude">{{ _('Latitude') }}</label>
+                <input type="text" inputmode="decimal" name="latitude" id="latitude" class="ds-control" placeholder="-33.4975"
+                       value="{{ station.latitude if station and station.latitude is not none else '' }}">
+            </div>
+            <div class="ds-field">
+                <label class="ds-field__label" for="longitude">{{ _('Longitude') }}</label>
+                <input type="text" inputmode="decimal" name="longitude" id="longitude" class="ds-control" placeholder="-70.6000"
+                       value="{{ station.longitude if station and station.longitude is not none else '' }}">
+            </div>
+        </div>
+        <p class="form-hint">{{ _('Give each station its latitude and longitude so it can be matched') }}</p>
         <div class="ds-field">
             <label class="ds-field__label" for="notes">{{ _('Notes') }}</label>
             <textarea name="notes" id="notes" rows="2" class="ds-control" placeholder="{{ _('e.g., Good prices, open 24h') }}">{{ station.notes if station and station.notes else '' }}</textarea>
         </div>
     </section>
-
-    <!-- Hidden coordinates fields (could be populated via geolocation) -->
-    <input type="hidden" name="latitude" id="latitude" value="{{ station.latitude if station and station.latitude else '' }}">
-    <input type="hidden" name="longitude" id="longitude" value="{{ station.longitude if station and station.longitude else '' }}">
 
     {{ form_actions(url_for('stations.index'), _('Save Changes') if station else _('Add Station'),
                     delete_form='delete-form' if station else None, delete_confirm=_('Delete this station?')) }}

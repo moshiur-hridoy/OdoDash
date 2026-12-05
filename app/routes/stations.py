@@ -244,6 +244,8 @@ def _flash_cne_refresh(stats):
         )
     elif stats['errors']:
         flash(_('Fuel price sources are unavailable. Saved prices have been kept.'), 'warning')
+    elif stats['skipped'] and not stats['unmatched']:
+        flash(_('Give each station its latitude and longitude so it can be matched'), 'info')
     else:
         flash(_('No CNE station found within 1 km. Check the station latitude and longitude.'), 'info')
 

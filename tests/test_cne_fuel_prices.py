@@ -252,6 +252,16 @@ class TestRoutes:
         assert response.status_code == 302
         assert FuelPriceHistory.query.filter_by(station_id=cl_station.id).count() == 4
 
+    def test_station_without_coordinates_says_so(self, auth_client, configured, fake_api, test_user):
+        station = FuelStation(user_id=test_user.id, name='No coords')
+        db.session.add(station)
+        db.session.commit()
+        html = auth_client.post(f'/stations/{station.id}/cne-prices/refresh',
+                                follow_redirects=True).data.decode()
+        assert 'Give each station its latitude and longitude so it can be matched' in html
+        assert 'within 1 km' not in html
+        assert fake_api['post'] == []
+
     def test_button_follows_the_switch(self, auth_client, cl_station):
         assert b'cne-prices/refresh' not in auth_client.get('/stations/').data
         AppSettings.set(SETTING_ENABLED, 'true')
