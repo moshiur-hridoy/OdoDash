@@ -18,6 +18,11 @@
         {{ button(_('Update UK Prices'), type='submit', variant='secondary', icon_name='repeat', attrs={'title': _('Fetch live prices from UK retailer feeds')}) }}
     </form>
     {% endif %}
+    {% if cne_fuel_enabled %}
+    <form method="post" action="{{ url_for('stations.refresh_station_cne_prices', station_id=station.id) }}" data-busy-submit>
+        {{ button(_('Update Chile Prices'), type='submit', variant='secondary', icon_name='repeat', attrs={'title': _('Fetch live prices from the CNE')}) }}
+    </form>
+    {% endif %}
 {% endcall %}
 
 {% if prices %}
@@ -100,6 +105,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Stable, readable colours per known fuel type, with a fallback palette.
     const typeColours = {
         petrol: 'rgb(14, 165, 233)',
+        petrol_mid: 'rgb(59, 130, 246)',
         petrol_premium: 'rgb(99, 102, 241)',
         diesel: 'rgb(234, 88, 12)',
         electric: 'rgb(16, 185, 129)',

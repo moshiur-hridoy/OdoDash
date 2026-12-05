@@ -758,6 +758,20 @@ def _start_reminder_scheduler(app):
 
             try:
                 with app.app_context():
+                    from app.services.cne_fuel_prices import CNEFuelPriceService
+                    cne_stats = CNEFuelPriceService.refresh_if_due()
+                    if cne_stats:
+                        logger.info(
+                            f"CNE fuel price check: {cne_stats['prices']} prices "
+                            f"from {cne_stats['matched']} stations, "
+                            f"{cne_stats['unmatched']} unmatched, "
+                            f"errors: {cne_stats['errors']}"
+                        )
+            except Exception as e:
+                logger.error(f"Error in CNE fuel price scheduler: {e}")
+
+            try:
+                with app.app_context():
                     from app.services.scheduled_backup import run_scheduled_backups
                     backup_stats = run_scheduled_backups()
                     if backup_stats['created'] or backup_stats['failed']:

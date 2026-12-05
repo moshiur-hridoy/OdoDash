@@ -1,0 +1,263 @@
+"""Tests for the Chile CNE fuel price integration."""
+
+from datetime import date, timedelta
+
+import pytest
+import requests
+
+from app import db
+from app.models import AppSettings, FuelPriceHistory, FuelStation
+from app.services import cne_fuel_prices as cne
+from app.services.cne_fuel_prices import (
+    PRICE_SOURCE,
+    SETTING_EMAIL,
+    SETTING_ENABLED,
+    SETTING_LAST_RUN,
+    SETTING_PASSWORD,
+    CNEFuelPriceService,
+)
+from app.utils import utcnow
+
+
+def _fuel(code, price, unit='$/L'):
+    return {'nombre_corto': code, 'precio': price, 'unidad_cobro': unit,
+            'precio_fecha': '2026-12-03 08:23:12'}
+
+
+# Shape of GET /api/v4/estaciones (one record per station).
+STATIONS_PAYLOAD = {
+    'fecha': '2026-12-04',
+    'data': [
+        {
+            'id': 29, 'marca': 5, 'direccion': 'VIVAR 402', 'comuna': 'Iquique',
+            'region': 'Tarapacá', 'latitud': '-20.2133', 'longitud': '-70.1485',
+            'combustibles': [
+                _fuel('93', '1620.000'), _fuel('95', '1644.000'), _fuel('97', '1675.000'),
+                _fuel('DI', '1505.000'), _fuel('A93', '1612.000'), _fuel('KE', '1300.000'),
+                _fuel('GLP', '700.000', '$/m3'),
+            ],
+        },
+        {
+            'id': 30, 'marca': 1, 'direccion': 'Otra 1', 'comuna': 'Santiago',
+            'region': 'Metropolitana', 'latitud': '-33.4489', 'longitud': '-70.6693',
+            'combustibles': [_fuel('93', '1590.000')],
+        },
+    ],
+}
+
+
+class FakeResponse:
+    def __init__(self, payload, status_code=200):
+        self._payload = payload
+        self.status_code = status_code
+
+    def json(self):
+        if self._payload is None:
+            raise ValueError('no json')
+        return self._payload
+
+
+@pytest.fixture
+def configured(app):
+    AppSettings.set(SETTING_ENABLED, 'true')
+    AppSettings.set(SETTING_EMAIL, 'me@example.test')
+    AppSettings.set(SETTING_PASSWORD, 's3cret')
+
+
+@pytest.fixture
+def fake_api(monkeypatch):
+    """Serve a token and STATIONS_PAYLOAD; record what was sent."""
+    calls = {'post': [], 'get': []}
+
+    def fake_post(url, data=None, **kwargs):
+        calls['post'].append((url, data))
+        return FakeResponse({'token': 'tok123'})
+
+    def fake_get(url, headers=None, **kwargs):
+        calls['get'].append((url, headers))
+        return FakeResponse(STATIONS_PAYLOAD)
+
+    monkeypatch.setattr(cne.requests, 'post', fake_post)
+    monkeypatch.setattr(cne.requests, 'get', fake_get)
+    return calls
+
+
+@pytest.fixture
+def cl_station(app, test_user):
+    # ~100 m from CNE station 29
+    station = FuelStation(user_id=test_user.id, name='Copec Vivar', brand='Copec',
+                          latitude=-20.2140, longitude=-70.1480)
+    db.session.add(station)
+    db.session.commit()
+    return station
+
+
+class TestParsing:
+    def test_maps_grades_and_skips_other_codes(self):
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert parsed[0]['site_id'] == '29'
+        assert parsed[0]['prices'] == {
+            'petrol': 1620.0, 'petrol_mid': 1644.0,
+            'petrol_premium': 1675.0, 'diesel': 1505.0,
+        }
+        assert parsed[0]['latitude'] == pytest.approx(-20.2133)
+
+    def test_accepts_a_bare_list(self):
+        assert len(CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD['data'])) == 2
+
+    @pytest.mark.parametrize('payload', [None, {}, {'data': 'x'}, [None, {'id': None}]])
+    def test_malformed_payloads_yield_nothing(self, payload):
+        assert CNEFuelPriceService.parse_stations(payload) == []
+
+    @pytest.mark.parametrize('price', ['0', '-1', 'nan', 'inf', 'n/a', None])
+    def test_bad_prices_are_rejected(self, price):
+        assert CNEFuelPriceService.normalise_price(price) is None
+
+    def test_bad_coordinates_become_none(self):
+        raw = dict(STATIONS_PAYLOAD['data'][1], latitud='abc')
+        assert CNEFuelPriceService.parse_stations([raw])[0]['latitude'] is None
+
+
+class TestFetching:
+    def test_logs_in_and_sends_bearer_token(self, configured, fake_api):
+        stations, errors = CNEFuelPriceService.fetch_stations()
+        assert errors == [] and len(stations) == 2
+        assert fake_api['post'] == [(cne.LOGIN_URL, {'email': 'me@example.test', 'password': 's3cret'})]
+        url, headers = fake_api['get'][0]
+        assert url == cne.STATIONS_URL
+        assert headers['Authorization'] == 'Bearer tok123'
+
+    def test_without_credentials_nothing_is_requested(self, app, fake_api):
+        stations, errors = CNEFuelPriceService.fetch_stations()
+        assert stations == [] and errors == ['CNE: no API credentials configured']
+        assert fake_api['post'] == []
+
+    def test_failed_login_is_reported(self, configured, monkeypatch):
+        monkeypatch.setattr(cne.requests, 'post', lambda *a, **k: FakeResponse({}, 401))
+        assert CNEFuelPriceService.fetch_stations() == ([], ['CNE: login failed (HTTP 401)'])
+
+    def test_network_error_does_not_leak_details(self, configured, monkeypatch):
+        def boom(*a, **k):
+            raise requests.exceptions.ConnectionError('password=s3cret')
+        monkeypatch.setattr(cne.requests, 'post', boom)
+        stations, errors = CNEFuelPriceService.fetch_stations()
+        assert errors == ['CNE: ConnectionError']
+        assert 's3cret' not in errors[0]
+
+
+class TestMatching:
+    def test_nearest_within_radius(self, cl_station):
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '29'
+
+    def test_too_far_is_unmatched(self, cl_station):
+        cl_station.latitude, cl_station.longitude = -20.30, -70.20
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert CNEFuelPriceService.match_station(cl_station, parsed) is None
+
+    def test_equally_close_stations_are_ambiguous(self, cl_station):
+        twin = dict(STATIONS_PAYLOAD['data'][0], id=99)
+        parsed = CNEFuelPriceService.parse_stations([STATIONS_PAYLOAD['data'][0], twin])
+        assert CNEFuelPriceService.match_station(cl_station, parsed) is None
+
+    def test_integer_cne_id_matches_the_stored_link(self, cl_station):
+        cl_station.price_source, cl_station.external_id = PRICE_SOURCE, '30'
+        parsed = CNEFuelPriceService.parse_stations([dict(STATIONS_PAYLOAD['data'][1], id=30)])
+        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '30'
+
+    def test_nan_station_coordinates_do_not_match(self, cl_station):
+        cl_station.latitude = float('nan')
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert CNEFuelPriceService.match_station(cl_station, parsed) is None
+
+    def test_link_wins_over_distance(self, cl_station):
+        cl_station.price_source, cl_station.external_id = PRICE_SOURCE, '30'
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '30'
+
+
+class TestRefresh:
+    def test_records_prices_and_link(self, configured, fake_api, cl_station):
+        stats = CNEFuelPriceService.refresh_prices()
+        assert stats['matched'] == 1 and stats['prices'] == 4
+        assert cl_station.price_source == PRICE_SOURCE and cl_station.external_id == '29'
+        rows = {r.fuel_type: r.price_per_unit for r in
+                FuelPriceHistory.query.filter_by(station_id=cl_station.id, date=date.today())}
+        assert rows == {'petrol': 1620.0, 'petrol_mid': 1644.0, 'petrol_premium': 1675.0, 'diesel': 1505.0}
+        assert AppSettings.get(SETTING_LAST_RUN)
+
+    def test_idempotent_within_a_day(self, configured, fake_api, cl_station):
+        CNEFuelPriceService.refresh_prices()
+        assert CNEFuelPriceService.refresh_prices()['prices'] == 0
+        assert FuelPriceHistory.query.filter_by(station_id=cl_station.id).count() == 4
+
+    def test_skips_stations_without_coordinates(self, configured, fake_api, test_user):
+        db.session.add(FuelStation(user_id=test_user.id, name='No coords'))
+        db.session.commit()
+        stats = CNEFuelPriceService.refresh_prices()
+        assert stats['skipped'] == 1 and fake_api['post'] == []
+
+    def test_dead_api_keeps_saved_prices(self, configured, cl_station, monkeypatch):
+        monkeypatch.setattr(cne.requests, 'post', lambda *a, **k: FakeResponse({}, 500))
+        stats = CNEFuelPriceService.refresh_prices()
+        assert stats['source_available'] is False and stats['unmatched'] == 1
+        assert FuelPriceHistory.query.count() == 0
+
+
+class TestScheduler:
+    def test_skipped_when_disabled(self, app, fake_api, cl_station):
+        assert CNEFuelPriceService.refresh_if_due() is None
+
+    def test_runs_when_due(self, configured, fake_api, cl_station):
+        assert CNEFuelPriceService.refresh_if_due()['matched'] == 1
+
+    def test_skipped_when_run_recently(self, configured, fake_api, cl_station):
+        AppSettings.set(SETTING_LAST_RUN, (utcnow() - timedelta(hours=1)).isoformat())
+        assert CNEFuelPriceService.refresh_if_due() is None
+
+
+class TestRoutes:
+    def test_refresh_rejected_when_disabled(self, auth_client, cl_station):
+        auth_client.post('/stations/cne-prices/refresh', follow_redirects=True)
+        assert FuelPriceHistory.query.count() == 0
+
+    def test_refresh_all_stations(self, auth_client, configured, fake_api, cl_station):
+        response = auth_client.post('/stations/cne-prices/refresh', follow_redirects=True)
+        assert response.status_code == 200
+        assert FuelPriceHistory.query.filter_by(station_id=cl_station.id).count() == 4
+
+    def test_refresh_single_station(self, auth_client, configured, fake_api, cl_station):
+        response = auth_client.post(f'/stations/{cl_station.id}/cne-prices/refresh')
+        assert response.status_code == 302
+        assert FuelPriceHistory.query.filter_by(station_id=cl_station.id).count() == 4
+
+    def test_button_follows_the_switch(self, auth_client, cl_station):
+        assert b'cne-prices/refresh' not in auth_client.get('/stations/').data
+        AppSettings.set(SETTING_ENABLED, 'true')
+        assert b'cne-prices/refresh' in auth_client.get('/stations/').data
+
+
+class TestSettings:
+    def test_requires_admin(self, auth_client):
+        auth_client.post('/auth/cne-fuel-settings', data={'cne_fuel_prices_enabled': 'on'})
+        assert CNEFuelPriceService.is_enabled() is False
+
+    def test_admin_saves_credentials(self, admin_client):
+        admin_client.post('/auth/cne-fuel-settings', data={
+            'cne_fuel_prices_enabled': 'on', 'cne_api_email': ' me@example.test ',
+            'cne_api_password': 's3cret'})
+        assert CNEFuelPriceService.is_enabled() is True
+        assert AppSettings.get(SETTING_EMAIL) == 'me@example.test'
+        assert AppSettings.get(SETTING_PASSWORD) == 's3cret'
+
+    def test_blank_password_keeps_the_saved_one(self, admin_client):
+        AppSettings.set(SETTING_PASSWORD, 's3cret')
+        admin_client.post('/auth/cne-fuel-settings', data={'cne_api_email': 'x@example.test'})
+        assert AppSettings.get(SETTING_PASSWORD) == 's3cret'
+        assert CNEFuelPriceService.is_enabled() is False
+
+    def test_page_never_renders_the_password(self, admin_client):
+        AppSettings.set(SETTING_PASSWORD, 's3cret')
+        html = admin_client.get('/auth/settings').data
+        assert b'integration-cne-fuel' in html
+        assert b's3cret' not in html

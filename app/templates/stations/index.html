@@ -12,6 +12,11 @@
         {{ button(_('Update UK Prices'), type='submit', variant='secondary', icon_name='repeat', attrs={'title': _('Fetch live prices from UK retailer feeds')}) }}
     </form>
     {% endif %}
+    {% if cne_fuel_enabled %}
+    <form method="post" action="{{ url_for('stations.refresh_cne_prices') }}" data-busy-submit>
+        {{ button(_('Update Chile Prices'), type='submit', variant='secondary', icon_name='repeat', attrs={'title': _('Fetch live prices from the CNE')}) }}
+    </form>
+    {% endif %}
     {{ button(_('Cheapest Fuel'), href=url_for('stations.cheapest'), variant='secondary', icon_name='money') }}
     {% if can_write('stations') %}{{ button(_('Add Station'), href=url_for('stations.new'), icon_name='plus') }}{% endif %}
 {% endcall %}

@@ -7,6 +7,7 @@ from app import db
 from app.utils import parse_decimal
 from app.models import FuelStation, FuelLog, FuelPriceHistory, fuel_type_label
 from app.services.uk_fuel_prices import UKFuelPriceService
+from app.services.cne_fuel_prices import CNEFuelPriceService
 
 bp = Blueprint('stations', __name__, url_prefix='/stations')
 
@@ -24,6 +25,7 @@ def index():
         'stations/index.html',
         stations=stations,
         uk_fuel_enabled=UKFuelPriceService.is_enabled(),
+        cne_fuel_enabled=CNEFuelPriceService.is_enabled(),
     )
 
 
@@ -172,6 +174,7 @@ def price_history(station_id):
         prices=prices,
         prices_json=prices_json,
         uk_fuel_enabled=UKFuelPriceService.is_enabled(),
+        cne_fuel_enabled=CNEFuelPriceService.is_enabled(),
     )
 
 
@@ -228,6 +231,52 @@ def refresh_station_uk_prices(station_id):
     stats = UKFuelPriceService.refresh_prices([station])
     _flash_uk_refresh(stats)
 
+    return redirect(url_for('stations.price_history', station_id=station.id))
+
+
+def _flash_cne_refresh(stats):
+    """Summarise a CNE fuel price refresh as flash messages"""
+    if stats['matched']:
+        flash(
+            _('Updated %(prices)s live prices from %(matched)s forecourts')
+            % {'prices': stats['prices'], 'matched': stats['matched']},
+            'success',
+        )
+    elif stats['errors']:
+        flash(_('Fuel price sources are unavailable. Saved prices have been kept.'), 'warning')
+    else:
+        flash(_('No CNE station found within 1 km. Check the station latitude and longitude.'), 'info')
+
+    if stats['errors']:
+        flash(
+            _('CNE prices could not be read: %(errors)s') % {'errors': ', '.join(stats['errors'])},
+            'warning',
+        )
+
+
+@bp.route('/cne-prices/refresh', methods=['POST'])
+@login_required
+def refresh_cne_prices():
+    """Pull live CNE prices for every saved station"""
+    if not CNEFuelPriceService.is_enabled():
+        flash(_('Chile fuel prices are not enabled. An admin can turn them on in Settings.'), 'error')
+        return redirect(url_for('stations.index'))
+
+    _flash_cne_refresh(CNEFuelPriceService.refresh_prices())
+    return redirect(url_for('stations.index'))
+
+
+@bp.route('/<int:station_id>/cne-prices/refresh', methods=['POST'])
+@login_required
+def refresh_station_cne_prices(station_id):
+    """Pull live CNE prices for a single station"""
+    station = db.get_or_404(FuelStation, station_id)
+
+    if not CNEFuelPriceService.is_enabled():
+        flash(_('Chile fuel prices are not enabled. An admin can turn them on in Settings.'), 'error')
+        return redirect(url_for('stations.price_history', station_id=station.id))
+
+    _flash_cne_refresh(CNEFuelPriceService.refresh_prices([station]))
     return redirect(url_for('stations.price_history', station_id=station.id))
 
 
