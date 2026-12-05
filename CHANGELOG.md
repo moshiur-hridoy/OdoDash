@@ -18,6 +18,11 @@ This file starts at 0.28.0. Notes for earlier releases are on the
   the background every six hours or with **Update Chile Prices**.
 - A "Mid-grade petrol" fuel type, for markets that sell three petrol grades.
   It keeps its own price series and counts as petrol for consumption.
+- Latitude and longitude on the station form. The two fields were hidden and nothing filled them; they are now visible and are what Chile price matching uses (and breaks ties for the UK).
+
+### Changed
+
+- A live price refresh (UK or Chile) no longer overwrites a price you recorded from a logged fill-up.
 
 ## [0.54.0] - 2026-12-02
 
