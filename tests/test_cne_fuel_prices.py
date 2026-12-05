@@ -211,6 +211,19 @@ class TestScheduler:
     def test_runs_when_due(self, configured, fake_api, cl_station):
         assert CNEFuelPriceService.refresh_if_due()['matched'] == 1
 
+    def test_failed_run_still_waits_for_the_interval(self, configured, cl_station, monkeypatch):
+        """Wrong credentials must not mean a login attempt on every tick."""
+        logins = []
+
+        def failing_post(*a, **k):
+            logins.append(1)
+            return FakeResponse({}, 401)
+
+        monkeypatch.setattr(cne.requests, 'post', failing_post)
+        assert CNEFuelPriceService.refresh_if_due()['errors'] == ['CNE: login failed (HTTP 401)']
+        assert CNEFuelPriceService.refresh_if_due() is None
+        assert len(logins) == 1
+
     def test_skipped_when_run_recently(self, configured, fake_api, cl_station):
         AppSettings.set(SETTING_LAST_RUN, (utcnow() - timedelta(hours=1)).isoformat())
         assert CNEFuelPriceService.refresh_if_due() is None

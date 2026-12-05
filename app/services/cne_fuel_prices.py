@@ -243,6 +243,9 @@ class CNEFuelPriceService:
         stats['errors'] = errors
         if not cne_stations:
             stats['unmatched'] = len(matchable)
+            # Count the attempt, so bad credentials or an outage wait out the
+            # scheduler interval instead of logging in on every tick.
+            AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
             return stats
 
         stats['source_available'] = True
