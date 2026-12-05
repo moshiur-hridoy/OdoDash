@@ -89,11 +89,9 @@ class CNEFuelPriceService:
 
         The API returns a bare list, one record per station, with the
         location under ``ubicacion`` and prices keyed by CNE fuel code under
-        ``precios``. A {"data": [...]} wrapper is tolerated as well.
-        Malformed entries are skipped rather than failing the whole download.
+        ``precios``. Malformed entries are skipped rather than failing the
+        whole download.
         """
-        if isinstance(payload, dict):
-            payload = payload.get('data')
         if not isinstance(payload, list):
             return []
 
@@ -243,13 +241,13 @@ class CNEFuelPriceService:
             'source_available': False,
         }
 
-        # A station already linked to another provider keeps that provider.
+        # A station already linked to another provider keeps that provider,
+        # and is not "skipped" for lack of coordinates either.
+        stations = [s for s in stations if s.price_source in (None, '', PRICE_SOURCE)]
         matchable = [
             s for s in stations
-            if s.price_source in (None, '', PRICE_SOURCE) and (
-                (s.latitude is not None and s.longitude is not None)
-                or (s.price_source == PRICE_SOURCE and s.external_id)
-            )
+            if (s.latitude is not None and s.longitude is not None)
+            or (s.price_source == PRICE_SOURCE and s.external_id)
         ]
         stats['skipped'] = len(stations) - len(matchable)
         if not matchable:

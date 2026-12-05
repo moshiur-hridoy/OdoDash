@@ -121,6 +121,9 @@ class TestParsing:
     def test_bad_prices_are_rejected(self, price):
         assert CNEFuelPriceService.normalise_price(price) is None
 
+    def test_data_wrapper_is_not_the_api_format(self):
+        assert CNEFuelPriceService.parse_stations({'data': STATIONS_PAYLOAD}) == []
+
     def test_bad_coordinates_become_none(self):
         raw = _station('x1', 'abc', '-70.6693', {'93': _price('1590.000')})
         assert CNEFuelPriceService.parse_stations([raw])[0]['latitude'] is None
@@ -235,7 +238,7 @@ class TestReviewHardening:
         cl_station.price_source, cl_station.external_id = 'uk_fuel_prices', 'A1'
         db.session.commit()
         stats = CNEFuelPriceService.refresh_prices()
-        assert stats['skipped'] == 1 and stats['matched'] == 0
+        assert stats == {**stats, 'skipped': 0, 'unmatched': 0, 'matched': 0}
         assert FuelPriceHistory.query.count() == 0
 
     def test_price_from_a_fill_up_is_not_overwritten(self, configured, fake_api, cl_station, test_user):
@@ -305,6 +308,16 @@ class TestRoutes:
         assert 'Give each station its latitude and longitude so it can be matched' in html
         assert 'within 1 km' not in html
         assert fake_api['post'] == []
+
+    def test_mixed_refresh_names_both_problems(self, auth_client, configured, fake_api, test_user):
+        db.session.add_all([
+            FuelStation(user_id=test_user.id, name='No coords'),
+            FuelStation(user_id=test_user.id, name='Far away', latitude=-20.30, longitude=-70.20),
+        ])
+        db.session.commit()
+        html = auth_client.post('/stations/cne-prices/refresh', follow_redirects=True).data.decode()
+        assert 'No CNE station found within 1 km' in html
+        assert 'Give each station its latitude and longitude so it can be matched' in html
 
     def test_button_follows_the_switch(self, auth_client, cl_station):
         assert b'cne-prices/refresh' not in auth_client.get('/stations/').data
