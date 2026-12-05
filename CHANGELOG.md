@@ -19,6 +19,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 - A "Mid-grade petrol" fuel type, for markets that sell three petrol grades.
   It keeps its own price series and counts as petrol for consumption.
 - An administrator can now change a user's username on the Edit User page (Settings > Users), including their own, so the default `admin` name does not have to stay. A name that is empty, longer than 64 characters or already taken by another account (ignoring case) is refused. The person stays signed in, keeps their vehicles and records, and signs in with the new name from then on (#66).
+- After you add a vehicle, an optional Set up reminders step lists its main paperwork (insurance, registration, road tax, MOT/inspection, tax token and fitness certificate) with a due-date field for each. Fill in the ones you want, leave the rest empty, or skip the step. Each reminder created repeats every year and is a normal reminder you can edit afterwards. A vehicle that already has reminders is not offered the step again (#41).
 - Latitude and longitude on the station form. The two fields were hidden and nothing filled them; they are now visible and are what Chile price matching uses (and breaks ties for the UK).
 
 ### Changed
