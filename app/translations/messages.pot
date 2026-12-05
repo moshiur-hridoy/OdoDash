@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 01:00-0300\n"
+"POT-Creation-Date: 2026-12-05 22:39+0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.19.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -774,168 +774,172 @@ msgstr ""
 msgid "Restore failed: %(error)s"
 msgstr ""
 
-#: app/routes/auth.py:38
+#: app/routes/auth.py:39
 #, python-format
 msgid "Too many failed sign-in attempts. Try again in %(minutes)s minutes."
 msgstr ""
 
-#: app/routes/auth.py:57
+#: app/routes/auth.py:58
 msgid "Invalid username or password"
 msgstr ""
 
-#: app/routes/auth.py:84
+#: app/routes/auth.py:85
 msgid "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 
-#: app/routes/auth.py:113
+#: app/routes/auth.py:114
 msgid "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 
-#: app/routes/auth.py:126
+#: app/routes/auth.py:127
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr ""
 
-#: app/routes/auth.py:134 app/routes/auth.py:192 app/routes/auth.py:278
-#: app/routes/auth.py:714 app/routes/auth.py:761
+#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
+#: app/routes/auth.py:737 app/routes/auth.py:784
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr ""
 
-#: app/routes/auth.py:146
+#: app/routes/auth.py:147
 msgid "Your password has been reset. Please log in."
 msgstr ""
 
-#: app/routes/auth.py:182
+#: app/routes/auth.py:183
 msgid "New account registration is currently disabled."
 msgstr ""
 
-#: app/routes/auth.py:202 app/routes/auth.py:772
+#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
 msgid "Username already exists"
 msgstr ""
 
-#: app/routes/auth.py:206
+#: app/routes/auth.py:207
 msgid "Email already registered"
 msgstr ""
 
-#: app/routes/auth.py:214
+#: app/routes/auth.py:215
 msgid "Registration successful! Please log in."
 msgstr ""
 
-#: app/routes/auth.py:224
+#: app/routes/auth.py:225
 msgid "You have been logged out."
 msgstr ""
 
-#: app/routes/auth.py:269 app/routes/auth.py:705
+#: app/routes/auth.py:270 app/routes/auth.py:728
 msgid "Email already in use by another account"
 msgstr ""
 
-#: app/routes/auth.py:288
+#: app/routes/auth.py:289
 msgid "Settings updated successfully"
 msgstr ""
 
-#: app/routes/auth.py:411
+#: app/routes/auth.py:412
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr ""
 
-#: app/routes/auth.py:426
+#: app/routes/auth.py:427
 msgid "Notification preferences updated"
 msgstr ""
 
-#: app/routes/auth.py:452
+#: app/routes/auth.py:453
 msgid "Menu preferences updated"
 msgstr ""
 
-#: app/routes/auth.py:477
+#: app/routes/auth.py:478
 msgid "Notification settings updated"
 msgstr ""
 
-#: app/routes/auth.py:501
+#: app/routes/auth.py:502
 msgid "Branding settings updated successfully"
 msgstr ""
 
-#: app/routes/auth.py:515
+#: app/routes/auth.py:516
 msgid "Logo removed successfully"
 msgstr ""
 
-#: app/routes/auth.py:528
+#: app/routes/auth.py:529
 msgid "DVLA settings updated"
 msgstr ""
 
-#: app/routes/auth.py:543
+#: app/routes/auth.py:544
 msgid "UK fuel price settings updated"
 msgstr ""
 
-#: app/routes/auth.py:562
+#: app/routes/auth.py:567
 msgid "CNE fuel price settings updated"
 msgstr ""
 
-#: app/routes/auth.py:575
+#: app/routes/auth.py:580
 msgid "Tessie settings updated"
 msgstr ""
 
-#: app/routes/auth.py:590
+#: app/routes/auth.py:595
 msgid "Telegram bot disconnected"
 msgstr ""
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:600
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr ""
 
-#: app/routes/auth.py:601
+#: app/routes/auth.py:606
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr ""
 
-#: app/routes/auth.py:612
+#: app/routes/auth.py:617
 msgid "The Telegram bot is not set up on this instance."
 msgstr ""
 
-#: app/routes/auth.py:624
+#: app/routes/auth.py:629
 msgid "Telegram disconnected"
 msgstr ""
 
-#: app/routes/auth.py:637 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr ""
 
-#: app/routes/auth.py:661
+#: app/routes/auth.py:666
 msgid "Cannot remove admin status from the last administrator."
 msgstr ""
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:671
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr ""
 
-#: app/routes/auth.py:680
+#: app/routes/auth.py:685
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
 "%(records)s. Remove them first."
 msgstr ""
 
-#: app/routes/auth.py:688
+#: app/routes/auth.py:693
 #, python-format
 msgid "User %(username)s deleted"
 msgstr ""
 
-#: app/routes/auth.py:733
+#: app/routes/auth.py:712
+msgid "Username is required, up to 64 characters"
+msgstr ""
+
+#: app/routes/auth.py:756
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr ""
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:779
 msgid "Username, email, and password are required"
 msgstr ""
 
-#: app/routes/auth.py:777
+#: app/routes/auth.py:800
 msgid "Email already in use"
 msgstr ""
 
-#: app/routes/auth.py:786
+#: app/routes/auth.py:809
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr ""
@@ -1233,32 +1237,32 @@ msgstr ""
 msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
 
-#: app/routes/stations.py:248
-#: app/templates/auth/settings/_integrations.html:378
-#: app/templates/stations/form.html:66
-msgid "Give each station its latitude and longitude so it can be matched"
-msgstr ""
-
 #: app/routes/stations.py:250
 msgid ""
 "No CNE station found within 1 km. Check the station latitude and "
 "longitude."
 msgstr ""
 
-#: app/routes/stations.py:254
+#: app/routes/stations.py:253
+#: app/templates/auth/settings/_integrations.html:378
+#: app/templates/stations/form.html:66
+msgid "Give each station its latitude and longitude so it can be matched"
+msgstr ""
+
+#: app/routes/stations.py:257
 #, python-format
 msgid "CNE prices could not be read: %(errors)s"
 msgstr ""
 
-#: app/routes/stations.py:264 app/routes/stations.py:278
+#: app/routes/stations.py:267 app/routes/stations.py:281
 msgid "Chile fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
 
-#: app/routes/stations.py:296
+#: app/routes/stations.py:299
 msgid "You can only delete your own price entries"
 msgstr ""
 
-#: app/routes/stations.py:303
+#: app/routes/stations.py:306
 msgid "Price entry deleted"
 msgstr ""
 
