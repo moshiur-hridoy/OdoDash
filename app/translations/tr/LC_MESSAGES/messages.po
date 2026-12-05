@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 22:39+0600\n"
+"POT-Creation-Date: 2026-12-05 23:01+0600\n"
 "PO-Revision-Date: 2026-08-03 16:49+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: tr <LL@li.org>\n"
@@ -601,7 +601,7 @@ msgstr "Şifre en az bir rakam içermelidir"
 
 #: app/routes/allowance.py:62 app/routes/expenses.py:257
 #: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/reminders.py:77 app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "Lütfen önce bir araç ekleyin"
@@ -618,21 +618,22 @@ msgstr "Lütfen önce bir araç ekleyin"
 #: app/routes/fuel.py:647 app/routes/fuel.py:648 app/routes/maintenance.py:220
 #: app/routes/maintenance.py:267 app/routes/maintenance.py:325
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
-#: app/routes/reminders.py:78 app/routes/reminders.py:133
-#: app/routes/reminders.py:220 app/routes/reminders.py:243
-#: app/routes/reminders.py:262 app/routes/tires.py:84 app/routes/tires.py:128
-#: app/routes/tires.py:168 app/routes/tires.py:227 app/routes/tires.py:259
-#: app/routes/tires.py:274 app/routes/trips.py:104 app/routes/trips.py:181
-#: app/routes/trips.py:225 app/routes/trips.py:258 app/routes/trips.py:290
-#: app/routes/trips.py:301 app/routes/trips.py:330 app/routes/vehicles.py:161
-#: app/routes/vehicles.py:326 app/routes/vehicles.py:430
-#: app/routes/vehicles.py:457 app/routes/vehicles.py:508
-#: app/routes/vehicles.py:513 app/routes/vehicles.py:545
-#: app/routes/vehicles.py:550 app/routes/vehicles.py:578
-#: app/routes/vehicles.py:609 app/routes/vehicles.py:628
-#: app/routes/vehicles.py:644 app/routes/vehicles.py:735
-#: app/routes/vehicles.py:815 app/routes/vehicles.py:844
-#: app/routes/vehicles.py:882 app/routes/vehicles.py:920
+#: app/routes/reminders.py:85 app/routes/reminders.py:143
+#: app/routes/reminders.py:196 app/routes/reminders.py:283
+#: app/routes/reminders.py:306 app/routes/reminders.py:325
+#: app/routes/tires.py:84 app/routes/tires.py:128 app/routes/tires.py:168
+#: app/routes/tires.py:227 app/routes/tires.py:259 app/routes/tires.py:274
+#: app/routes/trips.py:104 app/routes/trips.py:181 app/routes/trips.py:225
+#: app/routes/trips.py:258 app/routes/trips.py:290 app/routes/trips.py:301
+#: app/routes/trips.py:330 app/routes/vehicles.py:162
+#: app/routes/vehicles.py:327 app/routes/vehicles.py:431
+#: app/routes/vehicles.py:458 app/routes/vehicles.py:509
+#: app/routes/vehicles.py:514 app/routes/vehicles.py:546
+#: app/routes/vehicles.py:551 app/routes/vehicles.py:579
+#: app/routes/vehicles.py:610 app/routes/vehicles.py:629
+#: app/routes/vehicles.py:645 app/routes/vehicles.py:736
+#: app/routes/vehicles.py:816 app/routes/vehicles.py:845
+#: app/routes/vehicles.py:883 app/routes/vehicles.py:921
 msgid "Access denied"
 msgstr "Erişim reddedildi"
 
@@ -1032,7 +1033,7 @@ msgstr "Belge güncellendi"
 msgid "Document \"%(title)s\" deleted"
 msgstr "\"%(title)s\" belgesi silindi"
 
-#: app/routes/expenses.py:63 app/routes/vehicles.py:489
+#: app/routes/expenses.py:63 app/routes/vehicles.py:490
 #, python-format
 msgid ""
 "These files were not saved because the file type is not supported: %(names)s"
@@ -1075,7 +1076,7 @@ msgstr "Yakıt kaydı başarıyla silindi"
 msgid "Fuel log added!"
 msgstr "Yakıt kaydı eklendi!"
 
-#: app/routes/main.py:146 app/routes/vehicles.py:247
+#: app/routes/main.py:146 app/routes/vehicles.py:248
 #: app/templates/base.html:592 app/templates/dashboard.html:74
 #: app/templates/dashboard.html:223 app/templates/partials/mobile_nav.html:23
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:100
@@ -1084,7 +1085,7 @@ msgstr "Yakıt kaydı eklendi!"
 msgid "Fuel"
 msgstr "Yakıt"
 
-#: app/routes/main.py:149 app/routes/vehicles.py:250
+#: app/routes/main.py:149 app/routes/vehicles.py:251
 #: app/templates/charging/_log.html:67 app/templates/dashboard.html:75
 #: app/templates/dashboard.html:224 app/templates/dashboard.html:311
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:102
@@ -1200,33 +1201,43 @@ msgstr "%(name)s için gider oluşturuldu."
 msgid "Recurring expense %(status)s."
 msgstr "Tekrarlanan gider %(status)s."
 
-#: app/routes/reminders.py:84 app/routes/reminders.py:140
+#: app/routes/reminders.py:91 app/routes/reminders.py:203
 msgid "Invalid date format"
 msgstr "Geçersiz tarih biçimi"
 
-#: app/routes/reminders.py:102
+#: app/routes/reminders.py:109
 #, python-format
 msgid "Reminder \"%(title)s\" created successfully"
 msgstr "\"%(title)s\" hatırlatıcısı başarıyla oluşturuldu"
 
-#: app/routes/reminders.py:152
+#: app/routes/reminders.py:165
+#, python-format
+msgid "Invalid date for: %(names)s"
+msgstr "Şunlar için geçersiz tarih: %(names)s"
+
+#: app/routes/reminders.py:181
+#, python-format
+msgid "Reminders created: %(count)d"
+msgstr "Oluşturulan hatırlatıcılar: %(count)d"
+
+#: app/routes/reminders.py:215
 msgid "Reminder updated successfully"
 msgstr "Hatırlatıcı başarıyla güncellendi"
 
-#: app/routes/reminders.py:207
+#: app/routes/reminders.py:270
 #, python-format
 msgid "Reminder completed. Next occurrence created for %(date)s"
 msgstr "Hatırlatıcı tamamlandı. Sonraki tekrar %(date)s için oluşturuldu"
 
-#: app/routes/reminders.py:209
+#: app/routes/reminders.py:272
 msgid "Reminder marked as completed"
 msgstr "Hatırlatıcı tamamlandı olarak işaretlendi"
 
-#: app/routes/reminders.py:250
+#: app/routes/reminders.py:313
 msgid "Reminder marked as not completed"
 msgstr "Hatırlatıcı tamamlanmadı olarak işaretlendi"
 
-#: app/routes/reminders.py:269
+#: app/routes/reminders.py:332
 msgid "Reminder deleted"
 msgstr "Hatırlatıcı silindi"
 
@@ -1402,7 +1413,7 @@ msgstr "Şablon güncellendi"
 msgid "Template deleted"
 msgstr "Şablon silindi"
 
-#: app/routes/vehicles.py:83 app/routes/vehicles.py:334
+#: app/routes/vehicles.py:83 app/routes/vehicles.py:335
 msgid "Starting odometer must be a nonnegative number."
 msgstr "Başlangıç sayaç değeri negatif olmayan bir sayı olmalıdır."
 
@@ -1411,7 +1422,7 @@ msgstr "Başlangıç sayaç değeri negatif olmayan bir sayı olmalıdır."
 msgid "Vehicle \"%(name)s\" added successfully"
 msgstr "\"%(name)s\" aracı başarıyla eklendi"
 
-#: app/routes/vehicles.py:346
+#: app/routes/vehicles.py:347
 msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
@@ -1419,85 +1430,85 @@ msgstr ""
 "Bu araç için okuma kaydedildikten sonra takip birimi değiştirilemez. Mevcut "
 "okumalar olduğu gibi korundu."
 
-#: app/routes/vehicles.py:406
+#: app/routes/vehicles.py:407
 msgid "Vehicle updated successfully"
 msgstr "Araç başarıyla güncellendi"
 
-#: app/routes/vehicles.py:441
+#: app/routes/vehicles.py:442
 msgid "Vehicle deleted successfully"
 msgstr "Araç başarıyla silindi"
 
-#: app/routes/vehicles.py:492
+#: app/routes/vehicles.py:493
 msgid "Photo added"
 msgstr "Fotoğraf eklendi"
 
-#: app/routes/vehicles.py:494
+#: app/routes/vehicles.py:495
 #, python-format
 msgid "%(count)s photos added"
 msgstr "%(count)s fotoğraf eklendi"
 
-#: app/routes/vehicles.py:496
+#: app/routes/vehicles.py:497
 msgid "No photos were selected"
 msgstr "Hiç fotoğraf seçilmedi"
 
-#: app/routes/vehicles.py:534
+#: app/routes/vehicles.py:535
 msgid "Main photo updated"
 msgstr "Ana fotoğraf güncellendi"
 
-#: app/routes/vehicles.py:567
+#: app/routes/vehicles.py:568
 msgid "Photo deleted"
 msgstr "Fotoğraf silindi"
 
-#: app/routes/vehicles.py:586
+#: app/routes/vehicles.py:587
 msgid "User not found"
 msgstr "Kullanıcı bulunamadı"
 
-#: app/routes/vehicles.py:588
+#: app/routes/vehicles.py:589
 msgid "You are already the owner"
 msgstr "Zaten sahibisiniz"
 
-#: app/routes/vehicles.py:590
+#: app/routes/vehicles.py:591
 msgid "Vehicle already shared with this user"
 msgstr "Araç bu kullanıcıyla zaten paylaşılıyor"
 
-#: app/routes/vehicles.py:594
+#: app/routes/vehicles.py:595
 #, python-format
 msgid "Vehicle shared with %(username)s"
 msgstr "Araç %(username)s ile paylaşıldı"
 
-#: app/routes/vehicles.py:616
+#: app/routes/vehicles.py:617
 #, python-format
 msgid "Sharing removed for %(username)s"
 msgstr "%(username)s için paylaşım kaldırıldı"
 
-#: app/routes/vehicles.py:633
+#: app/routes/vehicles.py:634
 #, python-format
 msgid "Vehicle \"%(name)s\" has been archived"
 msgstr "\"%(name)s\" aracı arşivlendi"
 
-#: app/routes/vehicles.py:649
+#: app/routes/vehicles.py:650
 #, python-format
 msgid "Vehicle \"%(name)s\" has been restored"
 msgstr "\"%(name)s\" aracı geri yüklendi"
 
-#: app/routes/vehicles.py:741
+#: app/routes/vehicles.py:742
 msgid "PDF generation is not available. Please install weasyprint."
 msgstr "PDF oluşturma kullanılamıyor. Lütfen weasyprint yükleyin."
 
-#: app/routes/vehicles.py:864
+#: app/routes/vehicles.py:865
 #, python-format
 msgid "Part \"%(name)s\" added successfully"
 msgstr "\"%(name)s\" parçası başarıyla eklendi"
 
-#: app/routes/vehicles.py:887 app/routes/vehicles.py:925
+#: app/routes/vehicles.py:888 app/routes/vehicles.py:926
 msgid "Part not found"
 msgstr "Parça bulunamadı"
 
-#: app/routes/vehicles.py:902
+#: app/routes/vehicles.py:903
 msgid "Part updated successfully"
 msgstr "Parça başarıyla güncellendi"
 
-#: app/routes/vehicles.py:931
+#: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Parça başarıyla silindi"
 
@@ -5491,6 +5502,28 @@ msgstr "Bu filtrelerle eşleşen hatırlatıcı yok."
 #: app/templates/reminders/index.html:63
 msgid "Get started by adding a reminder for your vehicle."
 msgstr "Aracınız için bir hatırlatıcı ekleyerek başlayın."
+
+#: app/templates/reminders/starter.html:3
+#: app/templates/reminders/starter.html:7
+msgid "Set up reminders"
+msgstr "Hatırlatıcıları ayarla"
+
+#: app/templates/reminders/starter.html:12
+msgid ""
+"Pick a due date for each paper you want a reminder for. Leave a date empty "
+"to skip it. Each one repeats every year, and you can change them later."
+msgstr ""
+"Hatırlatıcı istediğiniz her belge için bir son tarih seçin. Bir tarihi boş "
+"bırakırsanız o belge atlanır. Her hatırlatıcı her yıl tekrarlanır ve bunları"
+" daha sonra değiştirebilirsiniz."
+
+#: app/templates/reminders/starter.html:25
+msgid "Skip for now"
+msgstr "Şimdilik atla"
+
+#: app/templates/reminders/starter.html:26
+msgid "Create Reminders"
+msgstr "Hatırlatıcıları oluştur"
 
 #: app/templates/search/index.html:36
 msgid ""

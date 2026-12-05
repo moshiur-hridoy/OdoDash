@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 22:39+0600\n"
+"POT-Creation-Date: 2026-12-05 23:01+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: ko <LL@li.org>\n"
@@ -599,7 +599,7 @@ msgstr "비밀번호에 숫자가 하나 이상 포함되어야 합니다"
 
 #: app/routes/allowance.py:62 app/routes/expenses.py:257
 #: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/reminders.py:77 app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "먼저 차량을 추가하십시오"
@@ -616,21 +616,22 @@ msgstr "먼저 차량을 추가하십시오"
 #: app/routes/fuel.py:647 app/routes/fuel.py:648 app/routes/maintenance.py:220
 #: app/routes/maintenance.py:267 app/routes/maintenance.py:325
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
-#: app/routes/reminders.py:78 app/routes/reminders.py:133
-#: app/routes/reminders.py:220 app/routes/reminders.py:243
-#: app/routes/reminders.py:262 app/routes/tires.py:84 app/routes/tires.py:128
-#: app/routes/tires.py:168 app/routes/tires.py:227 app/routes/tires.py:259
-#: app/routes/tires.py:274 app/routes/trips.py:104 app/routes/trips.py:181
-#: app/routes/trips.py:225 app/routes/trips.py:258 app/routes/trips.py:290
-#: app/routes/trips.py:301 app/routes/trips.py:330 app/routes/vehicles.py:161
-#: app/routes/vehicles.py:326 app/routes/vehicles.py:430
-#: app/routes/vehicles.py:457 app/routes/vehicles.py:508
-#: app/routes/vehicles.py:513 app/routes/vehicles.py:545
-#: app/routes/vehicles.py:550 app/routes/vehicles.py:578
-#: app/routes/vehicles.py:609 app/routes/vehicles.py:628
-#: app/routes/vehicles.py:644 app/routes/vehicles.py:735
-#: app/routes/vehicles.py:815 app/routes/vehicles.py:844
-#: app/routes/vehicles.py:882 app/routes/vehicles.py:920
+#: app/routes/reminders.py:85 app/routes/reminders.py:143
+#: app/routes/reminders.py:196 app/routes/reminders.py:283
+#: app/routes/reminders.py:306 app/routes/reminders.py:325
+#: app/routes/tires.py:84 app/routes/tires.py:128 app/routes/tires.py:168
+#: app/routes/tires.py:227 app/routes/tires.py:259 app/routes/tires.py:274
+#: app/routes/trips.py:104 app/routes/trips.py:181 app/routes/trips.py:225
+#: app/routes/trips.py:258 app/routes/trips.py:290 app/routes/trips.py:301
+#: app/routes/trips.py:330 app/routes/vehicles.py:162
+#: app/routes/vehicles.py:327 app/routes/vehicles.py:431
+#: app/routes/vehicles.py:458 app/routes/vehicles.py:509
+#: app/routes/vehicles.py:514 app/routes/vehicles.py:546
+#: app/routes/vehicles.py:551 app/routes/vehicles.py:579
+#: app/routes/vehicles.py:610 app/routes/vehicles.py:629
+#: app/routes/vehicles.py:645 app/routes/vehicles.py:736
+#: app/routes/vehicles.py:816 app/routes/vehicles.py:845
+#: app/routes/vehicles.py:883 app/routes/vehicles.py:921
 msgid "Access denied"
 msgstr "접근이 거부되었습니다"
 
@@ -1008,7 +1009,7 @@ msgstr "문서가 업데이트되었습니다"
 msgid "Document \"%(title)s\" deleted"
 msgstr "문서 \"%(title)s\"이(가) 삭제되었습니다"
 
-#: app/routes/expenses.py:63 app/routes/vehicles.py:489
+#: app/routes/expenses.py:63 app/routes/vehicles.py:490
 #, python-format
 msgid ""
 "These files were not saved because the file type is not supported: %(names)s"
@@ -1050,7 +1051,7 @@ msgstr "주유 기록이 성공적으로 삭제되었습니다"
 msgid "Fuel log added!"
 msgstr "주유 기록이 추가되었습니다!"
 
-#: app/routes/main.py:146 app/routes/vehicles.py:247
+#: app/routes/main.py:146 app/routes/vehicles.py:248
 #: app/templates/base.html:592 app/templates/dashboard.html:74
 #: app/templates/dashboard.html:223 app/templates/partials/mobile_nav.html:23
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:100
@@ -1059,7 +1060,7 @@ msgstr "주유 기록이 추가되었습니다!"
 msgid "Fuel"
 msgstr "연료"
 
-#: app/routes/main.py:149 app/routes/vehicles.py:250
+#: app/routes/main.py:149 app/routes/vehicles.py:251
 #: app/templates/charging/_log.html:67 app/templates/dashboard.html:75
 #: app/templates/dashboard.html:224 app/templates/dashboard.html:311
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:102
@@ -1171,33 +1172,43 @@ msgstr "%(name)s에 대한 비용이 생성되었습니다."
 msgid "Recurring expense %(status)s."
 msgstr "반복 비용이 %(status)s되었습니다."
 
-#: app/routes/reminders.py:84 app/routes/reminders.py:140
+#: app/routes/reminders.py:91 app/routes/reminders.py:203
 msgid "Invalid date format"
 msgstr "잘못된 날짜 형식입니다"
 
-#: app/routes/reminders.py:102
+#: app/routes/reminders.py:109
 #, python-format
 msgid "Reminder \"%(title)s\" created successfully"
 msgstr "알림 \"%(title)s\"이(가) 성공적으로 생성되었습니다"
 
-#: app/routes/reminders.py:152
+#: app/routes/reminders.py:165
+#, python-format
+msgid "Invalid date for: %(names)s"
+msgstr "다음 날짜가 올바르지 않습니다: %(names)s"
+
+#: app/routes/reminders.py:181
+#, python-format
+msgid "Reminders created: %(count)d"
+msgstr "생성된 알림: %(count)d"
+
+#: app/routes/reminders.py:215
 msgid "Reminder updated successfully"
 msgstr "알림이 성공적으로 업데이트되었습니다"
 
-#: app/routes/reminders.py:207
+#: app/routes/reminders.py:270
 #, python-format
 msgid "Reminder completed. Next occurrence created for %(date)s"
 msgstr "알림이 완료되었습니다. 다음 발생일이 %(date)s로 생성되었습니다"
 
-#: app/routes/reminders.py:209
+#: app/routes/reminders.py:272
 msgid "Reminder marked as completed"
 msgstr "알림이 완료로 표시되었습니다"
 
-#: app/routes/reminders.py:250
+#: app/routes/reminders.py:313
 msgid "Reminder marked as not completed"
 msgstr "알림이 미완료로 표시되었습니다"
 
-#: app/routes/reminders.py:269
+#: app/routes/reminders.py:332
 msgid "Reminder deleted"
 msgstr "알림이 삭제되었습니다"
 
@@ -1363,7 +1374,7 @@ msgstr "템플릿이 업데이트되었습니다"
 msgid "Template deleted"
 msgstr "템플릿이 삭제되었습니다"
 
-#: app/routes/vehicles.py:83 app/routes/vehicles.py:334
+#: app/routes/vehicles.py:83 app/routes/vehicles.py:335
 msgid "Starting odometer must be a nonnegative number."
 msgstr "시작 계기판 수치는 0 이상의 숫자여야 합니다."
 
@@ -1372,91 +1383,91 @@ msgstr "시작 계기판 수치는 0 이상의 숫자여야 합니다."
 msgid "Vehicle \"%(name)s\" added successfully"
 msgstr "차량 \"%(name)s\"이(가) 성공적으로 추가되었습니다"
 
-#: app/routes/vehicles.py:346
+#: app/routes/vehicles.py:347
 msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
 msgstr "이 차량에 기록이 입력된 뒤에는 관리 단위를 변경할 수 없습니다. 기존 기록은 그대로 유지되었습니다."
 
-#: app/routes/vehicles.py:406
+#: app/routes/vehicles.py:407
 msgid "Vehicle updated successfully"
 msgstr "차량이 성공적으로 업데이트되었습니다"
 
-#: app/routes/vehicles.py:441
+#: app/routes/vehicles.py:442
 msgid "Vehicle deleted successfully"
 msgstr "차량이 성공적으로 삭제되었습니다"
 
-#: app/routes/vehicles.py:492
+#: app/routes/vehicles.py:493
 msgid "Photo added"
 msgstr "사진을 추가했습니다"
 
-#: app/routes/vehicles.py:494
+#: app/routes/vehicles.py:495
 #, python-format
 msgid "%(count)s photos added"
 msgstr "사진 %(count)s장을 추가했습니다"
 
-#: app/routes/vehicles.py:496
+#: app/routes/vehicles.py:497
 msgid "No photos were selected"
 msgstr "선택된 사진이 없습니다"
 
-#: app/routes/vehicles.py:534
+#: app/routes/vehicles.py:535
 msgid "Main photo updated"
 msgstr "대표 사진을 업데이트했습니다"
 
-#: app/routes/vehicles.py:567
+#: app/routes/vehicles.py:568
 msgid "Photo deleted"
 msgstr "사진을 삭제했습니다"
 
-#: app/routes/vehicles.py:586
+#: app/routes/vehicles.py:587
 msgid "User not found"
 msgstr "사용자를 찾을 수 없습니다"
 
-#: app/routes/vehicles.py:588
+#: app/routes/vehicles.py:589
 msgid "You are already the owner"
 msgstr "이미 소유자입니다"
 
-#: app/routes/vehicles.py:590
+#: app/routes/vehicles.py:591
 msgid "Vehicle already shared with this user"
 msgstr "이미 이 사용자와 차량이 공유되어 있습니다"
 
-#: app/routes/vehicles.py:594
+#: app/routes/vehicles.py:595
 #, python-format
 msgid "Vehicle shared with %(username)s"
 msgstr "%(username)s과(와) 차량이 공유되었습니다"
 
-#: app/routes/vehicles.py:616
+#: app/routes/vehicles.py:617
 #, python-format
 msgid "Sharing removed for %(username)s"
 msgstr "%(username)s에 대한 공유가 제거되었습니다"
 
-#: app/routes/vehicles.py:633
+#: app/routes/vehicles.py:634
 #, python-format
 msgid "Vehicle \"%(name)s\" has been archived"
 msgstr "차량 \"%(name)s\"이(가) 보관 처리되었습니다"
 
-#: app/routes/vehicles.py:649
+#: app/routes/vehicles.py:650
 #, python-format
 msgid "Vehicle \"%(name)s\" has been restored"
 msgstr "차량 \"%(name)s\"이(가) 복원되었습니다"
 
-#: app/routes/vehicles.py:741
+#: app/routes/vehicles.py:742
 msgid "PDF generation is not available. Please install weasyprint."
 msgstr "PDF 생성을 사용할 수 없습니다. weasyprint를 설치하십시오."
 
-#: app/routes/vehicles.py:864
+#: app/routes/vehicles.py:865
 #, python-format
 msgid "Part \"%(name)s\" added successfully"
 msgstr "부품 \"%(name)s\"이(가) 성공적으로 추가되었습니다"
 
-#: app/routes/vehicles.py:887 app/routes/vehicles.py:925
+#: app/routes/vehicles.py:888 app/routes/vehicles.py:926
 msgid "Part not found"
 msgstr "부품을 찾을 수 없습니다"
 
-#: app/routes/vehicles.py:902
+#: app/routes/vehicles.py:903
 msgid "Part updated successfully"
 msgstr "부품이 성공적으로 업데이트되었습니다"
 
-#: app/routes/vehicles.py:931
+#: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "부품이 성공적으로 삭제되었습니다"
 
@@ -5338,6 +5349,26 @@ msgstr "이 필터와 일치하는 알림이 없습니다."
 #: app/templates/reminders/index.html:63
 msgid "Get started by adding a reminder for your vehicle."
 msgstr "차량에 대한 알림을 추가하여 시작하십시오."
+
+#: app/templates/reminders/starter.html:3
+#: app/templates/reminders/starter.html:7
+msgid "Set up reminders"
+msgstr "알림 설정"
+
+#: app/templates/reminders/starter.html:12
+msgid ""
+"Pick a due date for each paper you want a reminder for. Leave a date empty "
+"to skip it. Each one repeats every year, and you can change them later."
+msgstr ""
+"알림이 필요한 서류마다 만료일을 선택하세요. 날짜를 비워 두면 건너뜁니다. 모든 알림은 매년 반복되며 나중에 변경할 수 있습니다."
+
+#: app/templates/reminders/starter.html:25
+msgid "Skip for now"
+msgstr "지금은 건너뛰기"
+
+#: app/templates/reminders/starter.html:26
+msgid "Create Reminders"
+msgstr "알림 만들기"
 
 #: app/templates/search/index.html:36
 msgid ""

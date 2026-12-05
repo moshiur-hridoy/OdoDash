@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 22:39+0600\n"
+"POT-Creation-Date: 2026-12-05 23:01+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: no <LL@li.org>\n"
@@ -599,7 +599,7 @@ msgstr "Passordet må inneholde minst ett siffer"
 
 #: app/routes/allowance.py:62 app/routes/expenses.py:257
 #: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/reminders.py:77 app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "Vennligst legg til et kjøretøy først"
@@ -616,21 +616,22 @@ msgstr "Vennligst legg til et kjøretøy først"
 #: app/routes/fuel.py:647 app/routes/fuel.py:648 app/routes/maintenance.py:220
 #: app/routes/maintenance.py:267 app/routes/maintenance.py:325
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
-#: app/routes/reminders.py:78 app/routes/reminders.py:133
-#: app/routes/reminders.py:220 app/routes/reminders.py:243
-#: app/routes/reminders.py:262 app/routes/tires.py:84 app/routes/tires.py:128
-#: app/routes/tires.py:168 app/routes/tires.py:227 app/routes/tires.py:259
-#: app/routes/tires.py:274 app/routes/trips.py:104 app/routes/trips.py:181
-#: app/routes/trips.py:225 app/routes/trips.py:258 app/routes/trips.py:290
-#: app/routes/trips.py:301 app/routes/trips.py:330 app/routes/vehicles.py:161
-#: app/routes/vehicles.py:326 app/routes/vehicles.py:430
-#: app/routes/vehicles.py:457 app/routes/vehicles.py:508
-#: app/routes/vehicles.py:513 app/routes/vehicles.py:545
-#: app/routes/vehicles.py:550 app/routes/vehicles.py:578
-#: app/routes/vehicles.py:609 app/routes/vehicles.py:628
-#: app/routes/vehicles.py:644 app/routes/vehicles.py:735
-#: app/routes/vehicles.py:815 app/routes/vehicles.py:844
-#: app/routes/vehicles.py:882 app/routes/vehicles.py:920
+#: app/routes/reminders.py:85 app/routes/reminders.py:143
+#: app/routes/reminders.py:196 app/routes/reminders.py:283
+#: app/routes/reminders.py:306 app/routes/reminders.py:325
+#: app/routes/tires.py:84 app/routes/tires.py:128 app/routes/tires.py:168
+#: app/routes/tires.py:227 app/routes/tires.py:259 app/routes/tires.py:274
+#: app/routes/trips.py:104 app/routes/trips.py:181 app/routes/trips.py:225
+#: app/routes/trips.py:258 app/routes/trips.py:290 app/routes/trips.py:301
+#: app/routes/trips.py:330 app/routes/vehicles.py:162
+#: app/routes/vehicles.py:327 app/routes/vehicles.py:431
+#: app/routes/vehicles.py:458 app/routes/vehicles.py:509
+#: app/routes/vehicles.py:514 app/routes/vehicles.py:546
+#: app/routes/vehicles.py:551 app/routes/vehicles.py:579
+#: app/routes/vehicles.py:610 app/routes/vehicles.py:629
+#: app/routes/vehicles.py:645 app/routes/vehicles.py:736
+#: app/routes/vehicles.py:816 app/routes/vehicles.py:845
+#: app/routes/vehicles.py:883 app/routes/vehicles.py:921
 msgid "Access denied"
 msgstr "Tilgang nektet"
 
@@ -1029,7 +1030,7 @@ msgstr "Dokument oppdatert"
 msgid "Document \"%(title)s\" deleted"
 msgstr "Dokument \"%(title)s\" slettet"
 
-#: app/routes/expenses.py:63 app/routes/vehicles.py:489
+#: app/routes/expenses.py:63 app/routes/vehicles.py:490
 #, python-format
 msgid ""
 "These files were not saved because the file type is not supported: %(names)s"
@@ -1071,7 +1072,7 @@ msgstr "Drivstofflogg slettet"
 msgid "Fuel log added!"
 msgstr "Drivstofflogg lagt til!"
 
-#: app/routes/main.py:146 app/routes/vehicles.py:247
+#: app/routes/main.py:146 app/routes/vehicles.py:248
 #: app/templates/base.html:592 app/templates/dashboard.html:74
 #: app/templates/dashboard.html:223 app/templates/partials/mobile_nav.html:23
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:100
@@ -1080,7 +1081,7 @@ msgstr "Drivstofflogg lagt til!"
 msgid "Fuel"
 msgstr "Drivstoff"
 
-#: app/routes/main.py:149 app/routes/vehicles.py:250
+#: app/routes/main.py:149 app/routes/vehicles.py:251
 #: app/templates/charging/_log.html:67 app/templates/dashboard.html:75
 #: app/templates/dashboard.html:224 app/templates/dashboard.html:311
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:102
@@ -1194,33 +1195,43 @@ msgstr "Utgift opprettet for %(name)s."
 msgid "Recurring expense %(status)s."
 msgstr "Gjentakende utgift %(status)s."
 
-#: app/routes/reminders.py:84 app/routes/reminders.py:140
+#: app/routes/reminders.py:91 app/routes/reminders.py:203
 msgid "Invalid date format"
 msgstr "Ugyldig datoformat"
 
-#: app/routes/reminders.py:102
+#: app/routes/reminders.py:109
 #, python-format
 msgid "Reminder \"%(title)s\" created successfully"
 msgstr "Påminnelse \"%(title)s\" opprettet"
 
-#: app/routes/reminders.py:152
+#: app/routes/reminders.py:165
+#, python-format
+msgid "Invalid date for: %(names)s"
+msgstr "Ugyldig dato for: %(names)s"
+
+#: app/routes/reminders.py:181
+#, python-format
+msgid "Reminders created: %(count)d"
+msgstr "Påminnelser opprettet: %(count)d"
+
+#: app/routes/reminders.py:215
 msgid "Reminder updated successfully"
 msgstr "Påminnelse oppdatert"
 
-#: app/routes/reminders.py:207
+#: app/routes/reminders.py:270
 #, python-format
 msgid "Reminder completed. Next occurrence created for %(date)s"
 msgstr "Påminnelse fullført. Neste forekomst opprettet for %(date)s"
 
-#: app/routes/reminders.py:209
+#: app/routes/reminders.py:272
 msgid "Reminder marked as completed"
 msgstr "Påminnelse merket som fullført"
 
-#: app/routes/reminders.py:250
+#: app/routes/reminders.py:313
 msgid "Reminder marked as not completed"
 msgstr "Påminnelse merket som ikke fullført"
 
-#: app/routes/reminders.py:269
+#: app/routes/reminders.py:332
 msgid "Reminder deleted"
 msgstr "Påminnelse slettet"
 
@@ -1396,7 +1407,7 @@ msgstr "Mal oppdatert"
 msgid "Template deleted"
 msgstr "Mal slettet"
 
-#: app/routes/vehicles.py:83 app/routes/vehicles.py:334
+#: app/routes/vehicles.py:83 app/routes/vehicles.py:335
 msgid "Starting odometer must be a nonnegative number."
 msgstr "Startavlesningen må være et ikke-negativt tall."
 
@@ -1405,7 +1416,7 @@ msgstr "Startavlesningen må være et ikke-negativt tall."
 msgid "Vehicle \"%(name)s\" added successfully"
 msgstr "Kjøretøy \"%(name)s\" lagt til"
 
-#: app/routes/vehicles.py:346
+#: app/routes/vehicles.py:347
 msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
@@ -1413,85 +1424,85 @@ msgstr ""
 "Registreringsenheten kan ikke endres etter at det er registrert avlesninger "
 "for dette kjøretøyet. Eksisterende avlesninger ble beholdt som de var."
 
-#: app/routes/vehicles.py:406
+#: app/routes/vehicles.py:407
 msgid "Vehicle updated successfully"
 msgstr "Kjøretøy oppdatert"
 
-#: app/routes/vehicles.py:441
+#: app/routes/vehicles.py:442
 msgid "Vehicle deleted successfully"
 msgstr "Kjøretøy slettet"
 
-#: app/routes/vehicles.py:492
+#: app/routes/vehicles.py:493
 msgid "Photo added"
 msgstr "Bilde lagt til"
 
-#: app/routes/vehicles.py:494
+#: app/routes/vehicles.py:495
 #, python-format
 msgid "%(count)s photos added"
 msgstr "%(count)s bilder lagt til"
 
-#: app/routes/vehicles.py:496
+#: app/routes/vehicles.py:497
 msgid "No photos were selected"
 msgstr "Ingen bilder ble valgt"
 
-#: app/routes/vehicles.py:534
+#: app/routes/vehicles.py:535
 msgid "Main photo updated"
 msgstr "Hovedbilde oppdatert"
 
-#: app/routes/vehicles.py:567
+#: app/routes/vehicles.py:568
 msgid "Photo deleted"
 msgstr "Bilde slettet"
 
-#: app/routes/vehicles.py:586
+#: app/routes/vehicles.py:587
 msgid "User not found"
 msgstr "Bruker ikke funnet"
 
-#: app/routes/vehicles.py:588
+#: app/routes/vehicles.py:589
 msgid "You are already the owner"
 msgstr "Du er allerede eieren"
 
-#: app/routes/vehicles.py:590
+#: app/routes/vehicles.py:591
 msgid "Vehicle already shared with this user"
 msgstr "Kjøretøyet er allerede delt med denne brukeren"
 
-#: app/routes/vehicles.py:594
+#: app/routes/vehicles.py:595
 #, python-format
 msgid "Vehicle shared with %(username)s"
 msgstr "Kjøretøy delt med %(username)s"
 
-#: app/routes/vehicles.py:616
+#: app/routes/vehicles.py:617
 #, python-format
 msgid "Sharing removed for %(username)s"
 msgstr "Deling fjernet for %(username)s"
 
-#: app/routes/vehicles.py:633
+#: app/routes/vehicles.py:634
 #, python-format
 msgid "Vehicle \"%(name)s\" has been archived"
 msgstr "Kjøretøy \"%(name)s\" er arkivert"
 
-#: app/routes/vehicles.py:649
+#: app/routes/vehicles.py:650
 #, python-format
 msgid "Vehicle \"%(name)s\" has been restored"
 msgstr "Kjøretøy \"%(name)s\" er gjenopprettet"
 
-#: app/routes/vehicles.py:741
+#: app/routes/vehicles.py:742
 msgid "PDF generation is not available. Please install weasyprint."
 msgstr "PDF-generering er ikke tilgjengelig. Vennligst installer weasyprint."
 
-#: app/routes/vehicles.py:864
+#: app/routes/vehicles.py:865
 #, python-format
 msgid "Part \"%(name)s\" added successfully"
 msgstr "Del \"%(name)s\" lagt til"
 
-#: app/routes/vehicles.py:887 app/routes/vehicles.py:925
+#: app/routes/vehicles.py:888 app/routes/vehicles.py:926
 msgid "Part not found"
 msgstr "Del ikke funnet"
 
-#: app/routes/vehicles.py:902
+#: app/routes/vehicles.py:903
 msgid "Part updated successfully"
 msgstr "Del oppdatert"
 
-#: app/routes/vehicles.py:931
+#: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Del slettet"
 
@@ -5479,6 +5490,28 @@ msgstr "Ingen påminnelser samsvarer med disse filtrene."
 #: app/templates/reminders/index.html:63
 msgid "Get started by adding a reminder for your vehicle."
 msgstr "Kom i gang ved å legge til en påminnelse for kjøretøyet ditt."
+
+#: app/templates/reminders/starter.html:3
+#: app/templates/reminders/starter.html:7
+msgid "Set up reminders"
+msgstr "Sett opp påminnelser"
+
+#: app/templates/reminders/starter.html:12
+msgid ""
+"Pick a due date for each paper you want a reminder for. Leave a date empty "
+"to skip it. Each one repeats every year, and you can change them later."
+msgstr ""
+"Velg en forfallsdato for hvert dokument du vil ha en påminnelse om. La en "
+"dato stå tom for å hoppe over den. Hver påminnelse gjentas hvert år, og du "
+"kan endre dem senere."
+
+#: app/templates/reminders/starter.html:25
+msgid "Skip for now"
+msgstr "Hopp over for nå"
+
+#: app/templates/reminders/starter.html:26
+msgid "Create Reminders"
+msgstr "Opprett påminnelser"
 
 #: app/templates/search/index.html:36
 msgid ""

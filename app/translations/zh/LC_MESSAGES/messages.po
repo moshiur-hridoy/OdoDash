@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 22:39+0600\n"
+"POT-Creation-Date: 2026-12-05 23:01+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: zh <LL@li.org>\n"
@@ -599,7 +599,7 @@ msgstr "密码必须至少包含一个数字"
 
 #: app/routes/allowance.py:62 app/routes/expenses.py:257
 #: app/routes/fuel.py:223 app/routes/fuel.py:635 app/routes/notes.py:44
-#: app/routes/reminders.py:70 app/routes/tires.py:77 app/routes/trips.py:96
+#: app/routes/reminders.py:77 app/routes/tires.py:77 app/routes/trips.py:96
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
 msgstr "请先添加车辆"
@@ -616,21 +616,22 @@ msgstr "请先添加车辆"
 #: app/routes/fuel.py:647 app/routes/fuel.py:648 app/routes/maintenance.py:220
 #: app/routes/maintenance.py:267 app/routes/maintenance.py:325
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
-#: app/routes/reminders.py:78 app/routes/reminders.py:133
-#: app/routes/reminders.py:220 app/routes/reminders.py:243
-#: app/routes/reminders.py:262 app/routes/tires.py:84 app/routes/tires.py:128
-#: app/routes/tires.py:168 app/routes/tires.py:227 app/routes/tires.py:259
-#: app/routes/tires.py:274 app/routes/trips.py:104 app/routes/trips.py:181
-#: app/routes/trips.py:225 app/routes/trips.py:258 app/routes/trips.py:290
-#: app/routes/trips.py:301 app/routes/trips.py:330 app/routes/vehicles.py:161
-#: app/routes/vehicles.py:326 app/routes/vehicles.py:430
-#: app/routes/vehicles.py:457 app/routes/vehicles.py:508
-#: app/routes/vehicles.py:513 app/routes/vehicles.py:545
-#: app/routes/vehicles.py:550 app/routes/vehicles.py:578
-#: app/routes/vehicles.py:609 app/routes/vehicles.py:628
-#: app/routes/vehicles.py:644 app/routes/vehicles.py:735
-#: app/routes/vehicles.py:815 app/routes/vehicles.py:844
-#: app/routes/vehicles.py:882 app/routes/vehicles.py:920
+#: app/routes/reminders.py:85 app/routes/reminders.py:143
+#: app/routes/reminders.py:196 app/routes/reminders.py:283
+#: app/routes/reminders.py:306 app/routes/reminders.py:325
+#: app/routes/tires.py:84 app/routes/tires.py:128 app/routes/tires.py:168
+#: app/routes/tires.py:227 app/routes/tires.py:259 app/routes/tires.py:274
+#: app/routes/trips.py:104 app/routes/trips.py:181 app/routes/trips.py:225
+#: app/routes/trips.py:258 app/routes/trips.py:290 app/routes/trips.py:301
+#: app/routes/trips.py:330 app/routes/vehicles.py:162
+#: app/routes/vehicles.py:327 app/routes/vehicles.py:431
+#: app/routes/vehicles.py:458 app/routes/vehicles.py:509
+#: app/routes/vehicles.py:514 app/routes/vehicles.py:546
+#: app/routes/vehicles.py:551 app/routes/vehicles.py:579
+#: app/routes/vehicles.py:610 app/routes/vehicles.py:629
+#: app/routes/vehicles.py:645 app/routes/vehicles.py:736
+#: app/routes/vehicles.py:816 app/routes/vehicles.py:845
+#: app/routes/vehicles.py:883 app/routes/vehicles.py:921
 msgid "Access denied"
 msgstr "访问被拒绝"
 
@@ -1004,7 +1005,7 @@ msgstr "文档已更新"
 msgid "Document \"%(title)s\" deleted"
 msgstr "文档\"%(title)s\"已删除"
 
-#: app/routes/expenses.py:63 app/routes/vehicles.py:489
+#: app/routes/expenses.py:63 app/routes/vehicles.py:490
 #, python-format
 msgid ""
 "These files were not saved because the file type is not supported: %(names)s"
@@ -1046,7 +1047,7 @@ msgstr "加油记录已成功删除"
 msgid "Fuel log added!"
 msgstr "加油记录已添加！"
 
-#: app/routes/main.py:146 app/routes/vehicles.py:247
+#: app/routes/main.py:146 app/routes/vehicles.py:248
 #: app/templates/base.html:592 app/templates/dashboard.html:74
 #: app/templates/dashboard.html:223 app/templates/partials/mobile_nav.html:23
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:100
@@ -1055,7 +1056,7 @@ msgstr "加油记录已添加！"
 msgid "Fuel"
 msgstr "燃油"
 
-#: app/routes/main.py:149 app/routes/vehicles.py:250
+#: app/routes/main.py:149 app/routes/vehicles.py:251
 #: app/templates/charging/_log.html:67 app/templates/dashboard.html:75
 #: app/templates/dashboard.html:224 app/templates/dashboard.html:311
 #: app/templates/timeline/index.html:15 app/templates/timeline/index.html:102
@@ -1167,33 +1168,43 @@ msgstr "已为%(name)s创建费用。"
 msgid "Recurring expense %(status)s."
 msgstr "定期费用已%(status)s。"
 
-#: app/routes/reminders.py:84 app/routes/reminders.py:140
+#: app/routes/reminders.py:91 app/routes/reminders.py:203
 msgid "Invalid date format"
 msgstr "无效的日期格式"
 
-#: app/routes/reminders.py:102
+#: app/routes/reminders.py:109
 #, python-format
 msgid "Reminder \"%(title)s\" created successfully"
 msgstr "提醒\"%(title)s\"已成功创建"
 
-#: app/routes/reminders.py:152
+#: app/routes/reminders.py:165
+#, python-format
+msgid "Invalid date for: %(names)s"
+msgstr "以下日期无效：%(names)s"
+
+#: app/routes/reminders.py:181
+#, python-format
+msgid "Reminders created: %(count)d"
+msgstr "已创建的提醒：%(count)d"
+
+#: app/routes/reminders.py:215
 msgid "Reminder updated successfully"
 msgstr "提醒已成功更新"
 
-#: app/routes/reminders.py:207
+#: app/routes/reminders.py:270
 #, python-format
 msgid "Reminder completed. Next occurrence created for %(date)s"
 msgstr "提醒已完成。下次提醒已创建，日期为%(date)s"
 
-#: app/routes/reminders.py:209
+#: app/routes/reminders.py:272
 msgid "Reminder marked as completed"
 msgstr "提醒已标记为完成"
 
-#: app/routes/reminders.py:250
+#: app/routes/reminders.py:313
 msgid "Reminder marked as not completed"
 msgstr "提醒已标记为未完成"
 
-#: app/routes/reminders.py:269
+#: app/routes/reminders.py:332
 msgid "Reminder deleted"
 msgstr "提醒已删除"
 
@@ -1359,7 +1370,7 @@ msgstr "模板已更新"
 msgid "Template deleted"
 msgstr "模板已删除"
 
-#: app/routes/vehicles.py:83 app/routes/vehicles.py:334
+#: app/routes/vehicles.py:83 app/routes/vehicles.py:335
 msgid "Starting odometer must be a nonnegative number."
 msgstr "起始读数必须是非负数。"
 
@@ -1368,91 +1379,91 @@ msgstr "起始读数必须是非负数。"
 msgid "Vehicle \"%(name)s\" added successfully"
 msgstr "车辆\"%(name)s\"已成功添加"
 
-#: app/routes/vehicles.py:346
+#: app/routes/vehicles.py:347
 msgid ""
 "Tracking unit cannot be changed once readings have been logged for this "
 "vehicle. Existing readings were kept as they are."
 msgstr "该车辆已有记录后便无法更改计量单位。现有记录保持不变。"
 
-#: app/routes/vehicles.py:406
+#: app/routes/vehicles.py:407
 msgid "Vehicle updated successfully"
 msgstr "车辆已成功更新"
 
-#: app/routes/vehicles.py:441
+#: app/routes/vehicles.py:442
 msgid "Vehicle deleted successfully"
 msgstr "车辆已成功删除"
 
-#: app/routes/vehicles.py:492
+#: app/routes/vehicles.py:493
 msgid "Photo added"
 msgstr "照片已添加"
 
-#: app/routes/vehicles.py:494
+#: app/routes/vehicles.py:495
 #, python-format
 msgid "%(count)s photos added"
 msgstr "已添加 %(count)s 张照片"
 
-#: app/routes/vehicles.py:496
+#: app/routes/vehicles.py:497
 msgid "No photos were selected"
 msgstr "未选择任何照片"
 
-#: app/routes/vehicles.py:534
+#: app/routes/vehicles.py:535
 msgid "Main photo updated"
 msgstr "主照片已更新"
 
-#: app/routes/vehicles.py:567
+#: app/routes/vehicles.py:568
 msgid "Photo deleted"
 msgstr "照片已删除"
 
-#: app/routes/vehicles.py:586
+#: app/routes/vehicles.py:587
 msgid "User not found"
 msgstr "未找到用户"
 
-#: app/routes/vehicles.py:588
+#: app/routes/vehicles.py:589
 msgid "You are already the owner"
 msgstr "您已经是车主"
 
-#: app/routes/vehicles.py:590
+#: app/routes/vehicles.py:591
 msgid "Vehicle already shared with this user"
 msgstr "该车辆已与此用户共享"
 
-#: app/routes/vehicles.py:594
+#: app/routes/vehicles.py:595
 #, python-format
 msgid "Vehicle shared with %(username)s"
 msgstr "车辆已与%(username)s共享"
 
-#: app/routes/vehicles.py:616
+#: app/routes/vehicles.py:617
 #, python-format
 msgid "Sharing removed for %(username)s"
 msgstr "已取消与%(username)s的共享"
 
-#: app/routes/vehicles.py:633
+#: app/routes/vehicles.py:634
 #, python-format
 msgid "Vehicle \"%(name)s\" has been archived"
 msgstr "车辆\"%(name)s\"已归档"
 
-#: app/routes/vehicles.py:649
+#: app/routes/vehicles.py:650
 #, python-format
 msgid "Vehicle \"%(name)s\" has been restored"
 msgstr "车辆\"%(name)s\"已恢复"
 
-#: app/routes/vehicles.py:741
+#: app/routes/vehicles.py:742
 msgid "PDF generation is not available. Please install weasyprint."
 msgstr "PDF生成不可用。请安装weasyprint。"
 
-#: app/routes/vehicles.py:864
+#: app/routes/vehicles.py:865
 #, python-format
 msgid "Part \"%(name)s\" added successfully"
 msgstr "配件\"%(name)s\"已成功添加"
 
-#: app/routes/vehicles.py:887 app/routes/vehicles.py:925
+#: app/routes/vehicles.py:888 app/routes/vehicles.py:926
 msgid "Part not found"
 msgstr "未找到配件"
 
-#: app/routes/vehicles.py:902
+#: app/routes/vehicles.py:903
 msgid "Part updated successfully"
 msgstr "配件已成功更新"
 
-#: app/routes/vehicles.py:931
+#: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "配件已成功删除"
 
@@ -5318,6 +5329,25 @@ msgstr "没有符合筛选条件的提醒。"
 #: app/templates/reminders/index.html:63
 msgid "Get started by adding a reminder for your vehicle."
 msgstr "为您的车辆添加一个提醒，开始使用。"
+
+#: app/templates/reminders/starter.html:3
+#: app/templates/reminders/starter.html:7
+msgid "Set up reminders"
+msgstr "设置提醒"
+
+#: app/templates/reminders/starter.html:12
+msgid ""
+"Pick a due date for each paper you want a reminder for. Leave a date empty "
+"to skip it. Each one repeats every year, and you can change them later."
+msgstr "为每份需要提醒的证件选择到期日。日期留空则跳过。每个提醒每年重复一次，之后可以修改。"
+
+#: app/templates/reminders/starter.html:25
+msgid "Skip for now"
+msgstr "暂时跳过"
+
+#: app/templates/reminders/starter.html:26
+msgid "Create Reminders"
+msgstr "创建提醒"
 
 #: app/templates/search/index.html:36
 msgid ""
