@@ -212,6 +212,50 @@ class TestRefresh:
         assert FuelPriceHistory.query.count() == 0
 
 
+class TestReviewHardening:
+    @pytest.mark.parametrize('lat', [float('inf'), float('-inf'), 91.0])
+    def test_bad_station_coordinates_do_not_break_the_refresh(
+            self, configured, fake_api, cl_station, test_user, lat):
+        bad = FuelStation(user_id=test_user.id, name='Typo', latitude=lat, longitude=-70.1480)
+        db.session.add(bad)
+        db.session.commit()
+        stats = CNEFuelPriceService.refresh_prices()
+        assert stats['matched'] == 1 and stats['unmatched'] == 1
+
+    def test_single_station_refresh_keeps_the_schedule(self, configured, fake_api, cl_station):
+        CNEFuelPriceService.refresh_prices([cl_station])
+        assert AppSettings.get(SETTING_LAST_RUN) is None
+
+    def test_failed_single_station_refresh_keeps_the_schedule(self, configured, cl_station, monkeypatch):
+        monkeypatch.setattr(cne.requests, 'post', lambda *a, **k: FakeResponse({}, 401))
+        CNEFuelPriceService.refresh_prices([cl_station])
+        assert AppSettings.get(SETTING_LAST_RUN) is None
+
+    def test_station_linked_to_another_provider_is_left_alone(self, configured, fake_api, cl_station):
+        cl_station.price_source, cl_station.external_id = 'uk_fuel_prices', 'A1'
+        db.session.commit()
+        stats = CNEFuelPriceService.refresh_prices()
+        assert stats['skipped'] == 1 and stats['matched'] == 0
+        assert FuelPriceHistory.query.count() == 0
+
+    def test_price_from_a_fill_up_is_not_overwritten(self, configured, fake_api, cl_station, test_user):
+        logged = FuelPriceHistory(station_id=cl_station.id, user_id=test_user.id, fuel_log_id=None,
+                                  date=date.today(), fuel_type='petrol', price_per_unit=1499.0)
+        logged.fuel_log_id = 12345
+        db.session.add(logged)
+        db.session.commit()
+        CNEFuelPriceService.refresh_prices()
+        assert db.session.get(FuelPriceHistory, logged.id).price_per_unit == 1499.0
+        assert FuelPriceHistory.query.filter_by(
+            station_id=cl_station.id, fuel_type='petrol', fuel_log_id=None).one().price_per_unit == 1620.0
+
+    def test_saving_settings_lets_the_scheduler_retry(self, admin_client):
+        AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
+        admin_client.post('/auth/cne-fuel-settings', data={
+            'cne_fuel_prices_enabled': 'on', 'cne_api_email': 'me@example.test'})
+        assert not AppSettings.get(SETTING_LAST_RUN)
+
+
 class TestScheduler:
     def test_skipped_when_disabled(self, app, fake_api, cl_station):
         assert CNEFuelPriceService.refresh_if_due() is None

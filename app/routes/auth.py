@@ -549,7 +549,9 @@ def uk_fuel_settings():
 @admin_required
 def cne_fuel_settings():
     """Update Chile CNE fuel price settings (admin only)"""
-    from app.services.cne_fuel_prices import SETTING_EMAIL, SETTING_ENABLED, SETTING_PASSWORD
+    from app.services.cne_fuel_prices import (
+        SETTING_EMAIL, SETTING_ENABLED, SETTING_LAST_RUN, SETTING_PASSWORD,
+    )
 
     enabled = request.form.get('cne_fuel_prices_enabled') == 'on'
     AppSettings.set(SETTING_ENABLED, 'true' if enabled else 'false')
@@ -558,6 +560,8 @@ def cne_fuel_settings():
     password = request.form.get('cne_api_password', '')
     if password:
         AppSettings.set(SETTING_PASSWORD, password)
+    # New settings deserve a fresh try, not the back-off from a failed login.
+    AppSettings.set(SETTING_LAST_RUN, '')
 
     flash(_('CNE fuel price settings updated'), 'success')
     return redirect(url_for('auth.settings') + '#services-cne-fuel')

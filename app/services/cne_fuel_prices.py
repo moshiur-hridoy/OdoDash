@@ -203,7 +203,10 @@ class CNEFuelPriceService:
         if station.price_source == PRICE_SOURCE and station.external_id:
             return next((s for s in cne_stations if s['site_id'] == station.external_id), None)
 
-        if station.latitude is None or station.longitude is None:
+        lat, lng = station.latitude, station.longitude
+        # The station form accepts "inf"; math.sin(inf) would abort the whole refresh.
+        if not (lat is not None and lng is not None and isfinite(lat) and isfinite(lng)
+                and -90 <= lat <= 90 and -180 <= lng <= 180):
             return None
 
         distance = UKFuelPriceService._distance_km
@@ -225,7 +228,10 @@ class CNEFuelPriceService:
         Returns:
             dict: {matched, unmatched, skipped, prices, errors, source_available}
         """
-        if stations is None:
+        # Only a full run moves the scheduler's clock; refreshing one station
+        # must not postpone everyone else's update.
+        full_run = stations is None
+        if full_run:
             stations = FuelStation.query.all()
 
         stats = {
@@ -237,10 +243,13 @@ class CNEFuelPriceService:
             'source_available': False,
         }
 
+        # A station already linked to another provider keeps that provider.
         matchable = [
             s for s in stations
-            if (s.latitude is not None and s.longitude is not None)
-            or (s.price_source == PRICE_SOURCE and s.external_id)
+            if s.price_source in (None, '', PRICE_SOURCE) and (
+                (s.latitude is not None and s.longitude is not None)
+                or (s.price_source == PRICE_SOURCE and s.external_id)
+            )
         ]
         stats['skipped'] = len(stations) - len(matchable)
         if not matchable:
@@ -252,7 +261,8 @@ class CNEFuelPriceService:
             stats['unmatched'] = len(matchable)
             # Count the attempt, so bad credentials or an outage wait out the
             # scheduler interval instead of logging in on every tick.
-            AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
+            if full_run:
+                AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
             return stats
 
         stats['source_available'] = True
@@ -266,7 +276,8 @@ class CNEFuelPriceService:
             stats['prices'] += UKFuelPriceService.record_prices(station, match)
 
         db.session.commit()
-        AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
+        if full_run:
+            AppSettings.set(SETTING_LAST_RUN, utcnow().isoformat())
         return stats
 
     @classmethod
