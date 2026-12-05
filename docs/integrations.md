@@ -34,6 +34,33 @@ leave the scheme, so the settings panel takes an optional override — one feed
 per line, either `Retailer name|https://...` or a bare URL. A feed that is
 unreachable is reported and the rest still apply.
 
+## Chile Fuel Prices (CNE)
+
+Chilean service stations report their prices to the Comisión Nacional de
+Energía, which publishes them ("Bencina en Línea") through its open data API at
+[api.cne.cl](https://api.cne.cl). Access is free but needs an account.
+
+To use it:
+
+1. Register at [api.cne.cl/register](https://api.cne.cl/register).
+2. An admin enables it in **Settings → Integrations → Chile Fuel Prices** and
+   enters the account email and password. The password is never shown again;
+   leave the field blank to keep the saved one.
+3. Give each saved station its latitude and longitude. Chile has no postcodes,
+   so a station is matched to the nearest CNE station within 1 km; two CNE
+   stations equally close are treated as ambiguous and left unmatched.
+4. Once matched, OdoDash remembers the CNE station id and goes straight to it
+   on later refreshes.
+5. Prices refresh in the background every six hours, and on demand with the
+   **Update Chile Prices** button on the Fuel Stations page or on a single
+   station's price history.
+
+Grades map as 93 → Petrol, 95 → Mid-grade petrol, 97 → Premium petrol and
+DI → Diesel, using the attended ("Asistido") price. The self-service
+("Autoservicio") price some stations also post is ignored, as are GLP and
+GNC, which are sold per m³. Prices are recorded in
+pesos per litre as published; set your currency to CLP.
+
 ## Home Assistant
 
 The [ododash-homeassistant](https://github.com/moshiur-hridoy/ododash-homeassistant)

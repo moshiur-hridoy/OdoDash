@@ -73,6 +73,20 @@ class TestStationNew:
         assert station.brand == 'BP'
 
 
+    def test_form_offers_coordinates(self, auth_client):
+        """Coordinates are what the CNE and UK price matching use, so the
+        form has to let people type them in."""
+        html = auth_client.get('/stations/new').data
+        assert b'type="hidden" name="latitude"' not in html
+        assert b'name="latitude"' in html and b'name="longitude"' in html
+
+    def test_create_station_with_coordinates(self, auth_client):
+        auth_client.post('/stations/new', data={
+            'name': 'Copec Macul', 'latitude': '-33,4975', 'longitude': '-70.6000'})
+        station = FuelStation.query.filter_by(name='Copec Macul').first()
+        assert station.latitude == -33.4975 and station.longitude == -70.6
+
+
 class TestStationEdit:
     def test_edit_requires_auth(self, client, sample_station):
         resp = client.get(f'/stations/{sample_station.id}/edit', follow_redirects=False)

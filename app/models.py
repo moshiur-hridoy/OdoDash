@@ -1217,6 +1217,7 @@ class Vehicle(db.Model):
 # explicitly so unknown/custom types can fall back to the petrol factor.
 FUEL_CO2_KG_PER_LITRE = {
     'petrol': 2.31,
+    'petrol_mid': 2.31,
     'petrol_premium': 2.31,  # same hydrocarbon; octane rating does not change tailpipe CO2
     'diesel': 2.68,
     'lpg': 1.51,
@@ -1701,6 +1702,8 @@ FUEL_TYPES = [
     # A premium grade sold at its own price (Octane in Bangladesh, Super
     # unleaded in the UK, Premium in the US). Priced separately, but burned
     # as petrol for consumption purposes (see FUEL_FAMILY).
+    # Markets with three grades (Chile: 93/95/97) price the middle one apart.
+    ('petrol_mid', _l('Mid-grade petrol')),
     ('petrol_premium', _l('Premium petrol (Octane)')),
     ('diesel', _l('Diesel')),
     ('electric', _l('Electric')),
@@ -1733,6 +1736,7 @@ PROPULSION_TO_FUEL = {
 # which grade a mixed tank ran on, so splitting them would leave a vehicle that
 # alternates grades with no consumption figure at all.
 FUEL_FAMILY = {
+    'petrol_mid': 'petrol',
     'petrol_premium': 'petrol',
 }
 
@@ -2196,6 +2200,7 @@ class RecurringExpense(db.Model):
 PRICE_SOURCES = {
     'uk_fuel_prices': 'UK Fuel Price Scheme',
     'tankerkoenig': 'Tankerkönig',
+    'cne_chile': 'CNE Chile (Bencina en Línea)',
 }
 
 

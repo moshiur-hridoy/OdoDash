@@ -4,6 +4,7 @@ from datetime import date
 from app import db
 from app.models import (
     FuelLog, FuelStation, FuelPriceHistory, Vehicle, resolve_price_fuel_type,
+    FUEL_TYPES,
 )
 
 
@@ -1455,6 +1456,20 @@ class TestDualFuelConsumption:
         assert vehicle.get_propulsion_fuel_types() == ['petrol']
         assert vehicle.runs_on_two_fuels() is False
         assert abs(vehicle.get_average_consumption() - 5.0) < 0.01
+
+    def test_mid_grade_petrol_shares_the_petrol_consumption_series(
+            self, sample_vehicle, test_user):
+        """Chile sells 93, 95 and 97 (#chile-fuel): the mid grade is its own
+        price series but still petrol in the tank."""
+        self._log(test_user, sample_vehicle, 10000, 40, 'petrol')
+        self._log(test_user, sample_vehicle, 10500, 40, 'petrol_mid')
+        self._log(test_user, sample_vehicle, 11000, 40, 'petrol_premium')
+
+        assert sample_vehicle.get_propulsion_fuel_types() == ['petrol']
+        assert sample_vehicle.runs_on_two_fuels() is False
+        assert abs(sample_vehicle.get_average_consumption() - 8.0) < 0.01
+        assert resolve_price_fuel_type('petrol_mid', 'petrol') == 'petrol_mid'
+        assert 'petrol_mid' in dict(FUEL_TYPES)
 
     def test_premium_petrol_keeps_its_own_price_series(self):
         assert resolve_price_fuel_type('petrol_premium', 'petrol') == 'petrol_premium'

@@ -373,12 +373,12 @@ function updateFuelTypeSelector(selectedOption) {
     // Petrol comes first as the common case; diesel hybrid owners pick diesel
     // and the station price charts then show the right series.
     const propulsionFuels = {
-        'hybrid': ['petrol', 'petrol_premium', 'diesel'],
-        'plugin_hybrid': ['petrol', 'petrol_premium', 'diesel']
+        'hybrid': ['petrol', 'petrol_mid', 'petrol_premium', 'diesel'],
+        'plugin_hybrid': ['petrol', 'petrol_mid', 'petrol_premium', 'diesel']
     };
     // Petrol is sold in grades at different prices, so a petrol vehicle can
     // pick the grade per fill-up. Consumption still treats them as one fuel.
-    const petrolGrades = ['petrol', 'petrol_premium'];
+    const petrolGrades = ['petrol', 'petrol_mid', 'petrol_premium'];
 
     let choices = [];
 

@@ -312,10 +312,12 @@ class UKFuelPriceService:
         changed = 0
 
         for fuel_type, price in forecourt['prices'].items():
+            # Rows from a logged fill-up hold what the user paid; leave them be.
             existing = FuelPriceHistory.query.filter_by(
                 station_id=station.id,
                 date=on_date,
                 fuel_type=fuel_type,
+                fuel_log_id=None,
             ).first()
 
             if existing:

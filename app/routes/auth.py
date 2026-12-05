@@ -341,6 +341,17 @@ def settings():
             'retailer_count': len(UKFuelPriceService.get_feeds()),
         }
 
+    # Get Chile CNE fuel price settings for admins. The password is never
+    # sent back to the page, only whether one is saved.
+    cne_fuel_settings = {}
+    if current_user.is_admin:
+        from app.services.cne_fuel_prices import SETTING_EMAIL, SETTING_PASSWORD, CNEFuelPriceService
+        cne_fuel_settings = {
+            'enabled': CNEFuelPriceService.is_enabled(),
+            'email': AppSettings.get(SETTING_EMAIL, ''),
+            'has_password': bool(AppSettings.get(SETTING_PASSWORD)),
+        }
+
     # Get registration setting
     registration_enabled = AppSettings.get('registration_enabled', 'true') == 'true'
 
@@ -374,6 +385,7 @@ def settings():
                            dvla_settings=dvla_settings,
                            tessie_settings=tessie_settings,
                            uk_fuel_settings=uk_fuel_settings,
+                           cne_fuel_settings=cne_fuel_settings,
                            app_version=DISPLAY_VERSION,
                            release_channel=RELEASE_CHANNEL,
                            github_repo=GITHUB_REPO,
@@ -530,6 +542,29 @@ def uk_fuel_settings():
 
     flash(_('UK fuel price settings updated'), 'success')
     return redirect(url_for('auth.settings') + '#services-uk-fuel')
+
+
+@bp.route('/cne-fuel-settings', methods=['POST'])
+@login_required
+@admin_required
+def cne_fuel_settings():
+    """Update Chile CNE fuel price settings (admin only)"""
+    from app.services.cne_fuel_prices import (
+        SETTING_EMAIL, SETTING_ENABLED, SETTING_LAST_RUN, SETTING_PASSWORD,
+    )
+
+    enabled = request.form.get('cne_fuel_prices_enabled') == 'on'
+    AppSettings.set(SETTING_ENABLED, 'true' if enabled else 'false')
+    AppSettings.set(SETTING_EMAIL, request.form.get('cne_api_email', '').strip())
+    # A blank password keeps the saved one, since the page never shows it.
+    password = request.form.get('cne_api_password', '')
+    if password:
+        AppSettings.set(SETTING_PASSWORD, password)
+    # New settings deserve a fresh try, not the back-off from a failed login.
+    AppSettings.set(SETTING_LAST_RUN, '')
+
+    flash(_('CNE fuel price settings updated'), 'success')
+    return redirect(url_for('auth.settings') + '#services-cne-fuel')
 
 
 @bp.route('/tessie-settings', methods=['POST'])

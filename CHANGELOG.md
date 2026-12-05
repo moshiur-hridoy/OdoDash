@@ -10,6 +10,15 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Chile fuel prices. Admins can enter a free CNE API account in Settings →
+  Integrations → Chile Fuel Prices; saved stations are matched to the nearest
+  CNE station within 1 km and their 93, 95, 97 and diesel prices recorded, in
+  the background every six hours or with **Update Chile Prices**.
+- A "Mid-grade petrol" fuel type, for markets that sell three petrol grades.
+  It keeps its own price series and counts as petrol for consumption.
+
 ## [0.54.0] - 2026-12-02
 
 ### Added
