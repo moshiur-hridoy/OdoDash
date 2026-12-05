@@ -113,6 +113,10 @@ maintainer needs; **0.54.0** follows; items with no target are open for contribu
 - [ ] **Fuelio and Drivvo import** (#27, 0.54.0). The big import sources still
       missing (Drivvo shows "Soon" in Settings). Needs a real export file of
       each as a fixture first.
+- [ ] **LubeLogger import** (#65, no target; help wanted). Fuel, service, repair and
+      upgrade records today go through the generic CSV import with hand-made
+      column mapping. A dedicated importer needs a real LubeLogger export as a
+      fixture first.
 - [ ] **More notification channels** (#28, 0.54.0): Discord, Gotify, Slack, Matrix next to
       email, ntfy, Pushover, webhook and Telegram.
 - [ ] **OIDC/SSO sign-in** (#48, no target; Authelia, Authentik, Keycloak) for homelab users.
