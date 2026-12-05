@@ -319,6 +319,14 @@ class TestRoutes:
         assert 'No CNE station found within 1 km' in html
         assert 'Give each station its latitude and longitude so it can be matched' in html
 
+    def test_partial_match_still_reports_the_unmatched(self, auth_client, configured, fake_api,
+                                                       cl_station, test_user):
+        db.session.add(FuelStation(user_id=test_user.id, name='Far away', latitude=-20.30, longitude=-70.20))
+        db.session.commit()
+        html = auth_client.post('/stations/cne-prices/refresh', follow_redirects=True).data.decode()
+        assert 'Updated 4 live prices from 1 forecourts' in html
+        assert 'No CNE station found within 1 km' in html
+
     def test_button_follows_the_switch(self, auth_client, cl_station):
         assert b'cne-prices/refresh' not in auth_client.get('/stations/').data
         AppSettings.set(SETTING_ENABLED, 'true')

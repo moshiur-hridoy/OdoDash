@@ -244,7 +244,9 @@ def _flash_cne_refresh(stats):
         )
     elif stats['errors']:
         flash(_('Fuel price sources are unavailable. Saved prices have been kept.'), 'warning')
-    elif stats['unmatched']:
+
+    # After a failed fetch every station counts as unmatched; that is not a distance problem.
+    if stats['unmatched'] and not stats['errors']:
         flash(_('No CNE station found within 1 km. Check the station latitude and longitude.'), 'info')
 
     if stats['skipped']:
