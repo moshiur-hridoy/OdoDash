@@ -117,6 +117,10 @@ maintainer needs; **0.54.0** follows; items with no target are open for contribu
       upgrade records today go through the generic CSV import with hand-made
       column mapping. A dedicated importer needs a real LubeLogger export as a
       fixture first.
+- [ ] **Change a username from the admin edit page** (#66, no target; asked for in
+      discussion #62). Today only email, password, admin flag and role can be edited,
+      so the default `admin` name stays. Needs a unique, case-insensitive check and
+      the signed-in admin kept signed in after renaming themselves.
 - [ ] **More notification channels** (#28, 0.54.0): Discord, Gotify, Slack, Matrix next to
       email, ntfy, Pushover, webhook and Telegram.
 - [ ] **OIDC/SSO sign-in** (#48, no target; Authelia, Authentik, Keycloak) for homelab users.
