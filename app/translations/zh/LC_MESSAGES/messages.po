@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 23:57-0300\n"
+"POT-Creation-Date: 2026-12-05 01:00-0300\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh\n"
@@ -1235,25 +1235,31 @@ msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr "英国燃油价格未启用。管理员可在设置中开启。"
 
 #: app/routes/stations.py:248
+#: app/templates/auth/settings/_integrations.html:378
+#: app/templates/stations/form.html:66
+msgid "Give each station its latitude and longitude so it can be matched"
+msgstr "为每个加油站填写纬度和经度，以便进行匹配"
+
+#: app/routes/stations.py:250
 msgid ""
 "No CNE station found within 1 km. Check the station latitude and "
 "longitude."
 msgstr "在 1 公里范围内未找到 CNE 加油站。请检查加油站的纬度和经度。"
 
-#: app/routes/stations.py:252
+#: app/routes/stations.py:254
 #, python-format
 msgid "CNE prices could not be read: %(errors)s"
 msgstr "无法读取 CNE 价格：%(errors)s"
 
-#: app/routes/stations.py:262 app/routes/stations.py:276
+#: app/routes/stations.py:264 app/routes/stations.py:278
 msgid "Chile fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr "智利燃油价格未启用。管理员可以在设置中开启。"
 
-#: app/routes/stations.py:294
+#: app/routes/stations.py:296
 msgid "You can only delete your own price entries"
 msgstr "您只能删除自己添加的价格记录"
 
-#: app/routes/stations.py:301
+#: app/routes/stations.py:303
 msgid "Price entry deleted"
 msgstr "价格记录已删除"
 
@@ -1538,7 +1544,7 @@ msgstr "轮胎"
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
 #: app/templates/notes/index.html:4 app/templates/notes/index.html:11
 #: app/templates/notes/index.html:28 app/templates/partials/mobile_nav.html:34
-#: app/templates/search/index.html:81 app/templates/stations/form.html:54
+#: app/templates/search/index.html:81 app/templates/stations/form.html:68
 #: app/templates/tires/form.html:71 app/templates/trips/form.html:130
 #: app/templates/trips/template_form.html:58
 #: app/templates/vehicles/form.html:192
@@ -2106,7 +2112,7 @@ msgstr "可选。如果与距离一起设置，系统将自动为您计算金额
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:73
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:135
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -3506,10 +3512,6 @@ msgstr ""
 #: app/templates/auth/settings/_integrations.html:377
 msgid "Create a free account at"
 msgstr "免费注册账户："
-
-#: app/templates/auth/settings/_integrations.html:378
-msgid "Give each station its latitude and longitude so it can be matched"
-msgstr "为每个加油站填写纬度和经度，以便进行匹配"
 
 #: app/templates/auth/settings/_integrations.html:387
 msgid "Enable Chile fuel price updates"
@@ -5395,16 +5397,24 @@ msgstr "城市"
 msgid "Postcode"
 msgstr "邮政编码"
 
-#: app/templates/stations/form.html:55
+#: app/templates/stations/form.html:56
+msgid "Latitude"
+msgstr "纬度"
+
+#: app/templates/stations/form.html:61
+msgid "Longitude"
+msgstr "经度"
+
+#: app/templates/stations/form.html:69
 msgid "e.g., Good prices, open 24h"
 msgstr "例如：价格实惠，24小时营业"
 
-#: app/templates/stations/form.html:63 app/templates/stations/index.html:21
+#: app/templates/stations/form.html:73 app/templates/stations/index.html:21
 #: app/templates/stations/index.html:54
 msgid "Add Station"
 msgstr "添加加油站"
 
-#: app/templates/stations/form.html:64
+#: app/templates/stations/form.html:74
 msgid "Delete this station?"
 msgstr "删除此加油站？"
 

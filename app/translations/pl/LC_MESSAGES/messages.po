@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 23:57-0300\n"
+"POT-Creation-Date: 2026-12-05 01:00-0300\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pl\n"
@@ -1270,6 +1270,14 @@ msgstr ""
 "Ustawieniach."
 
 #: app/routes/stations.py:248
+#: app/templates/auth/settings/_integrations.html:378
+#: app/templates/stations/form.html:66
+msgid "Give each station its latitude and longitude so it can be matched"
+msgstr ""
+"Podaj szerokość i długość geograficzną każdej stacji, aby można ją było "
+"dopasować"
+
+#: app/routes/stations.py:250
 msgid ""
 "No CNE station found within 1 km. Check the station latitude and "
 "longitude."
@@ -1277,22 +1285,22 @@ msgstr ""
 "Nie znaleziono stacji CNE w promieniu 1 km. Sprawdź szerokość i długość "
 "geograficzną stacji."
 
-#: app/routes/stations.py:252
+#: app/routes/stations.py:254
 #, python-format
 msgid "CNE prices could not be read: %(errors)s"
 msgstr "Nie udało się odczytać cen CNE: %(errors)s"
 
-#: app/routes/stations.py:262 app/routes/stations.py:276
+#: app/routes/stations.py:264 app/routes/stations.py:278
 msgid "Chile fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
 "Ceny paliw w Chile nie są włączone. Administrator może je włączyć w "
 "Ustawieniach."
 
-#: app/routes/stations.py:294
+#: app/routes/stations.py:296
 msgid "You can only delete your own price entries"
 msgstr "Możesz usuwać tylko własne wpisy cenowe"
 
-#: app/routes/stations.py:301
+#: app/routes/stations.py:303
 msgid "Price entry deleted"
 msgstr "Wpis cenowy usunięty"
 
@@ -1579,7 +1587,7 @@ msgstr "Opony"
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
 #: app/templates/notes/index.html:4 app/templates/notes/index.html:11
 #: app/templates/notes/index.html:28 app/templates/partials/mobile_nav.html:34
-#: app/templates/search/index.html:81 app/templates/stations/form.html:54
+#: app/templates/search/index.html:81 app/templates/stations/form.html:68
 #: app/templates/tires/form.html:71 app/templates/trips/form.html:130
 #: app/templates/trips/template_form.html:58
 #: app/templates/vehicles/form.html:192
@@ -2164,7 +2172,7 @@ msgstr ""
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:73
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:135
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -3626,12 +3634,6 @@ msgstr ""
 #: app/templates/auth/settings/_integrations.html:377
 msgid "Create a free account at"
 msgstr "Załóż darmowe konto na"
-
-#: app/templates/auth/settings/_integrations.html:378
-msgid "Give each station its latitude and longitude so it can be matched"
-msgstr ""
-"Podaj szerokość i długość geograficzną każdej stacji, aby można ją było "
-"dopasować"
 
 #: app/templates/auth/settings/_integrations.html:387
 msgid "Enable Chile fuel price updates"
@@ -5570,16 +5572,24 @@ msgstr "Miasto"
 msgid "Postcode"
 msgstr "Kod pocztowy"
 
-#: app/templates/stations/form.html:55
+#: app/templates/stations/form.html:56
+msgid "Latitude"
+msgstr "Szerokość geograficzna"
+
+#: app/templates/stations/form.html:61
+msgid "Longitude"
+msgstr "Długość geograficzna"
+
+#: app/templates/stations/form.html:69
 msgid "e.g., Good prices, open 24h"
 msgstr "np. dobre ceny, czynne 24h"
 
-#: app/templates/stations/form.html:63 app/templates/stations/index.html:21
+#: app/templates/stations/form.html:73 app/templates/stations/index.html:21
 #: app/templates/stations/index.html:54
 msgid "Add Station"
 msgstr "Dodaj stację"
 
-#: app/templates/stations/form.html:64
+#: app/templates/stations/form.html:74
 msgid "Delete this station?"
 msgstr "Usunąć tę stację?"
 

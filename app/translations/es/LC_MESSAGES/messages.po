@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 23:57-0300\n"
+"POT-Creation-Date: 2026-12-05 01:00-0300\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1275,6 +1275,12 @@ msgstr ""
 "administrador puede activarlos en Ajustes."
 
 #: app/routes/stations.py:248
+#: app/templates/auth/settings/_integrations.html:378
+#: app/templates/stations/form.html:66
+msgid "Give each station its latitude and longitude so it can be matched"
+msgstr "Indica la latitud y longitud de cada estación para poder emparejarla"
+
+#: app/routes/stations.py:250
 msgid ""
 "No CNE station found within 1 km. Check the station latitude and "
 "longitude."
@@ -1282,22 +1288,22 @@ msgstr ""
 "No se encontró ninguna estación CNE a menos de 1 km. Revisa la latitud y "
 "longitud de la estación."
 
-#: app/routes/stations.py:252
+#: app/routes/stations.py:254
 #, python-format
 msgid "CNE prices could not be read: %(errors)s"
 msgstr "No se pudieron leer los precios CNE: %(errors)s"
 
-#: app/routes/stations.py:262 app/routes/stations.py:276
+#: app/routes/stations.py:264 app/routes/stations.py:278
 msgid "Chile fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr ""
 "Los precios de combustible de Chile no están activados. Un administrador "
 "puede activarlos en Configuración."
 
-#: app/routes/stations.py:294
+#: app/routes/stations.py:296
 msgid "You can only delete your own price entries"
 msgstr "Solo puede eliminar sus propias entradas de precio"
 
-#: app/routes/stations.py:301
+#: app/routes/stations.py:303
 msgid "Price entry deleted"
 msgstr "Entrada de precio eliminada"
 
@@ -1588,7 +1594,7 @@ msgstr "Neumáticos"
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
 #: app/templates/notes/index.html:4 app/templates/notes/index.html:11
 #: app/templates/notes/index.html:28 app/templates/partials/mobile_nav.html:34
-#: app/templates/search/index.html:81 app/templates/stations/form.html:54
+#: app/templates/search/index.html:81 app/templates/stations/form.html:68
 #: app/templates/tires/form.html:71 app/templates/trips/form.html:130
 #: app/templates/trips/template_form.html:58
 #: app/templates/vehicles/form.html:192
@@ -2172,7 +2178,7 @@ msgstr ""
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:73
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:135
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -3650,10 +3656,6 @@ msgstr ""
 #: app/templates/auth/settings/_integrations.html:377
 msgid "Create a free account at"
 msgstr "Crea una cuenta gratuita en"
-
-#: app/templates/auth/settings/_integrations.html:378
-msgid "Give each station its latitude and longitude so it can be matched"
-msgstr "Indica la latitud y longitud de cada estación para poder emparejarla"
 
 #: app/templates/auth/settings/_integrations.html:387
 msgid "Enable Chile fuel price updates"
@@ -5604,16 +5606,24 @@ msgstr "Ciudad"
 msgid "Postcode"
 msgstr "Código postal"
 
-#: app/templates/stations/form.html:55
+#: app/templates/stations/form.html:56
+msgid "Latitude"
+msgstr "Latitud"
+
+#: app/templates/stations/form.html:61
+msgid "Longitude"
+msgstr "Longitud"
+
+#: app/templates/stations/form.html:69
 msgid "e.g., Good prices, open 24h"
 msgstr "ej., Buenos precios, abierto 24h"
 
-#: app/templates/stations/form.html:63 app/templates/stations/index.html:21
+#: app/templates/stations/form.html:73 app/templates/stations/index.html:21
 #: app/templates/stations/index.html:54
 msgid "Add Station"
 msgstr "Agregar gasolinera"
 
-#: app/templates/stations/form.html:64
+#: app/templates/stations/form.html:74
 msgid "Delete this station?"
 msgstr "Eliminar esta gasolinera"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 23:57-0300\n"
+"POT-Creation-Date: 2026-12-05 01:00-0300\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ko\n"
@@ -1237,25 +1237,31 @@ msgid "UK fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr "영국 연료 가격이 활성화되어 있지 않습니다. 관리자가 설정에서 켤 수 있습니다."
 
 #: app/routes/stations.py:248
+#: app/templates/auth/settings/_integrations.html:378
+#: app/templates/stations/form.html:66
+msgid "Give each station its latitude and longitude so it can be matched"
+msgstr "연결할 수 있도록 각 주유소에 위도와 경도를 입력하세요"
+
+#: app/routes/stations.py:250
 msgid ""
 "No CNE station found within 1 km. Check the station latitude and "
 "longitude."
 msgstr "1km 이내에서 CNE 주유소를 찾을 수 없습니다. 주유소의 위도와 경도를 확인하세요."
 
-#: app/routes/stations.py:252
+#: app/routes/stations.py:254
 #, python-format
 msgid "CNE prices could not be read: %(errors)s"
 msgstr "CNE 가격을 읽을 수 없습니다: %(errors)s"
 
-#: app/routes/stations.py:262 app/routes/stations.py:276
+#: app/routes/stations.py:264 app/routes/stations.py:278
 msgid "Chile fuel prices are not enabled. An admin can turn them on in Settings."
 msgstr "칠레 연료 가격이 활성화되지 않았습니다. 관리자가 설정에서 켤 수 있습니다."
 
-#: app/routes/stations.py:294
+#: app/routes/stations.py:296
 msgid "You can only delete your own price entries"
 msgstr "본인이 등록한 가격 항목만 삭제할 수 있습니다"
 
-#: app/routes/stations.py:301
+#: app/routes/stations.py:303
 msgid "Price entry deleted"
 msgstr "가격 항목이 삭제되었습니다"
 
@@ -1540,7 +1546,7 @@ msgstr "타이어"
 #: app/templates/expenses/form.html:166 app/templates/fuel/form.html:234
 #: app/templates/notes/index.html:4 app/templates/notes/index.html:11
 #: app/templates/notes/index.html:28 app/templates/partials/mobile_nav.html:34
-#: app/templates/search/index.html:81 app/templates/stations/form.html:54
+#: app/templates/search/index.html:81 app/templates/stations/form.html:68
 #: app/templates/tires/form.html:71 app/templates/trips/form.html:130
 #: app/templates/trips/template_form.html:58
 #: app/templates/vehicles/form.html:192
@@ -2110,7 +2116,7 @@ msgstr "선택 사항입니다. 거리와 함께 설정하면 금액이 자동�
 #: app/templates/charging/form.html:130 app/templates/documents/form.html:82
 #: app/templates/expenses/form.html:195 app/templates/fuel/form.html:267
 #: app/templates/maintenance/form.html:146 app/templates/notes/form.html:51
-#: app/templates/recurring/form.html:123 app/templates/stations/form.html:63
+#: app/templates/recurring/form.html:123 app/templates/stations/form.html:73
 #: app/templates/tires/form.html:82 app/templates/trips/form.html:135
 #: app/templates/trips/template_form.html:63
 #: app/templates/vehicles/form.html:242
@@ -3518,10 +3524,6 @@ msgstr ""
 #: app/templates/auth/settings/_integrations.html:377
 msgid "Create a free account at"
 msgstr "무료 계정 만들기:"
-
-#: app/templates/auth/settings/_integrations.html:378
-msgid "Give each station its latitude and longitude so it can be matched"
-msgstr "연결할 수 있도록 각 주유소에 위도와 경도를 입력하세요"
 
 #: app/templates/auth/settings/_integrations.html:387
 msgid "Enable Chile fuel price updates"
@@ -5413,16 +5415,24 @@ msgstr "도시"
 msgid "Postcode"
 msgstr "우편번호"
 
-#: app/templates/stations/form.html:55
+#: app/templates/stations/form.html:56
+msgid "Latitude"
+msgstr "위도"
+
+#: app/templates/stations/form.html:61
+msgid "Longitude"
+msgstr "경도"
+
+#: app/templates/stations/form.html:69
 msgid "e.g., Good prices, open 24h"
 msgstr "예: 저렴한 가격, 24시간 영업"
 
-#: app/templates/stations/form.html:63 app/templates/stations/index.html:21
+#: app/templates/stations/form.html:73 app/templates/stations/index.html:21
 #: app/templates/stations/index.html:54
 msgid "Add Station"
 msgstr "주유소 추가"
 
-#: app/templates/stations/form.html:64
+#: app/templates/stations/form.html:74
 msgid "Delete this station?"
 msgstr "이 주유소를 삭제하시겠습니까?"
 
