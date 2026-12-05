@@ -39,9 +39,10 @@ STATIONS_URL = 'https://api.cne.cl/api/v4/estaciones'
 class CNEFuelPriceService:
     """Service for the Chilean CNE station price API"""
 
-    #: CNE short fuel codes -> May fuel type strings. Codes with an "A"
-    #: prefix (A93, ADI, ...) are a second price some stations post for
-    #: another service type; only the plain price is recorded.
+    #: CNE fuel codes -> May fuel type strings. Plain codes are the attended
+    #: ("Asistido") price; the "A"-prefixed ones (A93, ADI, ...) are the
+    #: self-service ("Autoservicio") price some stations also post, which is
+    #: not recorded.
     FUEL_CODE_MAP = {
         '93': 'petrol',
         '95': 'petrol_mid',
@@ -86,8 +87,10 @@ class CNEFuelPriceService:
     def parse_stations(cls, payload):
         """Parse the /estaciones response into a list of station dicts.
 
-        Accepts a bare list or a {"data": [...]} wrapper. Malformed entries
-        are skipped rather than failing the whole download.
+        The API returns a bare list, one record per station, with the
+        location under ``ubicacion`` and prices keyed by CNE fuel code under
+        ``precios``. A {"data": [...]} wrapper is tolerated as well.
+        Malformed entries are skipped rather than failing the whole download.
         """
         if isinstance(payload, dict):
             payload = payload.get('data')
@@ -96,16 +99,17 @@ class CNEFuelPriceService:
 
         stations = []
         for raw in payload:
-            if not isinstance(raw, dict) or raw.get('id') is None:
+            if not isinstance(raw, dict) or raw.get('codigo') in (None, ''):
                 continue
 
             prices = {}
-            for fuel in raw.get('combustibles') or []:
-                if not isinstance(fuel, dict):
+            precios = raw.get('precios')
+            for code, fuel in (precios.items() if isinstance(precios, dict) else ()):
+                fuel_type = cls.FUEL_CODE_MAP.get(str(code).upper())
+                if not fuel_type or not isinstance(fuel, dict):
                     continue
-                fuel_type = cls.FUEL_CODE_MAP.get(str(fuel.get('nombre_corto') or '').upper())
                 # GLP and GNC are sold per m3, which a litre-based log cannot hold.
-                if not fuel_type or fuel.get('unidad_cobro', '$/L') != '$/L':
+                if fuel.get('unidad_cobro', '$/L') != '$/L':
                     continue
                 price = cls.normalise_price(fuel.get('precio'))
                 if price is not None:
@@ -113,9 +117,12 @@ class CNEFuelPriceService:
             if not prices:
                 continue
 
+            location = raw.get('ubicacion')
+            if not isinstance(location, dict):
+                location = {}
             try:
-                latitude = float(raw.get('latitud'))
-                longitude = float(raw.get('longitud'))
+                latitude = float(location.get('latitud'))
+                longitude = float(location.get('longitud'))
                 if not (isfinite(latitude) and isfinite(longitude)
                         and -90 <= latitude <= 90 and -180 <= longitude <= 180):
                     latitude = longitude = None
@@ -123,9 +130,9 @@ class CNEFuelPriceService:
                 latitude = longitude = None
 
             stations.append({
-                'site_id': str(raw['id']),
-                'address': raw.get('direccion'),
-                'comuna': raw.get('comuna'),
+                'site_id': str(raw['codigo']),
+                'address': location.get('direccion'),
+                'comuna': location.get('nombre_comuna'),
                 'latitude': latitude,
                 'longitude': longitude,
                 'prices': prices,

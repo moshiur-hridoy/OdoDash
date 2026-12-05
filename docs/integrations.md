@@ -56,8 +56,9 @@ To use it:
    station's price history.
 
 Grades map as 93 → Petrol, 95 → Mid-grade petrol, 97 → Premium petrol and
-DI → Diesel. Codes prefixed with `A` (a second price some stations post) are
-ignored, as are GLP and GNC, which are sold per m³. Prices are recorded in
+DI → Diesel, using the attended ("Asistido") price. The self-service
+("Autoservicio") price some stations also post is ignored, as are GLP and
+GNC, which are sold per m³. Prices are recorded in
 pesos per litre as published; set your currency to CLP.
 
 ## Home Assistant

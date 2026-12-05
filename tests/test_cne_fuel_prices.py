@@ -19,31 +19,34 @@ from app.services.cne_fuel_prices import (
 from app.utils import utcnow
 
 
-def _fuel(code, price, unit='$/L'):
-    return {'nombre_corto': code, 'precio': price, 'unidad_cobro': unit,
-            'precio_fecha': '2026-12-03 08:23:12'}
+def _price(price, unit='$/L', service='Asistido'):
+    return {'unidad_cobro': unit, 'precio': price, 'fecha_actualizacion': '2026-12-03',
+            'hora_actualizacion': '08:23:12', 'tipo_atencion': service}
 
 
-# Shape of GET /api/v4/estaciones (one record per station).
-STATIONS_PAYLOAD = {
-    'fecha': '2026-12-04',
-    'data': [
-        {
-            'id': 29, 'marca': 5, 'direccion': 'VIVAR 402', 'comuna': 'Iquique',
-            'region': 'Tarapacá', 'latitud': '-20.2133', 'longitud': '-70.1485',
-            'combustibles': [
-                _fuel('93', '1620.000'), _fuel('95', '1644.000'), _fuel('97', '1675.000'),
-                _fuel('DI', '1505.000'), _fuel('A93', '1612.000'), _fuel('KE', '1300.000'),
-                _fuel('GLP', '700.000', '$/m3'),
-            ],
-        },
-        {
-            'id': 30, 'marca': 1, 'direccion': 'Otra 1', 'comuna': 'Santiago',
-            'region': 'Metropolitana', 'latitud': '-33.4489', 'longitud': '-70.6693',
-            'combustibles': [_fuel('93', '1590.000')],
-        },
-    ],
-}
+def _station(code, lat, lng, precios, address='Alejandro Azolas 2693', comuna='Arica'):
+    return {
+        'codigo': code, 'en_mantenimiento': 0, 'horario_atencion': None,
+        'distribuidor': {'marca': 'ABASTIBLE', 'logo': 'https://example.test/logo.jpg'},
+        'ubicacion': {'nombre_region': 'Arica y Parinacota', 'codigo_region': '15',
+                      'nombre_comuna': comuna, 'codigo_comuna': '15101',
+                      'direccion': address, 'latitud': lat, 'longitud': lng},
+        'punto_electrico': [],
+        'precios': precios,
+    }
+
+
+# Shape of GET /api/v4/estaciones, taken from a live response (2026-12-05):
+# a bare list, one record per station, prices keyed by CNE fuel code.
+STATIONS_PAYLOAD = [
+    _station('ab1510101', '-20.2133', '-70.1485', {
+        '93': _price('1620.000'), '95': _price('1644.000'), '97': _price('1675.000'),
+        'DI': _price('1505.000'), 'A93': _price('1612.000', service='Autoservicio'),
+        'KE': _price('1300.000'), 'GLP': _price('625.000', '$/m3'),
+    }),
+    _station('co1310101', '-33.4489', '-70.6693', {'93': _price('1590.000')},
+             address='Otra 1', comuna='Santiago'),
+]
 
 
 class FakeResponse:
@@ -95,17 +98,22 @@ def cl_station(app, test_user):
 class TestParsing:
     def test_maps_grades_and_skips_other_codes(self):
         parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
-        assert parsed[0]['site_id'] == '29'
+        assert parsed[0]['site_id'] == 'ab1510101'
         assert parsed[0]['prices'] == {
             'petrol': 1620.0, 'petrol_mid': 1644.0,
             'petrol_premium': 1675.0, 'diesel': 1505.0,
         }
         assert parsed[0]['latitude'] == pytest.approx(-20.2133)
 
-    def test_accepts_a_bare_list(self):
-        assert len(CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD['data'])) == 2
+    def test_reads_address_and_comuna(self):
+        parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
+        assert parsed[1]['address'] == 'Otra 1' and parsed[1]['comuna'] == 'Santiago'
 
-    @pytest.mark.parametrize('payload', [None, {}, {'data': 'x'}, [None, {'id': None}]])
+    def test_station_with_only_m3_fuels_is_skipped(self):
+        glp_only = _station('x1', '-18.46', '-70.29', {'GLP': _price('625.000', '$/m3')})
+        assert CNEFuelPriceService.parse_stations([glp_only]) == []
+
+    @pytest.mark.parametrize('payload', [None, {}, 'x', [None, {'codigo': None}], [{'codigo': 'a', 'precios': ['93']}]])
     def test_malformed_payloads_yield_nothing(self, payload):
         assert CNEFuelPriceService.parse_stations(payload) == []
 
@@ -114,7 +122,7 @@ class TestParsing:
         assert CNEFuelPriceService.normalise_price(price) is None
 
     def test_bad_coordinates_become_none(self):
-        raw = dict(STATIONS_PAYLOAD['data'][1], latitud='abc')
+        raw = _station('x1', 'abc', '-70.6693', {'93': _price('1590.000')})
         assert CNEFuelPriceService.parse_stations([raw])[0]['latitude'] is None
 
 
@@ -148,7 +156,7 @@ class TestFetching:
 class TestMatching:
     def test_nearest_within_radius(self, cl_station):
         parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
-        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '29'
+        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == 'ab1510101'
 
     def test_too_far_is_unmatched(self, cl_station):
         cl_station.latitude, cl_station.longitude = -20.30, -70.20
@@ -156,13 +164,13 @@ class TestMatching:
         assert CNEFuelPriceService.match_station(cl_station, parsed) is None
 
     def test_equally_close_stations_are_ambiguous(self, cl_station):
-        twin = dict(STATIONS_PAYLOAD['data'][0], id=99)
-        parsed = CNEFuelPriceService.parse_stations([STATIONS_PAYLOAD['data'][0], twin])
+        twin = dict(STATIONS_PAYLOAD[0], codigo='twin')
+        parsed = CNEFuelPriceService.parse_stations([STATIONS_PAYLOAD[0], twin])
         assert CNEFuelPriceService.match_station(cl_station, parsed) is None
 
-    def test_integer_cne_id_matches_the_stored_link(self, cl_station):
+    def test_numeric_cne_code_matches_the_stored_link(self, cl_station):
         cl_station.price_source, cl_station.external_id = PRICE_SOURCE, '30'
-        parsed = CNEFuelPriceService.parse_stations([dict(STATIONS_PAYLOAD['data'][1], id=30)])
+        parsed = CNEFuelPriceService.parse_stations([dict(STATIONS_PAYLOAD[1], codigo=30)])
         assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '30'
 
     def test_nan_station_coordinates_do_not_match(self, cl_station):
@@ -171,16 +179,16 @@ class TestMatching:
         assert CNEFuelPriceService.match_station(cl_station, parsed) is None
 
     def test_link_wins_over_distance(self, cl_station):
-        cl_station.price_source, cl_station.external_id = PRICE_SOURCE, '30'
+        cl_station.price_source, cl_station.external_id = PRICE_SOURCE, 'co1310101'
         parsed = CNEFuelPriceService.parse_stations(STATIONS_PAYLOAD)
-        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == '30'
+        assert CNEFuelPriceService.match_station(cl_station, parsed)['site_id'] == 'co1310101'
 
 
 class TestRefresh:
     def test_records_prices_and_link(self, configured, fake_api, cl_station):
         stats = CNEFuelPriceService.refresh_prices()
         assert stats['matched'] == 1 and stats['prices'] == 4
-        assert cl_station.price_source == PRICE_SOURCE and cl_station.external_id == '29'
+        assert cl_station.price_source == PRICE_SOURCE and cl_station.external_id == 'ab1510101'
         rows = {r.fuel_type: r.price_per_unit for r in
                 FuelPriceHistory.query.filter_by(station_id=cl_station.id, date=date.today())}
         assert rows == {'petrol': 1620.0, 'petrol_mid': 1644.0, 'petrol_premium': 1675.0, 'diesel': 1505.0}
