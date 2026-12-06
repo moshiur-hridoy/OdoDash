@@ -10,6 +10,25 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-06
+
+### Added
+
+- Chile fuel prices. Admins can enter a free CNE API account in Settings →
+  Integrations → Chile Fuel Prices; saved stations are matched to the nearest
+  CNE station within 1 km and their 93, 95, 97 and diesel prices recorded, in
+  the background every six hours or with **Update Chile Prices**. Contributed by
+  @seniordevops7 in #63.
+- A "Mid-grade petrol" fuel type, for markets that sell three petrol grades.
+  It keeps its own price series and counts as petrol for consumption.
+- An administrator can now change a user's username on the Edit User page (Settings > Users), including their own, so the default `admin` name does not have to stay. A name that is empty, longer than 64 characters or already taken by another account (ignoring case) is refused. The person stays signed in, keeps their vehicles and records, and signs in with the new name from then on (#66).
+- After you add a vehicle, an optional Set up reminders step lists its main paperwork (insurance, registration, road tax, MOT/inspection, tax token and fitness certificate) with a due-date field for each. Fill in the ones you want, leave the rest empty, or skip the step. Each reminder created repeats every year and is a normal reminder you can edit afterwards. A vehicle that already has reminders is not offered the step again (#41).
+- Latitude and longitude on the station form. The two fields were hidden and nothing filled them; they are now visible and are what Chile price matching uses (and breaks ties for the UK).
+
+### Changed
+
+- A live price refresh (UK or Chile) no longer overwrites a price you recorded from a logged fill-up.
+
 ## [0.54.0] - 2026-12-02
 
 ### Added

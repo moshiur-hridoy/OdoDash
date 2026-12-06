@@ -9,6 +9,13 @@ from app.security import get_safe_redirect_url
 
 bp = Blueprint('reminders', __name__, url_prefix='/reminders')
 
+# The paperwork offered when a vehicle has just been added (#41): the common
+# renewals plus the Bangladesh ones. Every one of them is renewed once a year,
+# so a starter reminder repeats yearly.
+STARTER_REMINDER_TYPES = (
+    'insurance', 'registration', 'tax', 'mot', 'tax_token', 'fitness_certificate',
+)
+
 
 @bp.route('/')
 @login_required
@@ -120,6 +127,62 @@ def new(vehicle_id=None):
                            selected_vehicle=selected_vehicle,
                            reminder_types=REMINDER_TYPES,
                            recurrence_options=RECURRENCE_OPTIONS)
+
+
+@bp.route('/starter/<int:vehicle_id>', methods=['GET', 'POST'])
+@login_required
+def starter(vehicle_id):
+    """Offer the main paperwork reminders for a vehicle that was just added.
+
+    Each type has a due-date field; an empty one is skipped, and submitting the
+    form with every date empty creates nothing. A vehicle that already has
+    reminders goes straight to its page, so the offer is only ever made once.
+    """
+    vehicle = db.get_or_404(Vehicle, vehicle_id)
+    if vehicle not in current_user.get_all_vehicles():
+        flash(_('Access denied'), 'error')
+        return redirect(url_for('reminders.index'))
+    if vehicle.reminders.first() is not None:
+        return redirect(url_for('vehicles.view', vehicle_id=vehicle.id))
+
+    labels = dict(REMINDER_TYPES)
+    types = [(key, labels[key]) for key in STARTER_REMINDER_TYPES]
+    entered = {}
+
+    if request.method == 'POST':
+        dates, invalid = {}, []
+        for key, label in types:
+            raw = (request.form.get(f'due_{key}') or '').strip()
+            entered[key] = raw
+            if not raw:
+                continue
+            try:
+                dates[key] = datetime.strptime(raw, '%Y-%m-%d').date()
+            except ValueError:
+                invalid.append(str(label))
+
+        if invalid:
+            flash(_('Invalid date for: %(names)s') % {'names': ', '.join(invalid)}, 'error')
+        else:
+            for key, label in types:
+                if key not in dates:
+                    continue
+                db.session.add(Reminder(
+                    vehicle_id=vehicle.id,
+                    user_id=current_user.id,
+                    title=str(label),
+                    reminder_type=key,
+                    due_date=dates[key],
+                    recurrence='yearly',
+                    recurrence_interval=1,
+                ))
+            if dates:
+                db.session.commit()
+                flash(_('Reminders created: %(count)d') % {'count': len(dates)}, 'success')
+            return redirect(url_for('vehicles.view', vehicle_id=vehicle.id))
+
+    return render_template('reminders/starter.html', vehicle=vehicle,
+                           types=types, entered=entered)
 
 
 @bp.route('/<int:reminder_id>/edit', methods=['GET', 'POST'])

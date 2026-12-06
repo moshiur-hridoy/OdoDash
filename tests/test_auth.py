@@ -809,6 +809,90 @@ class TestEditUserRoute:
         assert response.status_code == 200
         assert b'Email already in use' in response.data
 
+    def test_edit_user_page_shows_editable_username(self, admin_client, test_user):
+        response = admin_client.get(f'/auth/users/{test_user.id}/edit')
+        assert b'name="username"' in response.data
+        assert b'value="testuser"' in response.data
+
+    def test_post_edit_user_rename(self, admin_client, test_user, app):
+        response = admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': '  driver_one  ',
+            'email': 'test@example.com',
+        }, follow_redirects=True)
+        assert b'User driver_one updated successfully' in response.data
+        with app.app_context():
+            assert User.query.filter_by(username='testuser').first() is None
+            assert User.query.filter_by(username='driver_one').first() is not None
+
+    def test_renamed_user_logs_in_with_the_new_name_only(self, admin_client, client, test_user):
+        admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': 'driver_one', 'email': 'test@example.com',
+        })
+        admin_client.get('/auth/logout')
+        old = client.post('/auth/login', data={
+            'username': 'testuser', 'password': 'TestPass123!'}, follow_redirects=True)
+        assert b'Invalid username or password' in old.data
+        new = client.post('/auth/login', data={
+            'username': 'driver_one', 'password': 'TestPass123!'}, follow_redirects=True)
+        assert b'Invalid username or password' not in new.data
+
+    def test_rename_keeps_the_users_vehicles(self, admin_client, sample_vehicle, test_user, app):
+        admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': 'driver_one', 'email': 'test@example.com',
+        })
+        with app.app_context():
+            renamed = User.query.filter_by(username='driver_one').first()
+            assert [v.id for v in renamed.get_all_vehicles()] == [sample_vehicle.id]
+
+    def test_rename_to_taken_username_is_refused(self, admin_client, test_user, admin_user, app):
+        response = admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': 'admin', 'email': 'test@example.com',
+        }, follow_redirects=True)
+        assert b'Username already exists' in response.data
+        with app.app_context():
+            assert User.query.filter_by(username='testuser').first() is not None
+
+    def test_rename_taken_check_ignores_case(self, admin_client, test_user, admin_user, app):
+        response = admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': 'ADMIN', 'email': 'test@example.com',
+        }, follow_redirects=True)
+        assert b'Username already exists' in response.data
+        with app.app_context():
+            assert User.query.filter_by(username='testuser').first() is not None
+
+    def test_rename_to_blank_or_too_long_is_refused(self, admin_client, test_user, app):
+        for bad in ('   ', 'x' * 65):
+            response = admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+                'username': bad, 'email': 'test@example.com',
+            }, follow_redirects=True)
+            assert b'Username is required' in response.data
+        with app.app_context():
+            assert User.query.filter_by(username='testuser').first() is not None
+
+    def test_changing_only_the_case_of_own_name_is_allowed(self, admin_client, test_user, app):
+        admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'username': 'TestUser', 'email': 'test@example.com',
+        })
+        with app.app_context():
+            assert User.query.filter_by(username='TestUser').first() is not None
+
+    def test_admin_can_rename_themselves_and_stay_signed_in(self, admin_client, admin_user, app):
+        response = admin_client.post(f'/auth/users/{admin_user.id}/edit', data={
+            'username': 'boss', 'email': 'admin@example.com',
+        }, follow_redirects=True)
+        assert b'updated successfully' in response.data
+        # Still signed in: a protected page loads instead of bouncing to login.
+        assert admin_client.get('/auth/settings').status_code == 200
+        with app.app_context():
+            assert User.query.filter_by(username='boss').first() is not None
+
+    def test_post_without_username_field_keeps_the_name(self, admin_client, test_user, app):
+        admin_client.post(f'/auth/users/{test_user.id}/edit', data={
+            'email': 'other@example.com',
+        })
+        with app.app_context():
+            assert User.query.filter_by(username='testuser').first().email == 'other@example.com'
+
     def test_get_edit_user_non_admin_forbidden(self, auth_client, test_user):
         response = auth_client.get(f'/auth/users/{test_user.id}/edit', follow_redirects=True)
         assert response.status_code == 200

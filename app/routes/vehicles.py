@@ -137,7 +137,8 @@ def new():
         db.session.commit()
 
         flash(_('Vehicle "%(name)s" added successfully') % {'name': vehicle.name}, 'success')
-        return redirect(url_for('vehicles.view', vehicle_id=vehicle.id))
+        # Offer the main paperwork reminders as an optional next step (#41).
+        return redirect(url_for('reminders.starter', vehicle_id=vehicle.id))
 
     tessie_configured = TessieService.is_configured()
     return render_template('vehicles/form.html',

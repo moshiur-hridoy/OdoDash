@@ -55,6 +55,7 @@ BLOCKED_ENDPOINTS = {
     'auth.remove_logo',
     'auth.dvla_settings',
     'auth.uk_fuel_settings',
+    'auth.cne_fuel_settings',
     'auth.tessie_settings',
     'auth.telegram_settings',
     'auth.telegram_link',
@@ -68,6 +69,8 @@ BLOCKED_ENDPOINTS = {
     'api.import_tessie_charges',
     'stations.refresh_uk_prices',
     'stations.refresh_station_uk_prices',
+    'stations.refresh_cne_prices',
+    'stations.refresh_station_cne_prices',
 }
 
 

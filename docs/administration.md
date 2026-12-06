@@ -9,9 +9,14 @@ Administrators can configure:
 - **Pushover**: Application token for push notifications
 - **DVLA API**: API key for UK vehicle lookups ([get one here](https://developer-portal.driver-vehicle-licensing.api.gov.uk/))
 - **UK Fuel Prices**: live forecourt prices for saved stations (see below)
+- **Chile Fuel Prices**: CNE station prices, with a free api.cne.cl account (see [Integrations](integrations.md#chile-fuel-prices-cne))
 - **Branding**: Custom logo, app name, tagline, and primary color
 - **Scheduled Backups**: how often every account's full backup is made, and how many copies are kept (see [Scheduled Backups](usage.md#scheduled-backups))
 - **User Management**: Create, edit, and manage user accounts, including each account's role
+
+## Keeping an Instance Private
+
+Anyone who can reach the login page can register while **Allow Registration** is on, and it is on by default. For a private instance, sign in as an administrator after the first login, open Settings → Users and turn **Allow Registration** off. The Register link disappears and the registration page refuses new accounts. You then add people yourself with Settings → Users → Add user. There is no environment variable for this; the choice is saved in the database.
 
 ## Deleting a User
 

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from 'components/ui.html' import page_header, button %}
+{% block title %}{{ _('Set up reminders') }} - {{ vehicle.name }}{% endblock %}
+
+{% block content %}
+<div class="ds form-page">
+{{ page_header(_('Set up reminders'), subtitle=vehicle.name) }}
+
+<form method="POST" class="form-stack" data-busy-submit>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <section class="ds-card form-section">
+        <p class="form-hint">{{ _('Pick a due date for each paper you want a reminder for. Leave a date empty to skip it. Each one repeats every year, and you can change them later.') }}</p>
+        <div class="form-grid">
+            {% for key, label in types %}
+            <div class="ds-field">
+                <label class="ds-field__label" for="due_{{ key }}">{{ label }}</label>
+                <input type="text" name="due_{{ key }}" id="due_{{ key }}" class="ds-control" data-datepicker
+                       value="{{ entered.get(key, '') }}">
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="form-actions">
+        {{ button(_('Skip for now'), href=url_for('vehicles.view', vehicle_id=vehicle.id), variant='ghost') }}
+        {{ button(_('Create Reminders'), type='submit', icon_name='check') }}
+    </div>
+</form>
+</div>
+{% endblock %}

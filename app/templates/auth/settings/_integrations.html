@@ -82,6 +82,8 @@
                     _('Configured') if tessie_settings.api_token else _('Not configured'), 'success' if tessie_settings.api_token else 'neutral', admin=True) }}
             {{ tile('uk-fuel', _('UK Fuel Prices'), _('Pull live forecourt prices for saved stations'), 'fuel',
                     _('Enabled') if uk_fuel_settings.enabled else _('Disabled'), 'success' if uk_fuel_settings.enabled else 'neutral', admin=True) }}
+            {{ tile('cne-fuel', _('Chile Fuel Prices'), _('Pull station prices from the CNE (Bencina en Línea)'), 'fuel',
+                    _('Enabled') if cne_fuel_settings.enabled else _('Disabled'), 'success' if cne_fuel_settings.enabled else 'neutral', admin=True) }}
             {% endif %}
         </div>
     </div>
@@ -358,6 +360,42 @@
                     <p class="form-hint">{{ _('One feed per line. Leave blank to use the built-in list (%(count)s retailers).', count=uk_fuel_settings.retailer_count) }}</p>
                 </div>
                 <div class="settings-actions settings-actions--inline">{{ button(_('Save UK Fuel Price Settings'), type='submit', icon_name='check') }}</div>
+            </form>
+        </div></div>
+    </div>
+
+    {# ---- Chile CNE fuel prices ---- #}
+    <div id="integration-cne-fuel" class="integration-detail settings-stack" hidden>
+        {{ detail_head(_('Chile Fuel Prices'), _('Pull station prices from the CNE (Bencina en Línea)'), 'fuel') }}
+        <div class="ds-card settings-card"><div class="settings-card__body">
+            <p class="settings-row__hint">{{ _('Chilean stations report their prices to the Comisión Nacional de Energía. Saved stations are matched to the nearest CNE station within 1 km and their 93, 95, 97 and diesel prices are recorded.') }}</p>
+            <div class="import-note integration-steps">
+                {{ icon('alert', 18) }}
+                <div>
+                    <p><strong>{{ _('Before you start') }}</strong></p>
+                    <ul>
+                        <li>{{ _('Create a free account at') }} <a class="api-link" href="https://api.cne.cl/register" target="_blank" rel="noopener">api.cne.cl</a></li>
+                        <li>{{ _('Give each station its latitude and longitude so it can be matched') }}</li>
+                        <li>{{ _('Prices refresh automatically every few hours, or on demand from the Fuel Stations page') }}</li>
+                    </ul>
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('auth.cne_fuel_settings') }}" class="settings-stack" data-busy-submit>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="ds-switch">
+                    <input type="checkbox" name="cne_fuel_prices_enabled" id="cne_fuel_prices_enabled"{% if cne_fuel_settings.enabled %} checked{% endif %}>
+                    {{ _('Enable Chile fuel price updates') }}
+                </label>
+                <div class="ds-field">
+                    <label class="ds-field__label" for="cne_api_email">{{ _('CNE account email') }}</label>
+                    <input type="email" name="cne_api_email" id="cne_api_email" class="ds-control" autocomplete="off" value="{{ cne_fuel_settings.email or '' }}">
+                </div>
+                <div class="ds-field">
+                    <label class="ds-field__label" for="cne_api_password">{{ _('CNE account password') }}</label>
+                    <input type="password" name="cne_api_password" id="cne_api_password" class="ds-control" autocomplete="new-password">
+                    {% if cne_fuel_settings.has_password %}<p class="form-hint">{{ _('A password is saved. Leave blank to keep it.') }}</p>{% endif %}
+                </div>
+                <div class="settings-actions settings-actions--inline">{{ button(_('Save Chile Fuel Price Settings'), type='submit', icon_name='check') }}</div>
             </form>
         </div></div>
     </div>
