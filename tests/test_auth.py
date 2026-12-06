@@ -155,6 +155,46 @@ class TestForgotPasswordRoute:
         assert b'If an account with that email exists' in response.data
 
 
+class TestResetLinkHost:
+    """The emailed reset link must not take its host from the request."""
+
+    @staticmethod
+    def _request_reset(client, app, host, **config):
+        from unittest.mock import patch
+        with app.app_context():
+            AppSettings.set('smtp_enabled', 'true')
+            AppSettings.set('smtp_host', 'smtp.example.com')
+            AppSettings.set('smtp_username', 'user@example.com')
+            db.session.commit()
+        # TestConfig pins SERVER_NAME; a real deployment has none, so the
+        # host is whatever the request carried.
+        app.config['SERVER_NAME'] = None
+        app.config['APP_URL'] = config.get('APP_URL', '')
+        with patch('app.routes.auth.NotificationService.send_email') as send:
+            client.post('/auth/forgot-password', data={'email': 'test@example.com'},
+                        base_url=f'http://{host}')
+        assert send.call_count == 1
+        return send.call_args.args[2]  # the plain-text body
+
+    def test_app_url_beats_a_forged_host(self, client, test_user, app):
+        body = self._request_reset(client, app, 'attacker.example', APP_URL='https://cars.example.com')
+        assert 'https://cars.example.com/auth/reset-password/' in body
+        assert 'attacker.example' not in body
+
+    def test_trailing_slash_on_app_url_is_dropped(self, client, test_user, app):
+        body = self._request_reset(client, app, 'attacker.example', APP_URL='https://cars.example.com/')
+        assert 'https://cars.example.com/auth/reset-password/' in body
+        assert 'example.com//auth' not in body
+
+    def test_without_app_url_the_request_host_is_still_used(self, client, test_user, app):
+        body = self._request_reset(client, app, 'garage.local:5050')
+        assert 'http://garage.local:5050/auth/reset-password/' in body
+
+    def test_app_url_without_a_scheme_is_ignored(self, client, test_user, app):
+        body = self._request_reset(client, app, 'garage.local', APP_URL='cars.example.com')
+        assert 'http://garage.local/auth/reset-password/' in body
+
+
 class TestLogoutRoute:
     def test_logout_redirects_to_login(self, auth_client):
         response = auth_client.get('/auth/logout', follow_redirects=False)

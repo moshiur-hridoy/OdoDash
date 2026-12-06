@@ -48,6 +48,7 @@ in `.env` has no effect — edit `docker-compose.yml` instead.
 | `DATABASE_URL` | Database connection string (SQLite or PostgreSQL) | SQLite at `data/may.db` inside the application directory (`/app/data/may.db` in Docker) |
 | `UPLOAD_FOLDER` | Path for file uploads | `data/uploads` inside the application directory (`/app/data/uploads` in Docker) |
 | `BACKUP_FOLDER` | Path for [scheduled backups](usage.md#scheduled-backups) | `data/backups` inside the application directory (`/app/data/backups` in Docker) |
+| `APP_URL` | Public address of this instance, for example `https://cars.example.com`. Password reset emails link to it. Set it if you use email password resets; without it the link is built from the address the request arrived on, which anyone who can reach the app can forge | Not set |
 | `PUID` | User ID the container runs as (linuxserver.io convention) | `1000` |
 | `PGID` | Group ID the container runs as (linuxserver.io convention) | `1000` |
 | `CHECK_FOR_UPDATES` | Let the sidebar ask GitHub for a newer release and show admins an update notice. Set to `false` to stop that request | `true` |

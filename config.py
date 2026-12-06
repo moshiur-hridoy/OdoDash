@@ -11,7 +11,7 @@ basedir = Path(__file__).parent.absolute()
 load_dotenv(basedir / '.env')
 
 
-APP_VERSION = '0.55.0'
+APP_VERSION = '0.55.1'
 RELEASE_CHANNEL = os.environ.get('RELEASE_CHANNEL', 'stable')
 GIT_SHA = os.environ.get('GIT_SHA', '')[:7]  # Short SHA
 GITHUB_REPO = 'moshiur-hridoy/OdoDash'
@@ -211,6 +211,9 @@ class Config:
     MAX_CONTENT_LENGTH = 300 * 1024 * 1024  # 300MB max upload
     # Scheduled backups (#29). No route serves this folder directly.
     BACKUP_FOLDER = os.environ.get('BACKUP_FOLDER') or str(basedir / 'data' / 'backups')
+    # Public address of this instance (https://cars.example.com). Password reset
+    # links are built from it rather than from the request's Host header.
+    APP_URL = os.environ.get('APP_URL', '').strip().rstrip('/')
 
     # Session and "remember me" cookies: never readable from JavaScript, and
     # not sent on cross-site subrequests (form posts, images, iframes), which
