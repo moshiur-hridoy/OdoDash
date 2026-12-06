@@ -16,6 +16,7 @@ formats behave identically.
 import csv
 import io
 import re
+import threading
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime
@@ -515,8 +516,39 @@ def _with_extras(notes, extras):
     return '\n'.join(x for x in (notes, line) if x) or None
 
 
+# One import at a time per process, so a double-submitted upload cannot both
+# decide a vehicle or record is missing and then create it twice. (Across
+# several workers SQLite's single-writer lock still orders the commits.)
+_IMPORT_LOCK = threading.Lock()
+
+
+def _find_vehicle(user, v):
+    """The user's existing vehicle for an aCar vehicle, or None.
+
+    A VIN match wins (so a renamed car is still found). Otherwise the name
+    matches, unless both sides carry a VIN and they differ: that is a
+    different car that happens to share a name.
+    """
+    vin = (v.get('vin') or '').strip().upper()
+    mine = Vehicle.query.filter_by(owner_id=user.id)
+    if vin:
+        for hit in mine:
+            if (hit.vin or '').strip().upper() == vin:
+                return hit
+    for hit in mine.filter_by(name=v['name']):
+        if vin and hit.vin and hit.vin.strip().upper() != vin:
+            continue
+        return hit
+    return None
+
+
 def import_acar(parsed, user):
     """Write a parsed export for ``user``. Re-importing skips what already exists."""
+    with _IMPORT_LOCK:
+        return _import_acar(parsed, user)
+
+
+def _import_acar(parsed, user):
     stats = dict(vehicles=0, fuel_logs=0, services=0, expenses=0, parts=0,
                  reminders=0, skipped=0)
     user_vol = user.volume_unit or 'L'
@@ -525,11 +557,15 @@ def import_acar(parsed, user):
     for v in parsed['vehicles']:
         if not v['name']:
             continue
-        vehicle = Vehicle.query.filter_by(owner_id=user.id, name=v['name']).first()
+        vehicle = _find_vehicle(user, v)
         if vehicle is None:
             notes = v.get('notes') or ''
+            name = v['name']
+            if Vehicle.query.filter_by(owner_id=user.id, name=name).first():
+                # Same name, different VIN: keep the two cars apart.
+                name = f"{name} ({(v.get('vin') or '')[-6:]})"[:100]
             vehicle = Vehicle(
-                owner_id=user.id, name=v['name'], vehicle_type='car',
+                owner_id=user.id, name=name, vehicle_type='car',
                 make=v.get('make'), model=v.get('model'),
                 year=int(v['year']) if v.get('year') else None,
                 registration=v.get('registration'), vin=v.get('vin'),

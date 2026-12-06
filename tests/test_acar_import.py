@@ -197,3 +197,26 @@ def test_rejects_lookalike_files():
         z.writestr('vehicles.xml', '<vehicles/>')
     with pytest.raises(AcarImportError):
         parse_abp(io.BytesIO(empty.getvalue()))
+
+
+def test_same_name_different_vin_is_a_different_vehicle(app, test_user):
+    db.session.add(Vehicle(owner_id=test_user.id, name='Lotus', vehicle_type='car', vin='OTHERVIN'))
+    db.session.commit()
+    parsed = parse_abp(io.BytesIO(make_abp()))
+    stats = import_acar(parsed, test_user)
+    assert stats['vehicles'] == 1
+    names = sorted(v.name for v in Vehicle.query.all())
+    assert names == ['Lotus', 'Lotus (V1)']
+    # Importing again finds the new car by VIN rather than adding a third.
+    assert import_acar(parsed, test_user)['vehicles'] == 0
+    assert Vehicle.query.count() == 2
+
+
+def test_renamed_vehicle_is_found_by_vin(app, test_user):
+    parsed = parse_abp(io.BytesIO(make_abp()))
+    import_acar(parsed, test_user)
+    Vehicle.query.filter_by(name='Lotus').one().name = 'My Esprit'
+    db.session.commit()
+    stats = import_acar(parsed, test_user)
+    assert stats['vehicles'] == 0 and stats['fuel_logs'] == 0
+    assert Vehicle.query.count() == 1
