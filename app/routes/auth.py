@@ -70,6 +70,23 @@ def _login_page_context():
     return {'registration_enabled': registration_enabled, 'smtp_configured': smtp_configured}
 
 
+def _reset_link(token):
+    """The link emailed for a password reset.
+
+    With APP_URL set, the host comes from the operator, not from the request:
+    the Host header is whatever the sender typed, so a link built from it can
+    point at a site the sender controls and hand them the token. Without
+    APP_URL the host still comes from the request, as before.
+    """
+    base = (current_app.config.get('APP_URL') or '').strip().rstrip('/')
+    if base:
+        if base.startswith(('http://', 'https://')):
+            return base + url_for('auth.reset_password', token=token)
+        current_app.logger.warning(
+            'APP_URL must start with http:// or https://; ignoring it for password reset links')
+    return url_for('auth.reset_password', token=token, _external=True)
+
+
 @bp.route('/forgot-password', methods=['GET', 'POST'])
 def forgot_password():
     if current_user.is_authenticated:
@@ -93,7 +110,7 @@ def forgot_password():
             token = user.generate_reset_token()
             db.session.commit()
 
-            reset_url = url_for('auth.reset_password', token=token, _external=True)
+            reset_url = _reset_link(token)
             branding = AppSettings.get_all_branding()
             app_name = branding.get('app_name', 'OdoDash')
 

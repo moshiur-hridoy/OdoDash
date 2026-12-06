@@ -15,6 +15,9 @@ services:
       - SECRET_KEY=${SECRET_KEY:-}
       - DATABASE_URL=sqlite:////app/data/may.db
       - UPLOAD_FOLDER=/app/data/uploads
+      # Optional: your public address, used in password reset emails
+      # (for example https://cars.example.com). Set it if you enable email resets.
+      - APP_URL=${APP_URL:-}
       # Optional: run the container as a specific host user/group so bind-mounted
       # data is owned correctly (linuxserver.io convention; default 1000:1000).
       # On Unraid, set these to 99 and 100.
