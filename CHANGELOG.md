@@ -15,6 +15,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 ### Security
 
 - Password reset emails can now link to a public address you set with `APP_URL` (for example `https://cars.example.com`), instead of the address the request arrived on. **If you use email password resets, set `APP_URL`.** Without it the link is built as before. See Configuration.
+  Reported privately by @p-w, thank you.
 
 ## [0.55.0] - 2026-12-06
 
