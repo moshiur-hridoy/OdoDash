@@ -1457,6 +1457,7 @@ class Expense(db.Model):
     cost = db.Column(db.Float, nullable=False)
     odometer = db.Column(db.Float)  # optional
 
+    loan_terms = db.Column(db.JSON(none_as_null=True))
     vendor = db.Column(db.String(100))
     notes = db.Column(db.Text)
 
@@ -1465,6 +1466,11 @@ class Expense(db.Model):
     # Relationships
     attachments = db.relationship('Attachment', backref='expense', lazy='dynamic',
                                   cascade='all, delete-orphan')
+
+    @property
+    def loan_estimate(self):
+        from app.services.loan_interest import estimate
+        return estimate(self.loan_terms, self.cost, self.date) if self.category == 'loan_payment' else None
 
     def to_dict(self):
         """Serialize expense to dictionary for API"""
@@ -1477,6 +1483,7 @@ class Expense(db.Model):
             'maintenance_part': self.maintenance_part,
             'description': self.description,
             'cost': self.cost,
+            'loan_terms': self.loan_terms,
             'odometer': self.odometer,
             'vendor': self.vendor,
             'notes': self.notes,
@@ -2128,6 +2135,7 @@ class RecurringExpense(db.Model):
     category = db.Column(db.String(50), nullable=False)
     description = db.Column(db.String(200))
     amount = db.Column(db.Float, nullable=True)
+    loan_terms = db.Column(db.JSON(none_as_null=True))
     vendor = db.Column(db.String(100))
 
     # Recurrence settings
@@ -2153,6 +2161,11 @@ class RecurringExpense(db.Model):
     WEEK_INTERVALS = {'weekly': 1, 'biweekly': 2}
     MONTH_INTERVALS = {'monthly': 1, 'quarterly': 3, 'biannual': 6, 'yearly': 12}
 
+    @property
+    def loan_estimate(self):
+        from app.services.loan_interest import estimate
+        return estimate(self.loan_terms, self.amount, self.next_due or self.last_generated) if self.category == 'loan_payment' else None
+
     def following_date(self, period, steps=1):
         """Advance one period, restoring the original day after shorter months."""
         from dateutil.relativedelta import relativedelta
@@ -2174,6 +2187,13 @@ class RecurringExpense(db.Model):
             # Older schedules may contain an unknown frequency. Let the
             # processor's non-advancing-date guard stop that catch-up run.
             return
+
+        if self.loan_terms:
+            from app.services.loan_interest import payment_count, payment_date
+            if self.next_due > payment_date(self.loan_terms, payment_count(self.loan_terms)):
+                self.next_due = None
+                self.is_active = False
+                return
 
         # Check if past end date
         if self.end_date and self.next_due > self.end_date:

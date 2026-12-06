@@ -9,7 +9,8 @@ from flask_babel import gettext as _
 from app import db
 from app.utils import parse_decimal, utcnow
 from app.models import RecurringExpense, RecurringHistoryConfirmation, Vehicle, EXPENSE_CATEGORIES
-from app.routes.expenses import _known_vendors
+from app.services.loan_interest import submitted_terms
+from app.routes.expenses import loan_preview, _known_vendors
 from app.services.recurring_processor import expense_for_date, generate_expense_for_period
 from app.services.recurring_history import (HistoryLimitExceeded, MAX_PAST_PAYMENTS, split_schedule,
                                             possible_matches, match_signature)
@@ -17,6 +18,9 @@ from app.services.recurring_history import (HistoryLimitExceeded, MAX_PAST_PAYME
 PREVIEW_LIFETIME = 3600
 
 bp = Blueprint('recurring', __name__, url_prefix='/recurring')
+
+
+bp.add_url_rule('/loan-estimate', view_func=loan_preview, methods=['POST'])
 
 
 @bp.route('/')
@@ -77,6 +81,10 @@ def new():
                       category=category, frequency=frequency, amount=amount,
                       vendor=request.form.get('vendor'), description=request.form.get('description'),
                       auto_create=request.form.get('auto_create') == 'on', notify_before_days=reminder)
+        try:
+            values['loan_terms'] = submitted_terms(request.form, amount, start_date, frequency)
+        except (ValueError, TypeError, OverflowError):
+            return _('Check the loan terms, payment amount and payment date.'), 400
         recurring = RecurringExpense(**values, start_date=start_date)
         action = request.form.get('history_action', 'skip')
         if action not in ('skip', 'preview', 'confirm'):
@@ -96,7 +104,7 @@ def new():
                 db.session.execute(db.update(Vehicle).where(Vehicle.id == vehicle.id).values(id=vehicle.id))
             matches = possible_matches(recurring, past)
             signer = URLSafeTimedSerializer(current_app.secret_key, salt='new-recurring-history')
-            state = [values, start_date.isoformat(), recurring.next_due.isoformat(), match_signature(matches)]
+            state = [values, start_date.isoformat(), recurring.next_due.isoformat() if recurring.next_due else None, match_signature(matches)]
             if action == 'preview':
                 return render_template('recurring/preview.html', recurring=recurring, past=past,
                                        matches=matches, token=signer.dumps([token_hex(16), state]), vehicle=vehicle)
@@ -154,6 +162,12 @@ def edit(recurring_id):
         if request.form.get('next_due'):
             next_due = date.fromisoformat(request.form['next_due'])
 
+        try:
+            recurring.loan_terms = submitted_terms(request.form, parse_decimal(request.form.get('amount')),
+                                                  next_due or recurring.last_generated or start_date,
+                                                  request.form['frequency'])
+        except (ValueError, TypeError, OverflowError):
+            return _('Check the loan terms, payment amount and payment date.'), 400
         recurring.name = request.form['name']
         recurring.category = request.form['category']
         recurring.frequency = request.form['frequency']
@@ -208,7 +222,8 @@ def generate(recurring_id):
 
     # Create a single expense for the current period and advance the schedule,
     # sharing the same logic as the background auto-generation processor.
-    generate_expense_for_period(recurring)
+    if generate_expense_for_period(recurring) is None:
+        return redirect(url_for('recurring.index'))
     db.session.commit()
 
     flash(_('Expense created for %(name)s.') % {'name': recurring.name}, 'success')

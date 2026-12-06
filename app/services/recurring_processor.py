@@ -22,6 +22,7 @@ def expense_for_date(recurring, period_date):
         category=recurring.category,
         description=f"{recurring.name} (auto-generated)",
         cost=recurring.amount or 0,
+        loan_terms=recurring.loan_terms,
         vendor=recurring.vendor,
         notes=recurring.description,
     )
@@ -45,6 +46,8 @@ def generate_expense_for_period(recurring, on_date=None):
     Returns:
         The created (uncommitted) Expense.
     """
+    if recurring.loan_terms and (not recurring.is_active or recurring.next_due is None):
+        return None
     period_date = on_date or recurring.next_due or date.today()
 
     expense = expense_for_date(recurring, period_date)

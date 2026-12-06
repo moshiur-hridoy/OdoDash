@@ -38,7 +38,25 @@ function createExpenseCategoryChart(element, categoryData, currency, chargingLab
                 y: {
                     // Every bar keeps its name; Chart.js would otherwise hide
                     // every other label when the card is short.
-                    ticks: { autoSkip: false }
+                    ticks: {
+                        autoSkip: false,
+                        callback(value) {
+                            const label = this.getLabelForValue(value);
+                            const ctx = this.chart.ctx;
+                            const width = this.chart.width * 0.45 - 12;
+                            ctx.save();
+                            ctx.font = Chart.helpers.toFont(this.options.ticks.font).string;
+                            const lines = [''];
+                            for (const word of label.split(/\s+/)) {
+                                const last = lines.length - 1;
+                                const line = lines[last] ? lines[last] + ' ' + word : word;
+                                if (lines[last] && ctx.measureText(line).width > width) lines.push(word);
+                                else lines[last] = line;
+                            }
+                            ctx.restore();
+                            return lines.length === 1 ? label : lines;
+                        }
+                    }
                 },
                 x: {
                     beginAtZero: true,

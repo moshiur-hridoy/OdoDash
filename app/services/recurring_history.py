@@ -29,6 +29,13 @@ def split_schedule(recurring, today, *, include_past):
     if due < today:
         count += 1
         due = recurring.following_date(start, count)
+    if recurring.loan_terms:
+        from app.services.loan_interest import payment_count
+        term = payment_count(recurring.loan_terms)
+        if count >= term:
+            count = term
+            due = None
+            recurring.is_active = False
     if not include_past:
         return [], due
     if count > MAX_PAST_PAYMENTS:

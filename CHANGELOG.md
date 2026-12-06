@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Loan payments can optionally show estimated principal and interest for fixed, equal payments. Each recorded payment counts once in vehicle spending.
+
 ## [0.55.1] - 2026-12-06
 
 ### Security

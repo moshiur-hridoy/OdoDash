@@ -12,7 +12,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="history_action" value="confirm">
     <input type="hidden" name="preview_token" value="{{ token }}">
-    {% for key in ('vehicle_id', 'name', 'category', 'frequency', 'amount', 'start_date', 'vendor', 'description', 'auto_create', 'remind_days_before') if key in request.form %}
+    {% for key in ('vehicle_id', 'name', 'category', 'frequency', 'amount', 'start_date', 'vendor', 'description', 'auto_create', 'remind_days_before', 'track_interest', 'annual_rate', 'loan_term', 'term_unit') if key in request.form %}
     <input type="hidden" name="{{ key }}" value="{{ request.form[key] }}">
     {% endfor %}
     {% for year, days in past|groupby('year') %}
@@ -41,7 +41,7 @@
         {% endfor %}
     </fieldset>
     {% endfor %}
-    <p class="form-hint">{{ _('Next due') }}: {{ recurring.next_due|format_date }}</p>
+    <p class="form-hint">{{ _('Next due') }}: {{ recurring.next_due|format_date if recurring.next_due else '—' }}</p>
     <div class="form-actions">
         {{ button(_('Cancel'), href=url_for('recurring.index'), variant='ghost') }}
         {{ button(_('Add Recurring'), type='submit', attrs={'aria-live':'polite'}) }}

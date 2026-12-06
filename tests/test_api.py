@@ -81,6 +81,23 @@ class TestVehicleStats:
         assert 'total_fuel_cost' in data
         assert 'total_expense_cost' in data
 
+    def test_vehicle_stats_counts_loan_payments_without_terms_once(
+            self, auth_client, sample_vehicle, test_user):
+        from datetime import date
+        from app.models import Expense
+
+        for category, cost in [('loan_payment', 125), ('loan_payment', 125), ('insurance', 40)]:
+            _db_ext.session.add(Expense(vehicle_id=sample_vehicle.id, user_id=test_user.id,
+                                        category=category, description=category,
+                                        date=date(2026, 12, 1), cost=cost))
+        _db_ext.session.commit()
+
+        response = auth_client.get(f'/api/vehicles/{sample_vehicle.id}/stats')
+        assert response.status_code == 200
+        stats = response.get_json()
+        assert stats['expenses_by_category'] == {'loan_payment': 250, 'insurance': 40}
+        assert stats['total_expense_cost'] == sum(stats['expenses_by_category'].values()) == 290
+
     def test_vehicle_stats_labels_each_consumption_point(
             self, auth_client, test_user, app):
         """#319 — the trend chart needs the fuel type of every point so it can

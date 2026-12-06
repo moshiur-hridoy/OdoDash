@@ -38,7 +38,7 @@
                 {% for vehicle in vehicles %}
                 <label class="vehicle-pick__item">
                     <input type="radio" name="vehicle_id" value="{{ vehicle.id }}" required
-                           data-odometer-unit="{{ vehicle.get_reading_unit() }}"
+                           data-currency-code="{{ vehicle.owner.currency }}" data-odometer-unit="{{ vehicle.get_reading_unit() }}"
                            data-reading-label="{{ vehicle.get_reading_label() }}"
                            {%- if form_vehicle and vehicle.id == form_vehicle.id %} checked{% endif %}>
                     <span class="vehicle-pick__name">{{ vehicle.name }}</span>
@@ -53,7 +53,7 @@
             <select name="vehicle_id" id="vehicle_id" class="ds-control" required>
                 {% for vehicle in vehicles %}
                 <option value="{{ vehicle.id }}"
-                        data-odometer-unit="{{ vehicle.get_reading_unit() }}"
+                        data-currency-code="{{ vehicle.owner.currency }}" data-odometer-unit="{{ vehicle.get_reading_unit() }}"
                         data-reading-label="{{ vehicle.get_reading_label() }}"
                         {% if form_vehicle and vehicle.id == form_vehicle.id %}selected{% endif %}>{{ vehicle.name }}</option>
                 {% endfor %}
@@ -141,6 +141,9 @@
             </div>
         </div>
 
+        {% with payment=expense, scheduled=false %}
+            {% include 'components/loan_interest.html' %}
+        {% endwith %}
         {% if not expense and maintenance_schedules %}
         <div class="ds-field" id="schedule-field">
             <label class="ds-field__label" for="maintenance_schedule_id">{{ _('Mark Maintenance as Performed') }}</label>
