@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 14:55-0800\n"
+"POT-Creation-Date: 2026-12-06 15:51-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -575,7 +575,7 @@ msgstr "Eje delantero"
 msgid "Rear axle"
 msgstr "Eje trasero"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "Su cuenta no tiene permiso para modificar estos datos."
 
@@ -1531,21 +1531,28 @@ msgstr "Pieza actualizada correctamente"
 msgid "Part deleted successfully"
 msgstr "Pieza eliminada correctamente"
 
-#: app/services/acar_import.py:204 app/services/acar_import.py:208
-#: app/services/acar_import.py:231 app/services/acar_import.py:233
-#: app/services/acar_import.py:257 app/services/acar_import.py:352
-#: app/services/acar_import.py:482
+#: app/services/acar_import.py:205 app/services/acar_import.py:209
+#: app/services/acar_import.py:232 app/services/acar_import.py:234
+#: app/services/acar_import.py:258 app/services/acar_import.py:353
+#: app/services/acar_import.py:489
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "No es una copia de seguridad de aCar (.abp) válida"
 
-#: app/services/acar_import.py:236
+#: app/services/acar_import.py:237
 msgid "The aCar file is too large to import"
 msgstr "El archivo de aCar es demasiado grande para importarlo"
 
-#: app/services/acar_import.py:400 app/services/acar_import.py:404
-#: app/services/acar_import.py:472
+#: app/services/acar_import.py:401 app/services/acar_import.py:405
+#: app/services/acar_import.py:479
 msgid "Not a valid aCar CSV export"
 msgstr "No es una exportación CSV de aCar válida"
+
+#: app/services/acar_import.py:414
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr ""
+"Este CSV tiene dos vehículos con el mismo nombre; importa en su lugar la "
+"copia de seguridad .abp"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5

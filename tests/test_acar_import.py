@@ -220,3 +220,34 @@ def test_renamed_vehicle_is_found_by_vin(app, test_user):
     stats = import_acar(parsed, test_user)
     assert stats['vehicles'] == 0 and stats['fuel_logs'] == 0
     assert Vehicle.query.count() == 1
+
+
+def test_long_names_keep_the_vin_suffix(app, test_user):
+    long_name = 'L' * 100
+    db.session.add(Vehicle(owner_id=test_user.id, name=long_name, vehicle_type='car', vin='OTHERVIN'))
+    db.session.commit()
+    xml = VEHICLES.replace('<name>Lotus</name>', f'<name>{long_name}</name>')
+    files = dict(FILES, **{'vehicles.xml': xml})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w') as z:
+        for k, v in files.items():
+            z.writestr(k, v)
+    import_acar(parse_abp(io.BytesIO(buf.getvalue())), test_user)
+    names = sorted(v.name for v in Vehicle.query.all())
+    assert len(names) == 2 and names[0] != names[1]
+    assert all(len(n) <= 100 for n in names) and any(n.endswith(' (V1)') for n in names)
+
+
+def test_csv_with_same_named_vehicles_is_refused():
+    import pytest
+    dup = CSV.replace('"Scion tC","Scion","xtC","Yes","2007","P","V2","14.5","1.0","","note"',
+                      '"Scion tC","Scion","xtC","Yes","2007","P","V2","14.5","1.0","","note"\n'
+                      '"Scion tC","Scion","xtC","Yes","2008","Q","V3","14.5","1.0","","other"')
+    assert dup != CSV
+    with pytest.raises(AcarImportError):
+        parse_csv(dup)
+
+
+def test_import_is_blocked_in_the_demo():
+    from app.demo import BLOCKED_ENDPOINTS
+    assert 'api.import_acar_data' in BLOCKED_ENDPOINTS

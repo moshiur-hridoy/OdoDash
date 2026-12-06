@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: May\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:55-0800\n"
+"POT-Creation-Date: 2026-12-06 15:51-0800\n"
 "PO-Revision-Date: 2026-03-08 17:23+0000\n"
 "Last-Translator: javlk <jv.vlk83@gmail.com>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/may/may-0-15-0/cs/>\n"
@@ -573,7 +573,7 @@ msgstr "Přední náprava"
 msgid "Rear axle"
 msgstr "Zadní náprava"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "Váš účet nemá oprávnění tato data měnit."
 
@@ -1519,21 +1519,28 @@ msgstr "Část byla úspěšně aktualizována"
 msgid "Part deleted successfully"
 msgstr "Část byla úspěšně smazána"
 
-#: app/services/acar_import.py:204 app/services/acar_import.py:208
-#: app/services/acar_import.py:231 app/services/acar_import.py:233
-#: app/services/acar_import.py:257 app/services/acar_import.py:352
-#: app/services/acar_import.py:482
+#: app/services/acar_import.py:205 app/services/acar_import.py:209
+#: app/services/acar_import.py:232 app/services/acar_import.py:234
+#: app/services/acar_import.py:258 app/services/acar_import.py:353
+#: app/services/acar_import.py:489
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "Neplatný soubor zálohy aCar (.abp)"
 
-#: app/services/acar_import.py:236
+#: app/services/acar_import.py:237
 msgid "The aCar file is too large to import"
 msgstr "Soubor aCar je příliš velký na import"
 
-#: app/services/acar_import.py:400 app/services/acar_import.py:404
-#: app/services/acar_import.py:472
+#: app/services/acar_import.py:401 app/services/acar_import.py:405
+#: app/services/acar_import.py:479
 msgid "Not a valid aCar CSV export"
 msgstr "Neplatný export CSV z aCar"
+
+#: app/services/acar_import.py:414
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr ""
+"Tento CSV obsahuje dvě vozidla se stejným názvem; importujte místo toho "
+"zálohu (.abp)"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5

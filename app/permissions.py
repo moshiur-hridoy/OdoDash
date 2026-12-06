@@ -68,6 +68,7 @@ ENDPOINT_SCOPES = {
     'api.csv_import_execute': 'import',
     'api.backup_restore_preview': 'import',
     'api.backup_restore_execute': 'import',
+    'api.import_acar_data': 'import',
     'api.import_clarkson': 'import',
     'api.import_fuelly': 'import',
     'api.import_hammond': 'import',

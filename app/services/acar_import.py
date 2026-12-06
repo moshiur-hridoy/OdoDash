@@ -407,6 +407,12 @@ def parse_csv(text):
     by_name = {}
     for r in sections.get('Vehicles', []):
         name = _csv_vehicle_key({'Vehicle': r.get('Name')})
+        if name in by_name:
+            # The records below name their vehicle only by name, so two cars
+            # sharing one cannot be told apart. Refuse rather than merge them;
+            # the .abp backup keeps them separate.
+            raise AcarImportError(_('This CSV has two vehicles with the same name; '
+                                    'import the .abp backup instead'))
         by_name[name] = _vehicle_dict(
             name=name,
             make=_clean(r.get('Make')), model=_clean(r.get('Model')),
@@ -563,7 +569,8 @@ def _import_acar(parsed, user):
             name = v['name']
             if Vehicle.query.filter_by(owner_id=user.id, name=name).first():
                 # Same name, different VIN: keep the two cars apart.
-                name = f"{name} ({(v.get('vin') or '')[-6:]})"[:100]
+                suffix = f" ({(v.get('vin') or '')[-6:]})"
+                name = name[:100 - len(suffix)] + suffix
             vehicle = Vehicle(
                 owner_id=user.id, name=name, vehicle_type='car',
                 make=v.get('make'), model=v.get('model'),

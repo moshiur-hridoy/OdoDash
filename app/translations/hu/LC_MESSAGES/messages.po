@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 14:55-0800\n"
+"POT-Creation-Date: 2026-12-06 15:51-0800\n"
 "PO-Revision-Date: 2026-08-12 17:06+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -574,7 +574,7 @@ msgstr "Első tengely"
 msgid "Rear axle"
 msgstr "Hátsó tengely"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "A fiókodnak nincs jogosultsága ezeknek az adatoknak a módosítására."
 
@@ -1526,21 +1526,28 @@ msgstr "Alkatrész frissítve"
 msgid "Part deleted successfully"
 msgstr "Alkatrész törölve"
 
-#: app/services/acar_import.py:204 app/services/acar_import.py:208
-#: app/services/acar_import.py:231 app/services/acar_import.py:233
-#: app/services/acar_import.py:257 app/services/acar_import.py:352
-#: app/services/acar_import.py:482
+#: app/services/acar_import.py:205 app/services/acar_import.py:209
+#: app/services/acar_import.py:232 app/services/acar_import.py:234
+#: app/services/acar_import.py:258 app/services/acar_import.py:353
+#: app/services/acar_import.py:489
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "Érvénytelen aCar-mentés (.abp)"
 
-#: app/services/acar_import.py:236
+#: app/services/acar_import.py:237
 msgid "The aCar file is too large to import"
 msgstr "Az aCar-fájl túl nagy az importáláshoz"
 
-#: app/services/acar_import.py:400 app/services/acar_import.py:404
-#: app/services/acar_import.py:472
+#: app/services/acar_import.py:401 app/services/acar_import.py:405
+#: app/services/acar_import.py:479
 msgid "Not a valid aCar CSV export"
 msgstr "Érvénytelen aCar CSV-export"
+
+#: app/services/acar_import.py:414
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr ""
+"Ez a CSV két azonos nevű járművet tartalmaz; importálja inkább az .abp "
+"mentést"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
