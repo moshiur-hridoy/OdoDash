@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:01+0600\n"
+"POT-Creation-Date: 2026-12-06 14:22-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: no <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -652,20 +652,21 @@ msgstr "Kjøregodtgjørelse oppdatert"
 msgid "Mileage allowance deleted successfully"
 msgstr "Kjøregodtgjørelse slettet"
 
-#: app/routes/api.py:2426 app/routes/api.py:2640 app/routes/api.py:2816
+#: app/routes/api.py:2427 app/routes/api.py:2641 app/routes/api.py:2843
 msgid "No file uploaded"
 msgstr "Ingen fil lastet opp"
 
-#: app/routes/api.py:2431 app/routes/api.py:2645 app/routes/api.py:2821
-#: app/routes/documents.py:70 app/routes/documents.py:75
+#: app/routes/api.py:2432 app/routes/api.py:2646 app/routes/api.py:2816
+#: app/routes/api.py:2848 app/routes/documents.py:70
+#: app/routes/documents.py:75
 msgid "No file selected"
 msgstr "Ingen fil valgt"
 
-#: app/routes/api.py:2453
+#: app/routes/api.py:2454
 msgid "The uploaded file is not a valid SQLite database."
 msgstr "Den opplastede filen er ikke en gyldig SQLite-database."
 
-#: app/routes/api.py:2458
+#: app/routes/api.py:2459
 msgid ""
 "This does not appear to be a Hammond database — no vehicles, fillups, or "
 "expenses tables found."
@@ -673,7 +674,7 @@ msgstr ""
 "Dette ser ikke ut til å være en Hammond-database — ingen tabeller for "
 "kjøretøy, fyllinger eller utgifter ble funnet."
 
-#: app/routes/api.py:2608
+#: app/routes/api.py:2609
 #, python-format
 msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
@@ -682,7 +683,7 @@ msgstr ""
 "Hammond-import fullført: %(vehicles)s kjøretøy, %(fuel_logs)s "
 "drivstofflogger, %(expenses)s utgifter importert."
 
-#: app/routes/api.py:2610
+#: app/routes/api.py:2611
 #, python-format
 msgid ""
 "(%(total_skipped)s records skipped due to errors — check server logs for "
@@ -691,7 +692,7 @@ msgstr ""
 "(%(total_skipped)s oppføringer hoppet over på grunn av feil — sjekk "
 "serverlogger for detaljer.)"
 
-#: app/routes/api.py:2617
+#: app/routes/api.py:2618
 #, python-format
 msgid ""
 "Import failed due to a database error. Check that the file is a valid "
@@ -700,13 +701,13 @@ msgstr ""
 "Import mislyktes på grunn av en databasefeil. Kontroller at filen er en "
 "gyldig Hammond-database. Feil: %(error)s"
 
-#: app/routes/api.py:2622 app/routes/api.py:2767 app/routes/api.py:2940
-#: app/routes/api.py:3512
+#: app/routes/api.py:2623 app/routes/api.py:2768 app/routes/api.py:2827
+#: app/routes/api.py:2831 app/routes/api.py:2967 app/routes/api.py:3539
 #, python-format
 msgid "Import failed: %(error)s"
 msgstr "Import mislyktes: %(error)s"
 
-#: app/routes/api.py:2763
+#: app/routes/api.py:2764
 #, python-format
 msgid ""
 "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
@@ -714,7 +715,18 @@ msgstr ""
 "Clarkson-import fullført: %(vehicles)s kjøretøy, %(fuel_logs)s "
 "drivstofflogger"
 
-#: app/routes/api.py:2936
+#: app/routes/api.py:2821
+#, python-format
+msgid ""
+"aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, "
+"%(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s"
+" reminders (%(skipped)s skipped)"
+msgstr ""
+"aCar-import fullført: %(vehicles)s nye kjøretøy, %(fuel)s tankinger, "
+"%(services)s servicer, %(expenses)s utgifter, %(parts)s deler, %(reminders)s"
+" påminnelser (%(skipped)s hoppet over)"
+
+#: app/routes/api.py:2963
 #, python-format
 msgid ""
 "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
@@ -722,63 +734,63 @@ msgstr ""
 "Fuelly-import fullført: %(vehicles)s nye kjøretøy, %(fuel_logs)s "
 "drivstofflogger"
 
-#: app/routes/api.py:3348
+#: app/routes/api.py:3375
 msgid "Please add a vehicle before importing data."
 msgstr "Vennligst legg til et kjøretøy før du importerer data."
 
-#: app/routes/api.py:3361
+#: app/routes/api.py:3388
 msgid "Invalid data type selected."
 msgstr "Ugyldig datatype valgt."
 
-#: app/routes/api.py:3366 app/routes/api.py:3451
+#: app/routes/api.py:3393 app/routes/api.py:3478
 msgid "Vehicle not found."
 msgstr "Kjøretøy ikke funnet."
 
-#: app/routes/api.py:3370
+#: app/routes/api.py:3397
 msgid "No CSV file uploaded."
 msgstr "Ingen CSV-fil lastet opp."
 
-#: app/routes/api.py:3389
+#: app/routes/api.py:3416
 msgid "CSV file has no column headers."
 msgstr "CSV-filen har ingen kolonneoverskrifter."
 
-#: app/routes/api.py:3431
+#: app/routes/api.py:3458
 #, python-format
 msgid "Failed to parse CSV file: %(error)s"
 msgstr "Kunne ikke tolke CSV-filen: %(error)s"
 
-#: app/routes/api.py:3446
+#: app/routes/api.py:3473
 msgid "Invalid data type."
 msgstr "Ugyldig datatype."
 
-#: app/routes/api.py:3455
+#: app/routes/api.py:3482
 msgid "CSV file expired. Please upload again."
 msgstr "CSV-filen er utløpt. Vennligst last opp på nytt."
 
-#: app/routes/api.py:3497
+#: app/routes/api.py:3524
 #, python-format
 msgid "CSV import complete: %(count)s %(label)s imported."
 msgstr "CSV-import fullført: %(count)s %(label)s importert."
 
-#: app/routes/api.py:3500
+#: app/routes/api.py:3527
 #, python-format
 msgid "%(count)s duplicate(s) skipped."
 msgstr "%(count)s duplikater hoppet over."
 
-#: app/routes/api.py:3547
+#: app/routes/api.py:3574
 msgid "No backup file uploaded."
 msgstr "Ingen sikkerhetskopi er lastet opp."
 
-#: app/routes/api.py:3570
+#: app/routes/api.py:3597
 #, python-format
 msgid "Could not read that backup: %(error)s"
 msgstr "Kunne ikke lese sikkerhetskopien: %(error)s"
 
-#: app/routes/api.py:3589
+#: app/routes/api.py:3616
 msgid "The uploaded backup has expired. Please upload it again."
 msgstr "Den opplastede sikkerhetskopien er utløpt. Last den opp på nytt."
 
-#: app/routes/api.py:3602
+#: app/routes/api.py:3629
 #, python-format
 msgid ""
 "Backup restored: %(added)s records added, %(skipped)s already present and "
@@ -787,7 +799,7 @@ msgstr ""
 "Sikkerhetskopi gjenopprettet: %(added)s poster lagt til, %(skipped)s fantes "
 "allerede og ble latt være."
 
-#: app/routes/api.py:3610
+#: app/routes/api.py:3637
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr "Gjenoppretting mislyktes: %(error)s"
@@ -802,140 +814,140 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Ugyldig brukernavn eller passord"
 
-#: app/routes/auth.py:85
+#: app/routes/auth.py:102
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 "Tilbakestilling av passord via e-post er ikke tilgjengelig. Vennligst "
 "kontakt en administrator."
 
-#: app/routes/auth.py:114
+#: app/routes/auth.py:131
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Hvis en konto med den e-postadressen finnes, er en lenke for tilbakestilling"
 " av passord sendt."
 
-#: app/routes/auth.py:127
+#: app/routes/auth.py:144
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "Ugyldig eller utløpt tilbakestillingslenke. Vennligst be om en ny."
 
-#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
-#: app/routes/auth.py:737 app/routes/auth.py:784
+#: app/routes/auth.py:152 app/routes/auth.py:210 app/routes/auth.py:296
+#: app/routes/auth.py:754 app/routes/auth.py:801
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "Passordene samsvarer ikke"
 
-#: app/routes/auth.py:147
+#: app/routes/auth.py:164
 msgid "Your password has been reset. Please log in."
 msgstr "Passordet ditt er tilbakestilt. Vennligst logg inn."
 
-#: app/routes/auth.py:183
+#: app/routes/auth.py:200
 msgid "New account registration is currently disabled."
 msgstr "Registrering av nye kontoer er for øyeblikket deaktivert."
 
-#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
+#: app/routes/auth.py:220 app/routes/auth.py:736 app/routes/auth.py:812
 msgid "Username already exists"
 msgstr "Brukernavnet eksisterer allerede"
 
-#: app/routes/auth.py:207
+#: app/routes/auth.py:224
 msgid "Email already registered"
 msgstr "E-postadressen er allerede registrert"
 
-#: app/routes/auth.py:215
+#: app/routes/auth.py:232
 msgid "Registration successful! Please log in."
 msgstr "Registrering vellykket! Vennligst logg inn."
 
-#: app/routes/auth.py:225
+#: app/routes/auth.py:242
 msgid "You have been logged out."
 msgstr "Du er logget ut."
 
-#: app/routes/auth.py:270 app/routes/auth.py:728
+#: app/routes/auth.py:287 app/routes/auth.py:745
 msgid "Email already in use by another account"
 msgstr "E-postadressen er allerede i bruk av en annen konto"
 
-#: app/routes/auth.py:289
+#: app/routes/auth.py:306
 msgid "Settings updated successfully"
 msgstr "Innstillinger oppdatert"
 
-#: app/routes/auth.py:412
+#: app/routes/auth.py:429
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "Ugyldig webhook-URL: %(error)s"
 
-#: app/routes/auth.py:427
+#: app/routes/auth.py:444
 msgid "Notification preferences updated"
 msgstr "Varslingspreferanser oppdatert"
 
-#: app/routes/auth.py:453
+#: app/routes/auth.py:470
 msgid "Menu preferences updated"
 msgstr "Menypreferanser oppdatert"
 
-#: app/routes/auth.py:478
+#: app/routes/auth.py:495
 msgid "Notification settings updated"
 msgstr "Varslingsinnstillinger oppdatert"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:519
 msgid "Branding settings updated successfully"
 msgstr "Merkevareinnstillinger oppdatert"
 
-#: app/routes/auth.py:516
+#: app/routes/auth.py:533
 msgid "Logo removed successfully"
 msgstr "Logo fjernet"
 
-#: app/routes/auth.py:529
+#: app/routes/auth.py:546
 msgid "DVLA settings updated"
 msgstr "DVLA-innstillinger oppdatert"
 
-#: app/routes/auth.py:544
+#: app/routes/auth.py:561
 msgid "UK fuel price settings updated"
 msgstr "Innstillinger for britiske drivstoffpriser er oppdatert"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:584
 msgid "CNE fuel price settings updated"
 msgstr "CNE-prisinnstillinger oppdatert"
 
-#: app/routes/auth.py:580
+#: app/routes/auth.py:597
 msgid "Tessie settings updated"
 msgstr "Tessie-innstillinger oppdatert"
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:612
 msgid "Telegram bot disconnected"
 msgstr "Telegram-boten frakoblet"
 
-#: app/routes/auth.py:600
+#: app/routes/auth.py:617
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram avviste det tokenet: %(error)s"
 
-#: app/routes/auth.py:606
+#: app/routes/auth.py:623
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Telegram-boten @%(username)s tilkoblet"
 
-#: app/routes/auth.py:617
+#: app/routes/auth.py:634
 msgid "The Telegram bot is not set up on this instance."
 msgstr "Telegram-boten er ikke satt opp på denne instansen."
 
-#: app/routes/auth.py:629
+#: app/routes/auth.py:646
 msgid "Telegram disconnected"
 msgstr "Telegram frakoblet"
 
-#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:659 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "Registreringsinnstillinger oppdatert"
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:683
 msgid "Cannot remove admin status from the last administrator."
 msgstr "Kan ikke fjerne administratorstatus fra den siste administratoren."
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:688
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "Administratorstatus oppdatert for %(username)s"
 
-#: app/routes/auth.py:685
+#: app/routes/auth.py:702
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
@@ -944,29 +956,29 @@ msgstr ""
 "Bruker %(username)s ble ikke slettet fordi kontoen fortsatt har oppføringer:"
 " %(records)s. Fjern dem først."
 
-#: app/routes/auth.py:693
+#: app/routes/auth.py:710
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "Bruker %(username)s slettet"
 
-#: app/routes/auth.py:712
+#: app/routes/auth.py:729
 msgid "Username is required, up to 64 characters"
 msgstr "Brukernavn er påkrevd, opptil 64 tegn"
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:773
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "Bruker %(username)s oppdatert"
 
-#: app/routes/auth.py:779
+#: app/routes/auth.py:796
 msgid "Username, email, and password are required"
 msgstr "Brukernavn, e-post og passord er påkrevd"
 
-#: app/routes/auth.py:800
+#: app/routes/auth.py:817
 msgid "Email already in use"
 msgstr "E-postadressen er allerede i bruk"
 
-#: app/routes/auth.py:809
+#: app/routes/auth.py:826
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "Bruker %(username)s opprettet"
@@ -3097,10 +3109,18 @@ msgid "Import from Fuelly CSV export (.csv file)"
 msgstr "Importer fra Fuelly CSV-eksport (.csv-fil)"
 
 #: app/templates/auth/settings/_data.html:82
+msgid ""
+"Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, "
+"services, expenses, parts and reminders"
+msgstr ""
+"Importer fra en aCar-sikkerhetskopi (.abp) eller CSV-eksport (.csv): "
+"kjøretøy, tankinger, servicer utgifter, deler og påminnelser"
+
+#: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
 msgstr "Importer fra Drivvo-sikkerhetskopier"
 
-#: app/templates/auth/settings/_data.html:84
+#: app/templates/auth/settings/_data.html:91
 msgid "Soon"
 msgstr "Snart"
 

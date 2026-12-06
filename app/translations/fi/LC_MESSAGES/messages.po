@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:01+0600\n"
+"POT-Creation-Date: 2026-12-06 14:22-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: fi <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -653,20 +653,21 @@ msgstr "Kilometrikorvaus päivitetty"
 msgid "Mileage allowance deleted successfully"
 msgstr "Kilometrikorvaus poistettu"
 
-#: app/routes/api.py:2426 app/routes/api.py:2640 app/routes/api.py:2816
+#: app/routes/api.py:2427 app/routes/api.py:2641 app/routes/api.py:2843
 msgid "No file uploaded"
 msgstr "Tiedostoa ei ladattu"
 
-#: app/routes/api.py:2431 app/routes/api.py:2645 app/routes/api.py:2821
-#: app/routes/documents.py:70 app/routes/documents.py:75
+#: app/routes/api.py:2432 app/routes/api.py:2646 app/routes/api.py:2816
+#: app/routes/api.py:2848 app/routes/documents.py:70
+#: app/routes/documents.py:75
 msgid "No file selected"
 msgstr "Tiedostoa ei valittu"
 
-#: app/routes/api.py:2453
+#: app/routes/api.py:2454
 msgid "The uploaded file is not a valid SQLite database."
 msgstr "Ladattu tiedosto ei ole kelvollinen SQLite-tietokanta."
 
-#: app/routes/api.py:2458
+#: app/routes/api.py:2459
 msgid ""
 "This does not appear to be a Hammond database — no vehicles, fillups, or "
 "expenses tables found."
@@ -674,7 +675,7 @@ msgstr ""
 "Tämä ei vaikuta olevan Hammond-tietokanta — ajoneuvoja, tankkaustietoja tai "
 "kulutaulukoita ei löytynyt."
 
-#: app/routes/api.py:2608
+#: app/routes/api.py:2609
 #, python-format
 msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
@@ -683,7 +684,7 @@ msgstr ""
 "Hammond-tuonti valmis: %(vehicles)s ajoneuvoa, %(fuel_logs)s "
 "polttoainekirjausta, %(expenses)s kulua tuotu."
 
-#: app/routes/api.py:2610
+#: app/routes/api.py:2611
 #, python-format
 msgid ""
 "(%(total_skipped)s records skipped due to errors — check server logs for "
@@ -692,7 +693,7 @@ msgstr ""
 "(%(total_skipped)s tietuetta ohitettu virheiden vuoksi — tarkista "
 "palvelinlokit lisätietoja varten.)"
 
-#: app/routes/api.py:2617
+#: app/routes/api.py:2618
 #, python-format
 msgid ""
 "Import failed due to a database error. Check that the file is a valid "
@@ -701,13 +702,13 @@ msgstr ""
 "Tuonti epäonnistui tietokantavirheen vuoksi. Tarkista, että tiedosto on "
 "kelvollinen Hammond-tietokanta. Virhe: %(error)s"
 
-#: app/routes/api.py:2622 app/routes/api.py:2767 app/routes/api.py:2940
-#: app/routes/api.py:3512
+#: app/routes/api.py:2623 app/routes/api.py:2768 app/routes/api.py:2827
+#: app/routes/api.py:2831 app/routes/api.py:2967 app/routes/api.py:3539
 #, python-format
 msgid "Import failed: %(error)s"
 msgstr "Tuonti epäonnistui: %(error)s"
 
-#: app/routes/api.py:2763
+#: app/routes/api.py:2764
 #, python-format
 msgid ""
 "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
@@ -715,7 +716,18 @@ msgstr ""
 "Clarkson-tuonti valmis: %(vehicles)s ajoneuvoa, %(fuel_logs)s "
 "polttoainekirjausta"
 
-#: app/routes/api.py:2936
+#: app/routes/api.py:2821
+#, python-format
+msgid ""
+"aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, "
+"%(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s"
+" reminders (%(skipped)s skipped)"
+msgstr ""
+"aCar-tuonti valmis: %(vehicles)s uutta ajoneuvoa, %(fuel)s tankkausta, "
+"%(services)s huoltoa, %(expenses)s kulua, %(parts)s osaa, %(reminders)s "
+"muistutusta (%(skipped)s ohitettu)"
+
+#: app/routes/api.py:2963
 #, python-format
 msgid ""
 "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
@@ -723,63 +735,63 @@ msgstr ""
 "Fuelly-tuonti valmis: %(vehicles)s uutta ajoneuvoa, %(fuel_logs)s "
 "polttoainekirjausta"
 
-#: app/routes/api.py:3348
+#: app/routes/api.py:3375
 msgid "Please add a vehicle before importing data."
 msgstr "Lisää ajoneuvo ennen tietojen tuontia."
 
-#: app/routes/api.py:3361
+#: app/routes/api.py:3388
 msgid "Invalid data type selected."
 msgstr "Virheellinen tietotyyppi valittu."
 
-#: app/routes/api.py:3366 app/routes/api.py:3451
+#: app/routes/api.py:3393 app/routes/api.py:3478
 msgid "Vehicle not found."
 msgstr "Ajoneuvoa ei löytynyt."
 
-#: app/routes/api.py:3370
+#: app/routes/api.py:3397
 msgid "No CSV file uploaded."
 msgstr "CSV-tiedostoa ei ladattu."
 
-#: app/routes/api.py:3389
+#: app/routes/api.py:3416
 msgid "CSV file has no column headers."
 msgstr "CSV-tiedostossa ei ole sarakeotsikoita."
 
-#: app/routes/api.py:3431
+#: app/routes/api.py:3458
 #, python-format
 msgid "Failed to parse CSV file: %(error)s"
 msgstr "CSV-tiedoston jäsennys epäonnistui: %(error)s"
 
-#: app/routes/api.py:3446
+#: app/routes/api.py:3473
 msgid "Invalid data type."
 msgstr "Virheellinen tietotyyppi."
 
-#: app/routes/api.py:3455
+#: app/routes/api.py:3482
 msgid "CSV file expired. Please upload again."
 msgstr "CSV-tiedosto on vanhentunut. Lataa uudelleen."
 
-#: app/routes/api.py:3497
+#: app/routes/api.py:3524
 #, python-format
 msgid "CSV import complete: %(count)s %(label)s imported."
 msgstr "CSV-tuonti valmis: %(count)s %(label)s tuotu."
 
-#: app/routes/api.py:3500
+#: app/routes/api.py:3527
 #, python-format
 msgid "%(count)s duplicate(s) skipped."
 msgstr "%(count)s kaksoiskappaletta ohitettiin."
 
-#: app/routes/api.py:3547
+#: app/routes/api.py:3574
 msgid "No backup file uploaded."
 msgstr "Varmuuskopiotiedostoa ei ladattu."
 
-#: app/routes/api.py:3570
+#: app/routes/api.py:3597
 #, python-format
 msgid "Could not read that backup: %(error)s"
 msgstr "Varmuuskopiota ei voitu lukea: %(error)s"
 
-#: app/routes/api.py:3589
+#: app/routes/api.py:3616
 msgid "The uploaded backup has expired. Please upload it again."
 msgstr "Ladattu varmuuskopio on vanhentunut. Lataa se uudelleen."
 
-#: app/routes/api.py:3602
+#: app/routes/api.py:3629
 #, python-format
 msgid ""
 "Backup restored: %(added)s records added, %(skipped)s already present and "
@@ -788,7 +800,7 @@ msgstr ""
 "Varmuuskopio palautettu: %(added)s tietuetta lisätty, %(skipped)s oli jo "
 "olemassa ja jätettiin ennalleen."
 
-#: app/routes/api.py:3610
+#: app/routes/api.py:3637
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr "Palautus epäonnistui: %(error)s"
@@ -804,140 +816,140 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Virheellinen käyttäjänimi tai salasana"
 
-#: app/routes/auth.py:85
+#: app/routes/auth.py:102
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 "Salasanan nollaus sähköpostitse ei ole käytettävissä. Ota yhteyttä "
 "ylläpitäjään."
 
-#: app/routes/auth.py:114
+#: app/routes/auth.py:131
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Jos tili kyseisellä sähköpostiosoitteella on olemassa, salasanan "
 "nollauslinkki on lähetetty."
 
-#: app/routes/auth.py:127
+#: app/routes/auth.py:144
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "Virheellinen tai vanhentunut nollauslinkki. Pyydä uusi."
 
-#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
-#: app/routes/auth.py:737 app/routes/auth.py:784
+#: app/routes/auth.py:152 app/routes/auth.py:210 app/routes/auth.py:296
+#: app/routes/auth.py:754 app/routes/auth.py:801
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "Salasanat eivät täsmää"
 
-#: app/routes/auth.py:147
+#: app/routes/auth.py:164
 msgid "Your password has been reset. Please log in."
 msgstr "Salasanasi on nollattu. Kirjaudu sisään."
 
-#: app/routes/auth.py:183
+#: app/routes/auth.py:200
 msgid "New account registration is currently disabled."
 msgstr "Uusien tilien rekisteröinti on tällä hetkellä poistettu käytöstä."
 
-#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
+#: app/routes/auth.py:220 app/routes/auth.py:736 app/routes/auth.py:812
 msgid "Username already exists"
 msgstr "Käyttäjänimi on jo olemassa"
 
-#: app/routes/auth.py:207
+#: app/routes/auth.py:224
 msgid "Email already registered"
 msgstr "Sähköposti on jo rekisteröity"
 
-#: app/routes/auth.py:215
+#: app/routes/auth.py:232
 msgid "Registration successful! Please log in."
 msgstr "Rekisteröinti onnistui! Kirjaudu sisään."
 
-#: app/routes/auth.py:225
+#: app/routes/auth.py:242
 msgid "You have been logged out."
 msgstr "Olet kirjautunut ulos."
 
-#: app/routes/auth.py:270 app/routes/auth.py:728
+#: app/routes/auth.py:287 app/routes/auth.py:745
 msgid "Email already in use by another account"
 msgstr "Sähköposti on jo käytössä toisella tilillä"
 
-#: app/routes/auth.py:289
+#: app/routes/auth.py:306
 msgid "Settings updated successfully"
 msgstr "Asetukset päivitetty"
 
-#: app/routes/auth.py:412
+#: app/routes/auth.py:429
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "Virheellinen webhook-URL: %(error)s"
 
-#: app/routes/auth.py:427
+#: app/routes/auth.py:444
 msgid "Notification preferences updated"
 msgstr "Ilmoitusasetukset päivitetty"
 
-#: app/routes/auth.py:453
+#: app/routes/auth.py:470
 msgid "Menu preferences updated"
 msgstr "Valikkoasetukset päivitetty"
 
-#: app/routes/auth.py:478
+#: app/routes/auth.py:495
 msgid "Notification settings updated"
 msgstr "Ilmoitusasetukset päivitetty"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:519
 msgid "Branding settings updated successfully"
 msgstr "Brändiasettelu päivitetty"
 
-#: app/routes/auth.py:516
+#: app/routes/auth.py:533
 msgid "Logo removed successfully"
 msgstr "Logo poistettu"
 
-#: app/routes/auth.py:529
+#: app/routes/auth.py:546
 msgid "DVLA settings updated"
 msgstr "DVLA-asetukset päivitetty"
 
-#: app/routes/auth.py:544
+#: app/routes/auth.py:561
 msgid "UK fuel price settings updated"
 msgstr "Ison-Britannian polttoainehintojen asetukset päivitetty"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:584
 msgid "CNE fuel price settings updated"
 msgstr "CNE-hinta-asetukset päivitetty"
 
-#: app/routes/auth.py:580
+#: app/routes/auth.py:597
 msgid "Tessie settings updated"
 msgstr "Tessie-asetukset päivitetty"
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:612
 msgid "Telegram bot disconnected"
 msgstr "Telegram-botti irrotettu"
 
-#: app/routes/auth.py:600
+#: app/routes/auth.py:617
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram hylkäsi tunnuksen: %(error)s"
 
-#: app/routes/auth.py:606
+#: app/routes/auth.py:623
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Telegram-botti @%(username)s yhdistetty"
 
-#: app/routes/auth.py:617
+#: app/routes/auth.py:634
 msgid "The Telegram bot is not set up on this instance."
 msgstr "Telegram-bottia ei ole määritetty tässä asennuksessa."
 
-#: app/routes/auth.py:629
+#: app/routes/auth.py:646
 msgid "Telegram disconnected"
 msgstr "Telegram irrotettu"
 
-#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:659 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "Rekisteröintiasetukset päivitetty"
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:683
 msgid "Cannot remove admin status from the last administrator."
 msgstr "Viimeiseltä ylläpitäjältä ei voi poistaa ylläpitäjän oikeuksia."
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:688
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "Ylläpitäjän tila päivitetty käyttäjälle %(username)s"
 
-#: app/routes/auth.py:685
+#: app/routes/auth.py:702
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
@@ -946,29 +958,29 @@ msgstr ""
 "Käyttäjää %(username)s ei poistettu, koska tilillä on vielä tietoja: "
 "%(records)s. Poista ne ensin."
 
-#: app/routes/auth.py:693
+#: app/routes/auth.py:710
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "Käyttäjä %(username)s poistettu"
 
-#: app/routes/auth.py:712
+#: app/routes/auth.py:729
 msgid "Username is required, up to 64 characters"
 msgstr "Käyttäjätunnus on pakollinen, enintään 64 merkkiä"
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:773
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "Käyttäjä %(username)s päivitetty"
 
-#: app/routes/auth.py:779
+#: app/routes/auth.py:796
 msgid "Username, email, and password are required"
 msgstr "Käyttäjänimi, sähköposti ja salasana ovat pakollisia"
 
-#: app/routes/auth.py:800
+#: app/routes/auth.py:817
 msgid "Email already in use"
 msgstr "Sähköposti on jo käytössä"
 
-#: app/routes/auth.py:809
+#: app/routes/auth.py:826
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "Käyttäjä %(username)s luotu"
@@ -3099,10 +3111,18 @@ msgid "Import from Fuelly CSV export (.csv file)"
 msgstr "Tuo Fuellyn CSV-viennistä (.csv-tiedosto)"
 
 #: app/templates/auth/settings/_data.html:82
+msgid ""
+"Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, "
+"services, expenses, parts and reminders"
+msgstr ""
+"Tuo aCar-varmuuskopiosta (.abp) tai CSV-viennistä (.csv): ajoneuvot, "
+"tankkaukset, huollot kulut, osat ja muistutukset"
+
+#: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
 msgstr "Tuo Drivvon varmuuskopiotiedostoista"
 
-#: app/templates/auth/settings/_data.html:84
+#: app/templates/auth/settings/_data.html:91
 msgid "Soon"
 msgstr "Pian"
 
