@@ -186,6 +186,15 @@ class User(UserMixin, db.Model):
     fuel_logs = db.relationship('FuelLog', backref='user', lazy='dynamic')
     expenses = db.relationship('Expense', backref='user', lazy='dynamic')
 
+    def feature_enabled(self, key):
+        """Whether this user keeps ``key`` (``charging``, ``trips``...) switched on.
+
+        The ``show_menu_*`` columns are the switches. A missing or NULL value
+        counts as on, so a feature only disappears when it was turned off.
+        Switching one off hides it; it never touches the stored records.
+        """
+        return getattr(self, f'show_menu_{key}', True) is not False
+
     def get_id(self):
         """What Flask-Login stores in the session and remember-me cookies."""
         return f'{self.id}:{self.session_token or ""}'

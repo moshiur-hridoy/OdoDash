@@ -544,8 +544,7 @@
         ] %}
         {% set nav_visible = [] %}
         {% for item in nav_sections %}
-            {% set flag = current_user|attr('show_menu_' ~ item[0]) %}
-            {% if flag is not defined or flag %}{% if nav_visible.append(item) %}{% endif %}{% endif %}
+            {% if feature_enabled(item[0]) %}{% if nav_visible.append(item) %}{% endif %}{% endif %}
         {% endfor %}
         {% macro nav_item(href, label, active, icon_name) -%}
         <a href="{{ href }}" class="ds-nav__item{% if active %} is-active{% endif %}"{% if active %} aria-current="page"{% endif %}>

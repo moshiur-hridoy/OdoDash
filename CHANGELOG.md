@@ -10,6 +10,11 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Switching a feature off in Settings now hides it throughout the app, including
+  the menu, dashboard, vehicle page and quick-add. Your saved records are kept.
+
 ## [0.55.1] - 2026-12-06
 
 ### Security

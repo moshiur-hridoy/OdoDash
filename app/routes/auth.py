@@ -19,6 +19,11 @@ from config import APP_VERSION, DISPLAY_VERSION, RELEASE_CHANNEL, GITHUB_REPO
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
+MENU_FEATURE_KEYS = (
+    'vehicles', 'fuel', 'expenses', 'reminders', 'maintenance', 'recurring',
+    'documents', 'stations', 'trips', 'charging', 'notes', 'allowance', 'tires',
+)
+
 
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -452,19 +457,9 @@ def menu_preferences():
     current_user.start_page = request.form.get('start_page', 'dashboard')
     default_vehicle_id = request.form.get('default_vehicle_id')
     current_user.default_vehicle_id = int(default_vehicle_id) if default_vehicle_id else None
-    current_user.show_menu_vehicles = request.form.get('show_menu_vehicles') == 'on'
-    current_user.show_menu_fuel = request.form.get('show_menu_fuel') == 'on'
-    current_user.show_menu_expenses = request.form.get('show_menu_expenses') == 'on'
-    current_user.show_menu_reminders = request.form.get('show_menu_reminders') == 'on'
-    current_user.show_menu_maintenance = request.form.get('show_menu_maintenance') == 'on'
-    current_user.show_menu_recurring = request.form.get('show_menu_recurring') == 'on'
-    current_user.show_menu_documents = request.form.get('show_menu_documents') == 'on'
-    current_user.show_menu_stations = request.form.get('show_menu_stations') == 'on'
-    current_user.show_menu_trips = request.form.get('show_menu_trips') == 'on'
-    current_user.show_menu_charging = request.form.get('show_menu_charging') == 'on'
-    current_user.show_menu_notes = request.form.get('show_menu_notes') == 'on'
-    current_user.show_menu_allowance = request.form.get('show_menu_allowance') == 'on'
-    current_user.show_menu_tires = request.form.get('show_menu_tires') == 'on'
+    for key in MENU_FEATURE_KEYS:
+        field = f'show_menu_{key}'
+        setattr(current_user, field, request.form.get(field) == 'on')
     current_user.show_quick_entry = request.form.get('show_quick_entry') == 'on'
     db.session.commit()
     flash(_('Menu preferences updated'), 'success')
