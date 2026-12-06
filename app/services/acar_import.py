@@ -20,6 +20,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime
 
+from flask_babel import gettext as _
+
 from app import db
 from app.models import (Expense, FuelLog, MaintenanceSchedule, Vehicle, VehiclePart,
                         VehicleSpec, _to_litres)
@@ -195,10 +197,21 @@ def _xml_text(node, tag):
     return (child.text or '').strip() if child is not None and child.text else ''
 
 
+def _xml(zf, name):
+    """Parse one XML member of the backup, refusing DTDs (entity-expansion bombs)."""
+    data = zf.read(name)
+    if b'<!DOCTYPE' in data or b'<!ENTITY' in data:
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
+    try:
+        return ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file')) from exc
+
+
 def _read_prefs(zf):
     prefs = {}
     if 'preferences.xml' in zf.namelist():
-        for p in ET.fromstring(zf.read('preferences.xml')).iter('preference'):
+        for p in _xml(zf, 'preferences.xml').iter('preference'):
             prefs[p.get('name')] = (p.text or '').strip()
     return prefs
 
@@ -208,29 +221,29 @@ def _lookup(zf, filename, item_tag, name_tag):
     if filename not in zf.namelist():
         return {}
     return {n.get('id'): _xml_text(n, name_tag)
-            for n in ET.fromstring(zf.read(filename)).iter(item_tag)}
+            for n in _xml(zf, filename).iter(item_tag)}
 
 
 def parse_abp(fileobj):
     try:
         zf = zipfile.ZipFile(fileobj)
     except zipfile.BadZipFile as exc:
-        raise AcarImportError('Not a valid aCar backup (.abp) file') from exc
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file')) from exc
     if 'vehicles.xml' not in zf.namelist():
-        raise AcarImportError('This backup has no vehicles.xml; is it an aCar backup?')
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
     # Cap what we are willing to inflate; a real 2-vehicle, 16-year backup is <1 MB.
     if sum(i.file_size for i in zf.infolist()) > 200 * 1024 * 1024:
-        raise AcarImportError('Backup is unreasonably large')
+        raise AcarImportError(_('The aCar file is too large to import'))
 
     prefs = _read_prefs(zf)
     service_names = _lookup(zf, 'services.xml', 'service', 'name')
     expense_names = _lookup(zf, 'expenses.xml', 'expense', 'name')
-    fuel_nodes = ET.fromstring(zf.read('fuel-types.xml')).iter('fuel-type') \
+    fuel_nodes = _xml(zf, 'fuel-types.xml').iter('fuel-type') \
         if 'fuel-types.xml' in zf.namelist() else []
     fuel_cats = {n.get('id'): _xml_text(n, 'category') for n in fuel_nodes}
     fuel_grades = {}
     if 'fuel-types.xml' in zf.namelist():
-        for n in ET.fromstring(zf.read('fuel-types.xml')).iter('fuel-type'):
+        for n in _xml(zf, 'fuel-types.xml').iter('fuel-type'):
             octane = _xml_text(n, 'octane')
             grade = _xml_text(n, 'grade') + (f' ({octane})' if octane not in ('', '0') else '')
             fuel_grades[n.get('id')] = f"{_xml_text(n, 'category')} {grade}".strip()
@@ -239,7 +252,10 @@ def parse_abp(fileobj):
     volume_unit = _volume_unit(prefs.get('acar.volume-unit')) or 'us_gal'
 
     vehicles = []
-    for vnode in ET.fromstring(zf.read('vehicles.xml')).findall('vehicle'):
+    root = _xml(zf, 'vehicles.xml')
+    if root.tag != 'vehicles':
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
+    for vnode in root.findall('vehicle'):
         v = _vehicle_dict(
             name=_xml_text(vnode, 'name'),
             make=_clean(_xml_text(vnode, 'make')),
@@ -332,6 +348,8 @@ def parse_abp(fileobj):
                 notes=_clean(_xml_text(r, 'notes')),
             ))
         vehicles.append(v)
+    if not vehicles:
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
     return dict(vehicles=vehicles, distance_unit=distance_unit, volume_unit=volume_unit)
 
 
@@ -370,8 +388,20 @@ def _csv_vehicle_key(row):
 
 def parse_csv(text):
     sections = _csv_sections(text.lstrip('﻿'))
+    # Every section present must carry the columns we read, otherwise this is
+    # some other CSV that merely reuses a section title.
+    required = {
+        'Vehicles': {'Name'},
+        'Fill-Up Records': {'Vehicle', 'Date', 'Odometer Reading', 'Volume'},
+        'Service Records': {'Vehicle', 'Date', 'Services', 'Total Cost'},
+        'Expense Records': {'Vehicle', 'Date', 'Expenses', 'Total Cost'},
+    }
     if 'Vehicles' not in sections and 'Fill-Up Records' not in sections:
-        raise AcarImportError('No aCar "Vehicles" or "Fill-Up Records" section found in this CSV')
+        raise AcarImportError(_('Not a valid aCar CSV export'))
+    for title, columns in required.items():
+        rows = sections.get(title)
+        if rows and not columns <= set(rows[0]):
+            raise AcarImportError(_('Not a valid aCar CSV export'))
 
     by_name = {}
     for r in sections.get('Vehicles', []):
@@ -409,6 +439,7 @@ def parse_csv(text):
             v['fuel_categories'].append(fuel_type)
         v['fillups'].append(dict(
             date=_date(r.get('Date'), r.get('Time')),
+            du=_distance_unit(r.get('Distance Unit')), vu=_volume_unit(r.get('Volume Unit')),
             odometer=_num(r.get('Odometer Reading')),
             volume=_num(r.get('Volume')), price=_num(r.get('Price per Unit')),
             total=_num(r.get('Total Cost')),
@@ -429,6 +460,7 @@ def parse_csv(text):
             names = [n.strip() for n in (r.get('Services' if key == 'services' else 'Expenses') or '').split(',')]
             vehicle(r)[key].append(dict(
                 date=_date(r.get('Date'), r.get('Time')),
+                du=_distance_unit(r.get('Distance Unit')),
                 odometer=_num(r.get('Odometer Reading')),
                 names=[n for n in names if n],
                 total=_num(r.get('Total Cost')),
@@ -436,6 +468,8 @@ def parse_csv(text):
                 extras=_extras(('Location', r.get(center.replace('Name', 'Address'))),
                                ('Payment', r.get('Payment')), ('Tags', r.get('Tags'))),
             ))
+    if not by_name:
+        raise AcarImportError(_('Not a valid aCar CSV export'))
     return dict(vehicles=list(by_name.values()),
                 distance_unit=distance_unit or 'mi', volume_unit=volume_unit or 'us_gal')
 
@@ -445,7 +479,7 @@ def parse_upload(filename, data):
     if data[:2] == b'PK':
         return parse_abp(io.BytesIO(data))
     if (filename or '').lower().endswith('.abp'):
-        raise AcarImportError('Not a valid aCar backup (.abp) file')
+        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
     return parse_csv(data.decode('utf-8-sig', errors='replace'))
 
 
@@ -458,12 +492,15 @@ def _vehicle_fuel_type(categories):
     return _FUEL_CATEGORIES.get(top, 'petrol')
 
 
+def _litres_per_unit(unit):
+    return {'L': 1.0, 'gal': 4.54609, 'us_gal': 3.78541}.get(unit, 1.0)
+
+
 def _to_user_volume(volume, from_unit, to_unit):
     """Convert ``volume`` between OdoDash volume units (stored as entered)."""
     if volume is None or from_unit == to_unit:
         return volume
-    litres = _to_litres(volume, from_unit)
-    return litres / {'L': 1.0, 'gal': 4.54609, 'us_gal': 3.78541}.get(to_unit, 1.0)
+    return volume * _litres_per_unit(from_unit) / _litres_per_unit(to_unit)
 
 
 def _to_user_distance(dist, from_unit, to_unit):
@@ -504,16 +541,20 @@ def import_acar(parsed, user):
                 is_active=v.get('active', True),
                 notes=(notes + '\n' if notes else '') + 'Imported from aCar',
             )
-            if v.get('purchase_odometer') and v['purchase_odometer'] > 1:
-                vehicle.starting_odometer = v['purchase_odometer']
             db.session.add(vehicle)
             db.session.flush()
+            if v.get('purchase_odometer') and v['purchase_odometer'] > 1:
+                # aCar's reading is in its own distance unit; the vehicle's may differ.
+                vehicle.starting_odometer = _to_user_distance(
+                    v['purchase_odometer'], src_dist, vehicle.get_effective_odometer_unit())
             stats['vehicles'] += 1
 
         odo_unit = vehicle.get_effective_odometer_unit()
 
-        def odo(value):
-            return _to_user_distance(value, src_dist, odo_unit) if value is not None else None
+        def odo(value, unit=None):
+            # ``unit`` is the record's own distance unit (a CSV can mix them).
+            return (_to_user_distance(value, unit or src_dist, odo_unit)
+                    if value is not None else None)
 
         seen_fuel = {(f.date, round(f.odometer or 0)) for f in
                      FuelLog.query.filter_by(vehicle_id=vehicle.id)}
@@ -521,15 +562,17 @@ def import_acar(parsed, user):
             if not f['date'] or (f['odometer'] is None and f['volume'] is None):
                 stats['skipped'] += 1
                 continue
-            reading = odo(f['odometer'])
+            reading = odo(f['odometer'], f.get('du'))
             if (f['date'], round(reading or 0)) in seen_fuel:
                 stats['skipped'] += 1
                 continue
-            volume = _to_user_volume(f['volume'], src_vol, user_vol)
+            row_vol = f.get('vu') or src_vol
+            volume = _to_user_volume(f['volume'], row_vol, user_vol)
             price = f['price']
-            if price is not None and src_vol != user_vol and f['volume']:
-                # price per unit follows the unit the volume is stored in
-                price = round(f['total'] / volume, 3) if f['total'] and volume else price
+            if price is not None and row_vol != user_vol:
+                # Price per unit follows the unit the volume is stored in: a
+                # larger unit costs proportionally more per unit.
+                price = round(price * _litres_per_unit(user_vol) / _litres_per_unit(row_vol), 3)
             db.session.add(FuelLog(
                 vehicle_id=vehicle.id, user_id=user.id, date=f['date'],
                 odometer=reading or 0, odometer_confirmed=reading is not None,
@@ -562,7 +605,7 @@ def import_acar(parsed, user):
                     vehicle_id=vehicle.id, user_id=user.id, date=r['date'],
                     category=category, maintenance_group=group,
                     description=description, cost=r['total'],
-                    odometer=odo(r['odometer']), vendor=(r['vendor'] or '')[:100] or None,
+                    odometer=odo(r['odometer'], r.get('du')), vendor=(r['vendor'] or '')[:100] or None,
                     notes=_with_extras(r['notes'], r.get('extras')),
                 ))
                 stats[kind] += 1

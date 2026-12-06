@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 14:22-0800\n"
+"POT-Creation-Date: 2026-12-06 14:55-0800\n"
 "PO-Revision-Date: 2026-08-12 17:06+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1525,6 +1525,22 @@ msgstr "Alkatrész frissítve"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Alkatrész törölve"
+
+#: app/services/acar_import.py:204 app/services/acar_import.py:208
+#: app/services/acar_import.py:231 app/services/acar_import.py:233
+#: app/services/acar_import.py:257 app/services/acar_import.py:352
+#: app/services/acar_import.py:482
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "Érvénytelen aCar-mentés (.abp)"
+
+#: app/services/acar_import.py:236
+msgid "The aCar file is too large to import"
+msgstr "Az aCar-fájl túl nagy az importáláshoz"
+
+#: app/services/acar_import.py:400 app/services/acar_import.py:404
+#: app/services/acar_import.py:472
+msgid "Not a valid aCar CSV export"
+msgstr "Érvénytelen aCar CSV-export"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3125,7 +3141,7 @@ msgid ""
 "services, expenses, parts and reminders"
 msgstr ""
 "Importálás aCar-mentésből (.abp) vagy CSV-exportból (.csv): járművek, "
-"tankolások, szervizek költségek, alkatrészek és emlékeztetők"
+"tankolások, szervizek, költségek, alkatrészek és emlékeztetők"
 
 #: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"

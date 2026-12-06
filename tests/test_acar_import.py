@@ -139,3 +139,61 @@ def test_route_requires_login_and_imports(client, auth_client):
         follow_redirects=True)
     assert resp.status_code == 200
     assert Vehicle.query.filter_by(name='Lotus').count() == 1
+
+
+MIXED_CSV = CSV.replace(
+    '"Scion tC","11/07/2026","01:53 PM","175,369","mi","11.355","gal","$6.299","$71.53"',
+    '"Scion tC","11/07/2026","01:53 PM","175,369","mi","11.355","gal","$6.299","$71.53"\n'
+    '"Scion tC","11/08/2026","01:53 PM","282,000","km","40.0","L","$1.500","$60.00"')
+
+
+def test_csv_units_are_applied_per_row(app, test_user):
+    test_user.volume_unit = 'us_gal'
+    test_user.distance_unit = 'mi'
+    db.session.commit()
+    import_acar(parse_csv(MIXED_CSV), test_user)
+    logs = {f.date: f for f in FuelLog.query.all()}
+    mi_row, km_row = logs[date(2026, 11, 7)], logs[date(2026, 11, 8)]
+    assert mi_row.odometer == 175369 and mi_row.volume == 11.355
+    assert round(km_row.odometer) == round(282000 * 0.621371)
+    assert round(km_row.volume, 2) == 10.57  # 40 L in US gallons
+    assert round(km_row.price_per_unit, 3) == 5.678  # $1.50/L per US gallon
+
+
+def test_price_is_scaled_even_without_a_total(app, test_user):
+    test_user.volume_unit = 'L'
+    db.session.commit()
+    parsed = parse_csv(CSV.replace('"$71.53"', '""'))
+    import_acar(parsed, test_user)
+    log = FuelLog.query.one()
+    assert log.total_cost is None
+    assert round(log.price_per_unit, 3) == round(6.299 / 3.78541, 3)
+
+
+def test_starting_odometer_follows_the_vehicle_unit(app, test_user):
+    test_user.distance_unit = 'km'
+    db.session.commit()
+    import_acar(parse_abp(io.BytesIO(make_abp())), test_user)
+    veh = Vehicle.query.filter_by(name='Lotus').one()
+    assert round(veh.starting_odometer) == round(60288 * 1.609344)
+
+
+def test_rejects_lookalike_files():
+    import pytest
+    with pytest.raises(AcarImportError):
+        parse_csv('Vehicles\nhello\nworld\n')
+    bad_root = io.BytesIO()
+    with zipfile.ZipFile(bad_root, 'w') as z:
+        z.writestr('vehicles.xml', '<something><vehicle/></something>')
+    with pytest.raises(AcarImportError):
+        parse_abp(io.BytesIO(bad_root.getvalue()))
+    bomb = io.BytesIO()
+    with zipfile.ZipFile(bomb, 'w') as z:
+        z.writestr('vehicles.xml', '<!DOCTYPE v [<!ENTITY a "x">]><vehicles/>')
+    with pytest.raises(AcarImportError):
+        parse_abp(io.BytesIO(bomb.getvalue()))
+    empty = io.BytesIO()
+    with zipfile.ZipFile(empty, 'w') as z:
+        z.writestr('vehicles.xml', '<vehicles/>')
+    with pytest.raises(AcarImportError):
+        parse_abp(io.BytesIO(empty.getvalue()))

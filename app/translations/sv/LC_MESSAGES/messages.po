@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 14:22-0800\n"
+"POT-Creation-Date: 2026-12-06 14:55-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: sv <LL@li.org>\n"
@@ -1527,6 +1527,22 @@ msgstr "Del uppdaterad"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Del borttagen"
+
+#: app/services/acar_import.py:204 app/services/acar_import.py:208
+#: app/services/acar_import.py:231 app/services/acar_import.py:233
+#: app/services/acar_import.py:257 app/services/acar_import.py:352
+#: app/services/acar_import.py:482
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "Ingen giltig aCar-säkerhetskopia (.abp)"
+
+#: app/services/acar_import.py:236
+msgid "The aCar file is too large to import"
+msgstr "aCar-filen är för stor för att importeras"
+
+#: app/services/acar_import.py:400 app/services/acar_import.py:404
+#: app/services/acar_import.py:472
+msgid "Not a valid aCar CSV export"
+msgstr "Ingen giltig aCar CSV-export"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3128,7 +3144,7 @@ msgid ""
 "services, expenses, parts and reminders"
 msgstr ""
 "Importera från en aCar-säkerhetskopia (.abp) eller CSV-export (.csv): "
-"fordon, tankningar, service utgifter, delar och påminnelser"
+"fordon, tankningar, service, utgifter, delar och påminnelser"
 
 #: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"

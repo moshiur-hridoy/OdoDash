@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: May 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:22-0800\n"
+"POT-Creation-Date: 2026-12-06 14:55-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1526,6 +1526,22 @@ msgstr "Peça atualizada com sucesso"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Peça excluída com sucesso"
+
+#: app/services/acar_import.py:204 app/services/acar_import.py:208
+#: app/services/acar_import.py:231 app/services/acar_import.py:233
+#: app/services/acar_import.py:257 app/services/acar_import.py:352
+#: app/services/acar_import.py:482
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "Backup do aCar (.abp) inválido"
+
+#: app/services/acar_import.py:236
+msgid "The aCar file is too large to import"
+msgstr "O arquivo do aCar é grande demais para importar"
+
+#: app/services/acar_import.py:400 app/services/acar_import.py:404
+#: app/services/acar_import.py:472
+msgid "Not a valid aCar CSV export"
+msgstr "Exportação CSV do aCar inválida"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3127,7 +3143,7 @@ msgid ""
 "services, expenses, parts and reminders"
 msgstr ""
 "Importar de um backup do aCar (.abp) ou de uma exportação CSV (.csv): "
-"veículos, abastecimentos, manutenções despesas, peças e lembretes"
+"veículos, abastecimentos, manutenções, despesas, peças e lembretes"
 
 #: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
