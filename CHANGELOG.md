@@ -13,6 +13,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 ### Fixed
 
 - Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
+- The monthly chart on the Timeline page counts entries dated the 1st in their own month, not the month before.
 
 ## [0.55.1] - 2026-12-06
 

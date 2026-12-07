@@ -452,34 +452,12 @@ def timeline(vehicle_id):
             year, month = year - 1, 12
     for year, month in reversed(months):
         month_start = datetime(year, month, 1)
-        if month == 12:
-            month_end = datetime(year + 1, 1, 1)
-        else:
-            month_end = datetime(year, month + 1, 1)
+        split = _spending_between([vehicle_id], month_start, _add_months(month_start, 1))
 
         chart_data['labels'].append(month_start.strftime('%b %Y'))
-
-        fuel_cost = db.session.query(func.sum(FuelLog.total_cost)).filter(
-            FuelLog.vehicle_id == vehicle_id,
-            FuelLog.date >= month_start,
-            FuelLog.date < month_end
-        ).scalar() or 0
-
-        expense_cost = db.session.query(func.sum(Expense.cost)).filter(
-            Expense.vehicle_id == vehicle_id,
-            Expense.date >= month_start,
-            Expense.date < month_end
-        ).scalar() or 0
-
-        charging_cost = db.session.query(func.sum(ChargingSession.total_cost)).filter(
-            ChargingSession.vehicle_id == vehicle_id,
-            ChargingSession.date >= month_start,
-            ChargingSession.date < month_end
-        ).scalar() or 0
-
-        chart_data['fuel'].append(round(fuel_cost, 2))
-        chart_data['expenses'].append(round(expense_cost, 2))
-        chart_data['charging'].append(round(charging_cost, 2))
+        chart_data['fuel'].append(round(split['fuel'], 2))
+        chart_data['expenses'].append(round(split['other'], 2))
+        chart_data['charging'].append(round(split['charging'], 2))
 
     from app.routes.log_helpers import group_by_month
     month_totals = {}
