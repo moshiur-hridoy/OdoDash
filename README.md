@@ -158,6 +158,17 @@ Details, the REST endpoints and the YAML alternative are in [Integrations](docs/
 
 Python / Flask, SQLite or PostgreSQL, Tailwind CSS, HTMX, Chart.js, Gunicorn, WeasyPrint.
 
+## How OdoDash is built
+
+OdoDash is maintained by one person, a product designer, and AI coding tools help write the code (see [AGENTS.md](AGENTS.md)). What keeps it trustworthy is the process around the code, not who typed it:
+
+- **Every change is reviewed before release.** Pull requests from other people are read and tested before merging, and some have been sent back with changes.
+- **Tests run on every change.** About 2,000 automated tests run on every pull request and on every push to `dev`. An image is only built when they pass.
+- **Automated checks as well.** Each pull request gets an automatic review, dependencies are watched by Dependabot, and GitHub CodeQL scans the code for security problems.
+- **Security problems are fixed in the open.** The [changelog](CHANGELOG.md) lists them, and [SECURITY.md](SECURITY.md) says how to report one privately.
+
+Independent reviews and audits are welcome. If you find something, please open an issue or report it privately.
+
 ## Contributing
 
 Contributions are welcome. OdoDash is a designer-led project, so UI/UX ideas, animations, logo design and feedback are as valuable as code. Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first. Report bugs and ideas in [GitHub Issues](https://github.com/moshiur-hridoy/OdoDash/issues).
