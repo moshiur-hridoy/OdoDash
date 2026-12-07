@@ -1,9 +1,21 @@
-"""Shared helpers for the month-grouped log pages (fuel, charging, trips, notes)."""
+"""Shared helpers for the log pages (fuel, charging, expenses, trips, notes)."""
 from datetime import date
 
+from flask import request
 from sqlalchemy import extract, func
 
 from app import db
+
+
+def move_to_posted_vehicle(record, vehicles):
+    """Move ``record`` to the vehicle picked on its edit form.
+
+    ``vehicles`` is what the form offered; any other id leaves the record
+    where it is.
+    """
+    vehicle_id = request.form.get('vehicle_id', type=int)
+    if any(vehicle.id == vehicle_id for vehicle in vehicles):
+        record.vehicle_id = vehicle_id
 
 
 def month_start(value):
