@@ -540,6 +540,10 @@ def add_fuel(user):
             'id': fuel_log.id,
             'message': 'Fuel log added successfully'
         }), 201
-    except Exception as e:
+    except (KeyError, TypeError, ValueError):
         db.session.rollback()
-        return jsonify({'error': str(e)}), 400
+        return jsonify({'error': 'Invalid fuel log data'}), 400
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Home Assistant fuel log could not be saved')
+        return jsonify({'error': 'Could not save the fuel log'}), 500

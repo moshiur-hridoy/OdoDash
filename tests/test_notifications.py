@@ -72,3 +72,26 @@ class TestSendTelegram:
             success, error = NotificationService.send_telegram('123', 'Title', 'Message')
         assert success is False
         assert error == 'blocked'
+
+
+class TestSendWebhook:
+    def test_refuses_a_name_that_now_resolves_to_a_private_address(self, app):
+        """The address is checked again at send time, not only when it was saved."""
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=[(2, 1, 6, '', ('10.1.2.3', 0))]), \
+                patch('app.services.notifications.urlopen') as mock_open:
+            success, error = NotificationService.send_webhook(
+                'https://hooks.example.com/x', {'a': 1})
+        assert success is False
+        assert 'private or reserved' in error
+        mock_open.assert_not_called()
+
+    def test_sends_to_a_public_address(self, app):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=[(2, 1, 6, '', ('93.184.216.34', 0))]), \
+                patch('app.services.notifications.urlopen') as mock_open:
+            mock_open.return_value.__enter__.return_value = object()
+            success, error = NotificationService.send_webhook(
+                'https://hooks.example.com/x', {'a': 1})
+        assert success is True
+        mock_open.assert_called_once()

@@ -9,6 +9,7 @@ from app.security import (
     validate_positive_number,
     validate_file_upload,
     admin_required,
+    validate_webhook_url,
 )
 
 
@@ -332,3 +333,44 @@ def test_positive_number_rejects_nonfinite(value):
     number, error = validate_positive_number(value, 'Cost')
     assert number is None
     assert error is not None
+
+
+# ---------------------------------------------------------------------------
+# validate_webhook_url: a public-looking name must not reach a private address
+# ---------------------------------------------------------------------------
+
+def _resolving_to(*addresses):
+    return [(2, 1, 6, '', (address, 0)) for address in addresses]
+
+
+class TestWebhookHostResolution:
+    def test_name_resolving_to_private_address_is_refused(self):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('192.168.1.20')):
+            ok, error = validate_webhook_url('https://hooks.example.com/x')
+        assert ok is False
+        assert 'private or reserved' in error
+
+    def test_name_resolving_to_loopback_is_refused(self):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('127.0.0.1')):
+            ok, _ = validate_webhook_url('https://hooks.example.com/x')
+        assert ok is False
+
+    def test_any_private_answer_among_several_is_refused(self):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('93.184.216.34', '10.0.0.5')):
+            ok, _ = validate_webhook_url('https://hooks.example.com/x')
+        assert ok is False
+
+    def test_name_resolving_to_public_address_is_allowed(self):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('93.184.216.34')):
+            ok, error = validate_webhook_url('https://hooks.example.com/x')
+        assert ok is True and error is None
+
+    def test_name_that_does_not_resolve_is_left_to_the_request(self):
+        import socket
+        with patch('app.security.socket.getaddrinfo', side_effect=socket.gaierror):
+            ok, _ = validate_webhook_url('https://nowhere.example.com/x')
+        assert ok is True

@@ -69,6 +69,12 @@ class NotificationService:
         if not webhook_url:
             return False, "Webhook URL not configured"
 
+        # The name may resolve differently now than when the URL was saved.
+        from app.security import validate_webhook_url
+        is_valid, error = validate_webhook_url(webhook_url)
+        if not is_valid:
+            return False, error
+
         try:
             data = json.dumps(payload).encode('utf-8')
             req = Request(webhook_url, data=data, headers={

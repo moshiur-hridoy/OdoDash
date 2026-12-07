@@ -3,6 +3,7 @@ Security utilities for the OdoDash application.
 """
 import re
 import ipaddress
+import socket
 from urllib.parse import urlparse, urljoin
 import math
 from functools import wraps
@@ -117,6 +118,32 @@ def validate_password_strength(password):
     return True, None
 
 
+def _is_blocked_address(ip):
+    """True for an address a webhook must never reach: private, loopback and similar."""
+    return (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
+            or ip.is_multicast or ip.is_unspecified)
+
+
+def _resolves_to_blocked_address(hostname):
+    """True when any address the name resolves to is blocked.
+
+    A name that does not resolve is left alone: nothing can be reached through
+    it, and the request itself will fail.
+    """
+    try:
+        infos = socket.getaddrinfo(hostname, None)
+    except (socket.gaierror, UnicodeError, OSError):
+        return False
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        except ValueError:
+            continue
+        if _is_blocked_address(ip):
+            return True
+    return False
+
+
 def validate_webhook_url(url):
     """
     Validate a webhook URL to prevent SSRF attacks.
@@ -153,13 +180,16 @@ def validate_webhook_url(url):
         # Check for private IP ranges
         try:
             ip = ipaddress.ip_address(hostname)
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            if _is_blocked_address(ip):
                 return False, "Webhook URL cannot point to private or reserved IP addresses"
         except ValueError:
-            # Not an IP address, it's a hostname - that's OK
-            # But check for common internal hostnames
+            # Not an IP address, it's a hostname.
+            # Check for common internal hostnames
             if hostname.endswith('.local') or hostname.endswith('.internal'):
                 return False, "Webhook URL cannot point to internal hostnames"
+            # A public-looking name can still resolve to a private address.
+            if _resolves_to_blocked_address(hostname):
+                return False, "Webhook URL cannot point to private or reserved IP addresses"
 
         return True, None
 
