@@ -46,8 +46,8 @@ def make_abp():
 
 
 CSV = '''﻿Metadata
-"x"
-"1"
+"aCar Version","Date Format","Time Format"
+"4.8.6","MM/dd/yyyy","hh:mm a"
 
 
 Vehicles
@@ -274,3 +274,55 @@ def test_refuses_to_import_into_an_hours_tracked_vehicle(app, test_user):
         import_acar(parsed, test_user)
     db.session.rollback()
     assert FuelLog.query.count() == 0
+
+
+def _csv_with_dates(*fill_dates, declared='MM/dd/yyyy'):
+    rows = ''.join(
+        f'"Scion tC","{d}","01:53 PM","{175000 + i}","mi","10.0","gal","$3.000","$30.00","No","No","Gasoline - Regular (87)","Shell",""\n'
+        for i, d in enumerate(fill_dates))
+    return (CSV.split('Fill-Up Records')[0].replace('"MM/dd/yyyy"', f'"{declared}"')
+            + 'Fill-Up Records\n'
+            + CSV.split('Fill-Up Records\n')[1].split('\n')[0] + '\n' + rows)
+
+
+def test_day_first_file_is_read_day_first_throughout():
+    # 25/03 proves the whole file is day-first, so 05/03 is 5 March, not 3 May.
+    parsed = parse_csv(_csv_with_dates('05/03/2024', '25/03/2024'))
+    dates = [f['date'] for f in parsed['vehicles'][0]['fillups']]
+    assert dates == [date(2024, 3, 5), date(2024, 3, 25)]
+
+
+def test_month_first_file_is_read_month_first_throughout():
+    parsed = parse_csv(_csv_with_dates('05/03/2024', '03/25/2024'))
+    dates = [f['date'] for f in parsed['vehicles'][0]['fillups']]
+    assert dates == [date(2024, 5, 3), date(2024, 3, 25)]
+
+
+def test_all_ambiguous_dates_follow_the_declared_format():
+    parsed = parse_csv(_csv_with_dates('05/03/2024', declared='dd/MM/yyyy'))
+    assert parsed['vehicles'][0]['fillups'][0]['date'] == date(2024, 3, 5)
+    parsed = parse_csv(_csv_with_dates('05/03/2024'))
+    assert parsed['vehicles'][0]['fillups'][0]['date'] == date(2024, 5, 3)
+
+
+def test_mixed_date_orders_are_refused():
+    import pytest
+    with pytest.raises(AcarImportError):
+        parse_csv(_csv_with_dates('25/03/2024', '03/25/2024'))
+
+
+def test_decimal_comma_files_are_refused():
+    import pytest
+    for bad in (CSV.replace('"11.355"', '"11,355"'),
+                CSV.replace('"$6.299"', '"6,299"'),
+                CSV.replace('"$43.00"', '"43,50"'),
+                CSV.replace('"$1,695.00"', '"1.695,00"')):
+        assert bad != CSV
+        with pytest.raises(AcarImportError):
+            parse_csv(bad)
+
+
+def test_thousands_commas_and_points_still_parse():
+    from app.services.acar_import import _num
+    assert _num('$1,240.00') == 1240.0 and _num('175,369') == 175369.0
+    assert _num('6.299') == 6.299 and _num('-12.5') == -12.5 and _num('') is None

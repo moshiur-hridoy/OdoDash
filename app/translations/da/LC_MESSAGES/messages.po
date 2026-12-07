@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:07-0800\n"
+"POT-Creation-Date: 2026-12-07 11:39-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: da <LL@li.org>\n"
@@ -1518,30 +1518,38 @@ msgstr "Del opdateret"
 msgid "Part deleted successfully"
 msgstr "Del slettet"
 
-#: app/services/acar_import.py:203 app/services/acar_import.py:220
-#: app/services/acar_import.py:243 app/services/acar_import.py:245
-#: app/services/acar_import.py:269 app/services/acar_import.py:364
-#: app/services/acar_import.py:500
+#: app/services/acar_import.py:123
+msgid "The dates in this aCar file are not in one consistent order"
+msgstr "Datoerne i denne aCar-fil har ikke en ensartet rækkefølge"
+
+#: app/services/acar_import.py:153 app/services/acar_import.py:459
+msgid "This aCar file writes decimals with a comma, which is not supported"
+msgstr "Denne aCar-fil skriver decimaler med komma, hvilket ikke understøttes"
+
+#: app/services/acar_import.py:237 app/services/acar_import.py:254
+#: app/services/acar_import.py:277 app/services/acar_import.py:279
+#: app/services/acar_import.py:303 app/services/acar_import.py:401
+#: app/services/acar_import.py:549
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "Ikke en gyldig aCar-sikkerhedskopi (.abp)"
 
-#: app/services/acar_import.py:248
+#: app/services/acar_import.py:282
 msgid "The aCar file is too large to import"
 msgstr "aCar-filen er for stor til at importere"
 
-#: app/services/acar_import.py:412 app/services/acar_import.py:416
-#: app/services/acar_import.py:490
+#: app/services/acar_import.py:449 app/services/acar_import.py:453
+#: app/services/acar_import.py:539
 msgid "Not a valid aCar CSV export"
 msgstr "Ikke en gyldig aCar CSV-eksport"
 
-#: app/services/acar_import.py:425
+#: app/services/acar_import.py:474
 msgid ""
 "This CSV has two vehicles with the same name; import the .abp backup instead"
 msgstr ""
 "Denne CSV indeholder to køretøjer med samme navn; importér i stedet .abp-"
 "sikkerhedskopien"
 
-#: app/services/acar_import.py:609
+#: app/services/acar_import.py:658
 msgid ""
 "A vehicle with the same name tracks engine hours, so its distance records "
 "cannot be imported into it"

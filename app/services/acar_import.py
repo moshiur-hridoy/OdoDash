@@ -101,10 +101,31 @@ _FUEL_CATEGORIES = {
     'gas': 'lpg',
 }
 
-_DATE_FORMATS = (
-    '%m/%d/%Y - %H:%M', '%m/%d/%Y %I:%M %p', '%m/%d/%Y', '%d/%m/%Y - %H:%M',
-    '%Y-%m-%d %H:%M', '%Y-%m-%d',
-)
+_TIME_SUFFIXES = (' - %H:%M', ' %I:%M %p', ' %H:%M', '')
+_DATE_PREFIX = re.compile(r'^\s*(\d{1,2})/(\d{1,2})/\d{2,4}')
+
+
+def _date_order(samples, declared=None):
+    """Work out once per file whether dates are month-first ('mdy') or day-first.
+
+    A first number over 12 can only be a day, a second number over 12 only a
+    day too (so month-first); a file showing both is inconsistent and refused.
+    When every date is ambiguous the format aCar declares breaks the tie, and
+    failing that month-first, aCar's own default.
+    """
+    day_first = month_first = False
+    for text in samples:
+        m = _DATE_PREFIX.match(text or '')
+        if m:
+            day_first |= int(m.group(1)) > 12
+            month_first |= int(m.group(2)) > 12
+    if day_first and month_first:
+        raise AcarImportError(_('The dates in this aCar file are not in one consistent order'))
+    if day_first:
+        return 'dmy'
+    if month_first:
+        return 'mdy'
+    return 'dmy' if (declared or '').lower().startswith('dd') else 'mdy'
 
 
 class AcarImportError(Exception):
@@ -113,15 +134,26 @@ class AcarImportError(Exception):
 
 # -- small parsing helpers ---------------------------------------------------
 
+_POINT_DECIMAL = re.compile(r'^-?(\d{1,3}(,\d{3})+|\d*)(\.\d*)?$')
+
+
 def _num(value, default=None):
     """'$1,240.00' / '175,369' / '6.299' -> float. Blank or junk -> default."""
     if value is None:
         return default
-    text = re.sub(r'[^0-9.\-]', '', str(value).replace(',', ''))
-    if text in ('', '-', '.'):
+    text = re.sub(r'[^0-9.,\-]', '', str(value))
+    if text in ('', '-', '.', ','):
+        return default
+    # aCar writes a point for decimals and, at most, commas between groups of
+    # three digits ("1,240.00"). Anything else with a comma ("45,5", "1.240,00")
+    # is a decimal-comma locale, which would silently import as a number a
+    # hundred times too big, so refuse it rather than guess.
+    if not _POINT_DECIMAL.match(text):
+        if ',' in text:
+            raise AcarImportError(_('This aCar file writes decimals with a comma, which is not supported'))
         return default
     try:
-        return float(text)
+        return float(text.replace(',', ''))
     except ValueError:
         return default
 
@@ -130,18 +162,20 @@ def _bool(value):
     return str(value or '').strip().lower() in ('1', 'true', 'yes', 'y')
 
 
-def _date(value, time_part=None):
+def _date(value, time_part=None, order='mdy'):
     """Parse an aCar date (optionally with a separate time column) to a date."""
     text = (value or '').strip()
     if not text:
         return None
     if time_part:
         text = f'{text} {time_part.strip()}'
-    for fmt in _DATE_FORMATS:
-        try:
-            return datetime.strptime(text, fmt).date()
-        except ValueError:
-            continue
+    day_month = '%d/%m/%Y' if order == 'dmy' else '%m/%d/%Y'
+    for base in (day_month, '%Y-%m-%d'):
+        for suffix in _TIME_SUFFIXES:
+            try:
+                return datetime.strptime(text, base + suffix).date()
+            except ValueError:
+                continue
     return None
 
 
@@ -267,6 +301,9 @@ def parse_abp(fileobj):
     root = _xml(zf, 'vehicles.xml')
     if root.tag != 'vehicles':
         raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
+    order = _date_order(
+        [n.text for n in root.iter() if n.tag in ('date', 'purchase-date', 'selling-date')],
+        prefs.get('acar.date-format.compact'))
     for vnode in root.findall('vehicle'):
         v = _vehicle_dict(
             name=_xml_text(vnode, 'name'),
@@ -276,7 +313,7 @@ def parse_abp(fileobj):
             registration=_clean(_xml_text(vnode, 'license-plate')),
             vin=_clean(_xml_text(vnode, 'vin')),
             tank_capacity=_num(_xml_text(vnode, 'fuel-tank-capacity')),
-            purchase_date=_date(_xml_text(vnode, 'purchase-date')),
+            purchase_date=_date(_xml_text(vnode, 'purchase-date'), order=order),
             purchase_odometer=_num(_xml_text(vnode, 'purchase-odometer-reading')),
             body_style=_clean(_xml_text(vnode, 'body-style')),
             color=_clean(_xml_text(vnode, 'color')),
@@ -300,7 +337,7 @@ def parse_abp(fileobj):
             if cat:
                 v['fuel_categories'].append(cat)
             v['fillups'].append(dict(
-                date=_date(_xml_text(r, 'date')),
+                date=_date(_xml_text(r, 'date'), order=order),
                 odometer=_num(_xml_text(r, 'odometer-reading')),
                 volume=_num(_xml_text(r, 'volume')),
                 price=_num(_xml_text(r, 'price-per-volume-unit')),
@@ -323,7 +360,7 @@ def parse_abp(fileobj):
         for r in vnode.findall('service-records/service-record'):
             names = [service_names.get(s.get('id'), '') for s in r.findall('services/service')]
             v['services'].append(dict(
-                date=_date(_xml_text(r, 'date')),
+                date=_date(_xml_text(r, 'date'), order=order),
                 odometer=_num(_xml_text(r, 'odometer-reading')),
                 names=[n for n in names if n],
                 total=_num(_xml_text(r, 'total-cost')),
@@ -336,7 +373,7 @@ def parse_abp(fileobj):
         for r in vnode.findall('expense-records/expense-record'):
             names = [expense_names.get(s.get('id'), '') for s in r.findall('expenses/expense')]
             v['expenses'].append(dict(
-                date=_date(_xml_text(r, 'date')),
+                date=_date(_xml_text(r, 'date'), order=order),
                 odometer=_num(_xml_text(r, 'odometer-reading')),
                 names=[n for n in names if n],
                 total=_num(_xml_text(r, 'total-cost')),
@@ -367,7 +404,7 @@ def parse_abp(fileobj):
 
 # -- .csv (sectioned) --------------------------------------------------------
 
-_SECTIONS = ('Vehicles', 'Fill-Up Records', 'Service Records', 'Expense Records', 'Trip Records')
+_SECTIONS = ('Metadata', 'Vehicles', 'Fill-Up Records', 'Service Records', 'Expense Records', 'Trip Records')
 
 
 def _csv_sections(text):
@@ -415,6 +452,18 @@ def parse_csv(text):
         if rows and not columns <= set(rows[0]):
             raise AcarImportError(_('Not a valid aCar CSV export'))
 
+    for r in sections.get('Fill-Up Records', []):
+        # Volumes and unit prices are always small, so a comma in one is a decimal
+        # comma ("11,355" is not eleven thousand gallons), never a thousands mark.
+        if ',' in (r.get('Volume') or '') + (r.get('Price per Unit') or ''):
+            raise AcarImportError(_('This aCar file writes decimals with a comma, '
+                                    'which is not supported'))
+    samples = [r.get(col) for title in ('Vehicles', 'Fill-Up Records', 'Service Records',
+                                        'Expense Records')
+               for r in sections.get(title, []) for col in ('Date', 'Purchase Date')]
+    declared = next((r.get('Date Format') for r in sections.get('Metadata', [])), None)
+    order = _date_order(samples, declared)
+
     by_name = {}
     for r in sections.get('Vehicles', []):
         name = _csv_vehicle_key({'Vehicle': r.get('Name')})
@@ -430,7 +479,7 @@ def parse_csv(text):
             year=_num(r.get('Year')),
             registration=_clean(r.get('License Plate')), vin=_clean(r.get('VIN')),
             tank_capacity=_num(r.get('Fuel Tank Capacity')),
-            purchase_date=_date(r.get('Purchase Date')),
+            purchase_date=_date(r.get('Purchase Date'), order=order),
             purchase_odometer=_num(r.get('Purchase Odometer Reading')),
             body_style=_clean(r.get('Body Style')), color=_clean(r.get('Color')),
             engine=_clean(r.get('Engine Displacement')),
@@ -456,7 +505,7 @@ def parse_csv(text):
         if fuel_type:
             v['fuel_categories'].append(fuel_type)
         v['fillups'].append(dict(
-            date=_date(r.get('Date'), r.get('Time')),
+            date=_date(r.get('Date'), r.get('Time'), order=order),
             du=_distance_unit(r.get('Distance Unit')), vu=_volume_unit(r.get('Volume Unit')),
             odometer=_num(r.get('Odometer Reading')),
             volume=_num(r.get('Volume')), price=_num(r.get('Price per Unit')),
@@ -477,7 +526,7 @@ def parse_csv(text):
             distance_unit = distance_unit or _distance_unit(r.get('Distance Unit'))
             names = [n.strip() for n in (r.get('Services' if key == 'services' else 'Expenses') or '').split(',')]
             vehicle(r)[key].append(dict(
-                date=_date(r.get('Date'), r.get('Time')),
+                date=_date(r.get('Date'), r.get('Time'), order=order),
                 du=_distance_unit(r.get('Distance Unit')),
                 odometer=_num(r.get('Odometer Reading')),
                 names=[n for n in names if n],

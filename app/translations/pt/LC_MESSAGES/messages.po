@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: May 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 16:07-0800\n"
+"POT-Creation-Date: 2026-12-07 11:39-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: pt <LL@li.org>\n"
@@ -1527,30 +1527,39 @@ msgstr "Peça atualizada com sucesso"
 msgid "Part deleted successfully"
 msgstr "Peça excluída com sucesso"
 
-#: app/services/acar_import.py:203 app/services/acar_import.py:220
-#: app/services/acar_import.py:243 app/services/acar_import.py:245
-#: app/services/acar_import.py:269 app/services/acar_import.py:364
-#: app/services/acar_import.py:500
+#: app/services/acar_import.py:123
+msgid "The dates in this aCar file are not in one consistent order"
+msgstr "As datas deste arquivo do aCar não seguem uma ordem consistente"
+
+#: app/services/acar_import.py:153 app/services/acar_import.py:459
+msgid "This aCar file writes decimals with a comma, which is not supported"
+msgstr ""
+"Este arquivo do aCar escreve decimais com vírgula, o que não é compatível"
+
+#: app/services/acar_import.py:237 app/services/acar_import.py:254
+#: app/services/acar_import.py:277 app/services/acar_import.py:279
+#: app/services/acar_import.py:303 app/services/acar_import.py:401
+#: app/services/acar_import.py:549
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "Backup do aCar (.abp) inválido"
 
-#: app/services/acar_import.py:248
+#: app/services/acar_import.py:282
 msgid "The aCar file is too large to import"
 msgstr "O arquivo do aCar é grande demais para importar"
 
-#: app/services/acar_import.py:412 app/services/acar_import.py:416
-#: app/services/acar_import.py:490
+#: app/services/acar_import.py:449 app/services/acar_import.py:453
+#: app/services/acar_import.py:539
 msgid "Not a valid aCar CSV export"
 msgstr "Exportação CSV do aCar inválida"
 
-#: app/services/acar_import.py:425
+#: app/services/acar_import.py:474
 msgid ""
 "This CSV has two vehicles with the same name; import the .abp backup instead"
 msgstr ""
 "Este CSV tem dois veículos com o mesmo nome; importe o backup .abp em vez "
 "disso"
 
-#: app/services/acar_import.py:609
+#: app/services/acar_import.py:658
 msgid ""
 "A vehicle with the same name tracks engine hours, so its distance records "
 "cannot be imported into it"
