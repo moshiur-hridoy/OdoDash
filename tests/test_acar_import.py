@@ -251,3 +251,14 @@ def test_csv_with_same_named_vehicles_is_refused():
 def test_import_is_blocked_in_the_demo():
     from app.demo import BLOCKED_ENDPOINTS
     assert 'api.import_acar_data' in BLOCKED_ENDPOINTS
+
+
+def test_dtd_is_refused_in_any_encoding():
+    import pytest
+    doc = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE v [<!ENTITY a "x">]><vehicles><vehicle/></vehicles>'
+    for payload in (doc.encode('utf-16'), doc.replace('UTF-16', 'UTF-8').encode()):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('vehicles.xml', payload)
+        with pytest.raises(AcarImportError):
+            parse_abp(io.BytesIO(buf.getvalue()))

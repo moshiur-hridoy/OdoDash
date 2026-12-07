@@ -18,6 +18,7 @@ import io
 import re
 import threading
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 import zipfile
 from datetime import datetime
 
@@ -198,14 +199,24 @@ def _xml_text(node, tag):
     return (child.text or '').strip() if child is not None and child.text else ''
 
 
+def _refuse_dtd(*_args):
+    raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
+
+
 def _xml(zf, name):
-    """Parse one XML member of the backup, refusing DTDs (entity-expansion bombs)."""
+    """Parse one XML member of the backup, refusing any DTD.
+
+    A first pass with expat itself stops at a document type declaration (so
+    entity-expansion tricks never start), whatever encoding the file is
+    written in; a byte search for "<!DOCTYPE" would miss UTF-16, for one.
+    """
     data = zf.read(name)
-    if b'<!DOCTYPE' in data or b'<!ENTITY' in data:
-        raise AcarImportError(_('Not a valid aCar backup (.abp) file'))
+    guard = expat.ParserCreate()
+    guard.StartDoctypeDeclHandler = _refuse_dtd
     try:
+        guard.Parse(data, True)
         return ET.fromstring(data)
-    except ET.ParseError as exc:
+    except (expat.ExpatError, ET.ParseError) as exc:
         raise AcarImportError(_('Not a valid aCar backup (.abp) file')) from exc
 
 
