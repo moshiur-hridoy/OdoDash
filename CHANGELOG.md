@@ -14,6 +14,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
 - The monthly chart on the Timeline page counts entries dated the 1st in their own month, not the month before.
+- Editing a charging session on a vehicle that takes its odometer from Tessie keeps the session's own reading, instead of replacing it with today's.
 
 ## [0.55.1] - 2026-12-06
 

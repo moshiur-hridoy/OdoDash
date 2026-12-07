@@ -79,3 +79,15 @@ def test_charging_edit_keeps_a_vehicle_that_is_no_longer_electric(
 
     assert re.search(
         rf'<input type="radio" name="vehicle_id" value="{first.id}"[^>]*checked', page)
+
+
+@pytest.mark.parametrize('editing', [True, False])
+def test_charging_form_tells_the_script_whether_it_is_editing(
+        _db, auth_client, test_user, two_evs, editing):
+    """The Tessie autofill must only run on a new session."""
+    _record, url, _form = _saved(_db, test_user, _charging, two_evs[0])
+
+    page = auth_client.get(url if editing else '/charging/new').get_data(as_text=True)
+
+    assert f"var isEditing = {'true' if editing else 'false'};" in page
+    assert 'var tessie = !isEditing &&' in page
