@@ -10,6 +10,7 @@ from app.security import (
     validate_file_upload,
     admin_required,
     validate_webhook_url,
+    check_outbound_url,
 )
 
 
@@ -374,3 +375,43 @@ class TestWebhookHostResolution:
         with patch('app.security.socket.getaddrinfo', side_effect=socket.gaierror):
             ok, _ = validate_webhook_url('https://nowhere.example.com/x')
         assert ok is True
+
+
+# ---------------------------------------------------------------------------
+# check_outbound_url: what a notification may reach
+# ---------------------------------------------------------------------------
+
+class TestCheckOutboundUrl:
+    @pytest.mark.parametrize('url', [
+        'http://169.254.169.254/latest/meta-data/',   # cloud metadata
+        'http://127.0.0.1:8080/x',
+        'http://[::1]/x',
+        'http://[::ffff:127.0.0.1]/x',
+        'http://0.0.0.0/x',
+    ])
+    def test_this_server_and_link_local_are_refused_even_on_a_home_network(self, url):
+        assert check_outbound_url(url, allow_lan=True)[0] is False
+
+    @pytest.mark.parametrize('url', ['ftp://example.com/x', 'file:///etc/passwd', 'http:///x'])
+    def test_only_http_and_https_with_a_host(self, url):
+        assert check_outbound_url(url, allow_lan=True)[0] is False
+
+    def test_a_private_address_is_allowed_for_a_self_hosted_server(self):
+        assert check_outbound_url('http://192.168.1.20:8080/topic', allow_lan=True) == (True, None)
+
+    def test_a_private_address_is_refused_by_default(self):
+        ok, error = check_outbound_url('http://192.168.1.20/hook')
+        assert ok is False and 'private' in error
+
+    def test_a_name_is_resolved_and_each_address_checked(self):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('93.184.216.34', '169.254.169.254')):
+            assert check_outbound_url('https://ntfy.example.com/t', allow_lan=True)[0] is False
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=_resolving_to('10.0.0.8')):
+            assert check_outbound_url('https://ntfy.lan/t', allow_lan=True)[0] is True
+
+    def test_a_name_that_does_not_resolve_is_left_to_the_request(self):
+        import socket
+        with patch('app.security.socket.getaddrinfo', side_effect=socket.gaierror):
+            assert check_outbound_url('https://nowhere.example/t', allow_lan=True)[0] is True

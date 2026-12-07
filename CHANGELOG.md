@@ -10,6 +10,12 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Security
+
+- Notifications no longer reach this server or a link-local address, including the cloud metadata address, and a redirect is checked the same way as the first request. A webhook address is now resolved before sending, so a public-looking name that points to a private address is refused. An ntfy server on your home network (for example `http://192.168.1.20`) still works; one on `localhost` does not, because `localhost` inside the container is the container itself.
+- A crafted import file with thousands of unmatched brackets could keep the server busy for a long time. The Clarkson import now handles it at once. A row whose value contains a bracket, such as `Golf (Mk7)`, is skipped instead of being imported cut short.
+- The Home Assistant fuel endpoint and the update check no longer return raw error text to the caller; the details go to the server log.
+
 ### Fixed
 
 - Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.

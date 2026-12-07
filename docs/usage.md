@@ -142,9 +142,9 @@ Save your favorite stations:
 ## Notifications
 Configure your preferred notification method:
 - **Email**: SMTP server configuration (admin)
-- **ntfy**: Free push notifications via ntfy.sh or self-hosted
+- **ntfy**: Free push notifications via ntfy.sh or self-hosted. A server on your home network (for example `http://192.168.1.20`) works; `localhost` and link-local addresses are refused
 - **Pushover**: iOS/Android push notifications
-- **Webhook**: HTTP POST for Home Assistant, Discord, Slack, etc.
+- **Webhook**: HTTP POST for Home Assistant, Discord, Slack, etc. The address must be a public one: private and local addresses are refused
 
 ## Scheduled Backups
 An administrator can have backups made automatically under **Settings → Import /

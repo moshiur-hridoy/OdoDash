@@ -144,6 +144,57 @@ def _resolves_to_blocked_address(hostname):
     return False
 
 
+def _always_blocked_address(ip):
+    """Addresses no notification should ever reach, even from a home network.
+
+    Loopback is the server itself, link-local holds the cloud metadata service
+    (169.254.169.254) and the rest are not real destinations.
+    """
+    mapped = getattr(ip, 'ipv4_mapped', None)
+    if mapped is not None:
+        ip = mapped
+    return ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast
+
+
+def check_outbound_url(url, allow_lan=False):
+    """Decide whether the server may send a notification to ``url``.
+
+    Returns ``(ok, error)``. With ``allow_lan`` a private network address such
+    as 192.168.1.20 is fine, which a self-hosted ntfy server needs; loopback,
+    link-local and similar addresses are always refused. The name is resolved
+    and every address it gives is checked. A name that does not resolve is left
+    to the request, which will fail.
+    """
+    try:
+        parsed = urlparse(url)
+        hostname = parsed.hostname
+    except ValueError:
+        return False, "Invalid URL"
+    if parsed.scheme not in ('http', 'https') or not hostname:
+        return False, "URL must start with http:// or https://"
+
+    try:
+        addresses = [ipaddress.ip_address(hostname)]
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(hostname, None)
+        except (socket.gaierror, UnicodeError, OSError):
+            return True, None
+        addresses = []
+        for info in infos:
+            try:
+                addresses.append(ipaddress.ip_address(info[4][0].split('%')[0]))
+            except ValueError:
+                continue
+
+    for ip in addresses:
+        if _always_blocked_address(ip):
+            return False, "URL cannot point to this server or to a link-local address"
+        if not allow_lan and _is_blocked_address(ip):
+            return False, "URL cannot point to private or reserved IP addresses"
+    return True, None
+
+
 def validate_webhook_url(url):
     """
     Validate a webhook URL to prevent SSRF attacks.

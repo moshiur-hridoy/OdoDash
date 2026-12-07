@@ -3,10 +3,33 @@ import smtplib
 import json
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from urllib.request import urlopen, Request
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import URLError, HTTPError
 from app.models import AppSettings
+from app.security import check_outbound_url
 from app.utils import utcnow
+
+
+class _CheckedRedirects(HTTPRedirectHandler):
+    """Follow a redirect only if its target passes the same check as the request."""
+
+    def __init__(self, allow_lan):
+        self.allow_lan = allow_lan
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        ok, error = check_outbound_url(newurl, self.allow_lan)
+        if not ok:
+            raise URLError(f'Redirect refused: {error}')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def urlopen(req, timeout=10, allow_lan=False):
+    """Open ``req``, refusing this server, link-local addresses and, unless
+    ``allow_lan``, private networks, at the start and on every redirect."""
+    ok, error = check_outbound_url(req.full_url, allow_lan)
+    if not ok:
+        raise URLError(error)
+    return build_opener(_CheckedRedirects(allow_lan)).open(req, timeout=timeout)
 
 
 class NotificationService:
@@ -121,7 +144,8 @@ class NotificationService:
             if token:
                 headers['Authorization'] = f'Bearer {token}'
             req = Request(url, data=data, headers=headers)
-            with urlopen(req, timeout=10) as response:
+            # A self-hosted ntfy server is usually on the home network.
+            with urlopen(req, timeout=10, allow_lan=True) as response:
                 return True, None
         except HTTPError as e:
             return False, f"HTTP {e.code}: {e.reason}"

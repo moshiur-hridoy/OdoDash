@@ -1,7 +1,11 @@
 """Tests for the notification service (ntfy auth behaviour, #90)."""
 from unittest.mock import patch
 
-from app.services.notifications import NotificationService
+from urllib.error import URLError
+
+import pytest
+
+from app.services.notifications import NotificationService, _CheckedRedirects
 
 
 class TestSendNtfy:
@@ -95,3 +99,34 @@ class TestSendWebhook:
                 'https://hooks.example.com/x', {'a': 1})
         assert success is True
         mock_open.assert_called_once()
+
+
+class TestOutboundChecks:
+    def test_ntfy_will_not_call_the_cloud_metadata_address(self, app):
+        with patch('app.services.notifications.build_opener') as opener:
+            success, error = NotificationService.send_ntfy(
+                'http://169.254.169.254/latest/meta-data/', 'T', 'M')
+        assert success is False
+        opener.assert_not_called()
+
+    def test_ntfy_will_not_call_this_server(self, app):
+        with patch('app.services.notifications.build_opener') as opener:
+            success, _ = NotificationService.send_ntfy('http://127.0.0.1:5050/x', 'T', 'M')
+        assert success is False
+        opener.assert_not_called()
+
+    def test_ntfy_on_the_home_network_still_works(self, app):
+        with patch('app.services.notifications.build_opener') as opener:
+            opener.return_value.open.return_value.__enter__.return_value = object()
+            success, error = NotificationService.send_ntfy('http://192.168.1.20/topic', 'T', 'M')
+        assert success is True and error is None
+
+    def test_a_redirect_to_the_metadata_address_is_refused(self):
+        handler = _CheckedRedirects(allow_lan=True)
+        with pytest.raises(URLError):
+            handler.redirect_request(None, None, 302, 'Found', {}, 'http://169.254.169.254/x')
+
+    def test_a_redirect_to_a_private_address_is_refused_for_a_webhook_only(self):
+        with pytest.raises(URLError):
+            _CheckedRedirects(allow_lan=False).redirect_request(
+                None, None, 302, 'Found', {}, 'http://192.168.1.5/x')
