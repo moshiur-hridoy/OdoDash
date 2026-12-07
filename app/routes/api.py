@@ -2659,16 +2659,16 @@ def import_clarkson():
         import re
 
         # Find Vehicles INSERT statements
-        vehicle_pattern = r"INSERT INTO [`']?Vehicles[`']?\s+(?:VALUES\s*)?\(([^)]+)\)"
+        vehicle_pattern = r"INSERT INTO [`']?Vehicles[`']?\s+(?:VALUES\s*)?\(([^()]{1,4000})\)"
         vehicle_matches = re.findall(vehicle_pattern, content, re.IGNORECASE)
 
         # Also try multi-value inserts
-        vehicle_multi_pattern = r"INSERT INTO [`']?Vehicles[`']?[^;]*VALUES\s*((?:\([^)]+\)\s*,?\s*)+)"
+        vehicle_multi_pattern = r"INSERT INTO [`']?Vehicles[`']?[^;]{0,2000}VALUES\s*((?:\([^()]{1,4000}\)\s*(?:,\s*)?)+)"
         vehicle_multi_matches = re.findall(vehicle_multi_pattern, content, re.IGNORECASE)
 
         for match in vehicle_multi_matches:
             # Extract individual value tuples
-            tuples = re.findall(r'\(([^)]+)\)', match)
+            tuples = re.findall(r'\(([^()]{1,4000})\)', match)
             vehicle_matches.extend(tuples)
 
         for values_str in vehicle_matches:
@@ -2710,14 +2710,14 @@ def import_clarkson():
 
         # Find Fuel INSERT statements — table may be named `Fuel` or `Fuelups`
         # Clarkson format: INSERT INTO `Fuel` VALUES (id, vehicleId, fuelAmount, fuelUnitCost, totalCost, odometerReading, dateTime, fullTank, missedFillUp, userId, fuelUnit, location, lat, lng)
-        fuel_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?\s+(?:VALUES\s*)?\(([^)]+)\)"
+        fuel_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?\s+(?:VALUES\s*)?\(([^()]{1,4000})\)"
         fuel_matches = re.findall(fuel_pattern, content, re.IGNORECASE)
 
-        fuel_multi_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?[^;]*VALUES\s*((?:\([^)]+\)\s*,?\s*)+)"
+        fuel_multi_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?[^;]{0,2000}VALUES\s*((?:\([^()]{1,4000}\)\s*(?:,\s*)?)+)"
         fuel_multi_matches = re.findall(fuel_multi_pattern, content, re.IGNORECASE)
 
         for match in fuel_multi_matches:
-            tuples = re.findall(r'\(([^)]+)\)', match)
+            tuples = re.findall(r'\(([^()]{1,4000})\)', match)
             fuel_matches.extend(tuples)
 
         for values_str in fuel_matches:

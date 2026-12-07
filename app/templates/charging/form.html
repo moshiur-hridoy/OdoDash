@@ -137,6 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var odometer = document.getElementById('odometer');
     var kwh = document.getElementById('kwh_added');
     var rate = document.getElementById('cost_per_kwh');
+    var isEditing = {{ 'true' if session else 'false' }};
 
     // kWh x price fills in the total; typing a total yourself wins.
     function calculateTotalCost() {
@@ -153,7 +154,8 @@ document.addEventListener('DOMContentLoaded', function () {
         // Electric plant is metered in engine hours like any other machine, so
         // the field is labelled from the vehicle rather than the account (#324).
         if (v.dataset.readingLabel) document.getElementById('odometer-reading-label').textContent = v.dataset.readingLabel;
-        var tessie = v.dataset.usesTessie === 'true' && v.dataset.tessieOdometer;
+        // Tessie only knows today's reading, so a past session keeps its own.
+        var tessie = !isEditing && v.dataset.usesTessie === 'true' && v.dataset.tessieOdometer;
         document.getElementById('tessie-odometer-badge').hidden = !tessie;
         document.getElementById('tessie-odometer-note').hidden = !tessie;
         odometer.readOnly = !!tessie;

@@ -14,6 +14,18 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - aCar import. Settings → Integrations → aCar accepts a full aCar backup (`.abp`) or a CSV export and brings in vehicles, fill-ups, services and expenses, plus vehicle parts, service reminders and vehicle details (body style, colour, engine, insurance policy, purchase price) from a backup. Payment type, fuel grade, locations and tags go into each record's notes. Volumes and odometer readings are converted to your unit settings, and importing the same file again skips what is already there. Trips are not imported yet. The existing Fuelly importer does not read aCar files, since aCar's columns differ from Fuelly's.
 
+### Security
+
+- Notifications no longer reach this server or a link-local address, including the cloud metadata address, and a redirect is checked the same way as the first request. A webhook address is now resolved before sending, so a public-looking name that points to a private address is refused. An ntfy server on your home network (for example `http://192.168.1.20`) still works; one on `localhost` does not, because `localhost` inside the container is the container itself.
+- A crafted import file with thousands of unmatched brackets could keep the server busy for a long time. The Clarkson import now handles it at once. A row whose value contains a bracket, such as `Golf (Mk7)`, is skipped instead of being imported cut short.
+- The Home Assistant fuel endpoint and the update check no longer return raw error text to the caller; the details go to the server log.
+
+### Fixed
+
+- Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
+- The monthly chart on the Timeline page counts entries dated the 1st in their own month, not the month before.
+- Editing a charging session on a vehicle that takes its odometer from Tessie keeps the session's own reading, instead of replacing it with today's.
+
 ## [0.55.1] - 2026-12-06
 
 ### Security

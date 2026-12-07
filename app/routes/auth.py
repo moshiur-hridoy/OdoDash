@@ -870,5 +870,6 @@ def check_updates():
             })
         else:
             return jsonify({'success': False, 'error': 'Could not fetch release info'})
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)})
+    except Exception:
+        current_app.logger.warning('Update check failed', exc_info=True)
+        return jsonify({'success': False, 'error': 'Could not fetch release info'})
