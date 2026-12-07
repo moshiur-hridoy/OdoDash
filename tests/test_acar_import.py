@@ -262,3 +262,15 @@ def test_dtd_is_refused_in_any_encoding():
             z.writestr('vehicles.xml', payload)
         with pytest.raises(AcarImportError):
             parse_abp(io.BytesIO(buf.getvalue()))
+
+
+def test_refuses_to_import_into_an_hours_tracked_vehicle(app, test_user):
+    import pytest
+    db.session.add(Vehicle(owner_id=test_user.id, name='Lotus', vehicle_type='car',
+                           tracking_unit='hours', vin='V1'))
+    db.session.commit()
+    parsed = parse_abp(io.BytesIO(make_abp()))
+    with app.test_request_context(), pytest.raises(AcarImportError):
+        import_acar(parsed, test_user)
+    db.session.rollback()
+    assert FuelLog.query.count() == 0

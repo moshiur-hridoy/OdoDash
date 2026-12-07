@@ -603,6 +603,12 @@ def _import_acar(parsed, user):
                     v['purchase_odometer'], src_dist, vehicle.get_effective_odometer_unit())
             stats['vehicles'] += 1
 
+        if vehicle.tracks_hours():
+            # Readings and service intervals would be read as engine hours.
+            raise AcarImportError(_(
+                'A vehicle with the same name tracks engine hours, so its '
+                'distance records cannot be imported into it'))
+
         odo_unit = vehicle.get_effective_odometer_unit()
 
         def odo(value, unit=None):

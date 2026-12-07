@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 15:51-0800\n"
+"POT-Creation-Date: 2026-12-06 16:07-0800\n"
 "PO-Revision-Date: 2026-03-14 20:56+0000\n"
 "Last-Translator: ewilly\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -1533,28 +1533,36 @@ msgstr "Pièce mise à jour avec succès"
 msgid "Part deleted successfully"
 msgstr "Pièce supprimée avec succès"
 
-#: app/services/acar_import.py:205 app/services/acar_import.py:209
-#: app/services/acar_import.py:232 app/services/acar_import.py:234
-#: app/services/acar_import.py:258 app/services/acar_import.py:353
-#: app/services/acar_import.py:489
+#: app/services/acar_import.py:203 app/services/acar_import.py:220
+#: app/services/acar_import.py:243 app/services/acar_import.py:245
+#: app/services/acar_import.py:269 app/services/acar_import.py:364
+#: app/services/acar_import.py:500
 msgid "Not a valid aCar backup (.abp) file"
 msgstr "Sauvegarde aCar (.abp) non valide"
 
-#: app/services/acar_import.py:237
+#: app/services/acar_import.py:248
 msgid "The aCar file is too large to import"
 msgstr "Le fichier aCar est trop volumineux pour être importé"
 
-#: app/services/acar_import.py:401 app/services/acar_import.py:405
-#: app/services/acar_import.py:479
+#: app/services/acar_import.py:412 app/services/acar_import.py:416
+#: app/services/acar_import.py:490
 msgid "Not a valid aCar CSV export"
 msgstr "Export CSV aCar non valide"
 
-#: app/services/acar_import.py:414
+#: app/services/acar_import.py:425
 msgid ""
 "This CSV has two vehicles with the same name; import the .abp backup instead"
 msgstr ""
 "Ce CSV contient deux véhicules portant le même nom ; importez plutôt la "
 "sauvegarde .abp"
+
+#: app/services/acar_import.py:609
+msgid ""
+"A vehicle with the same name tracks engine hours, so its distance records "
+"cannot be imported into it"
+msgstr ""
+"Un véhicule du même nom suit les heures moteur ; ses relevés de distance ne "
+"peuvent donc pas y être importés"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
