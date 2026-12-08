@@ -34,8 +34,9 @@ def _settings_source():
     return '\n'.join(parts)
 
 
-def _reminder_row_source():
-    return _read(TEMPLATES_DIR, 'reminders', '_reminder_row.html')
+def _reminder_due_source():
+    # The reminder row, dashboard and vehicle page share these captions.
+    return _read(TEMPLATES_DIR, 'reminders', '_due.html')
 
 
 def _main_routes_source():
@@ -146,28 +147,18 @@ class TestReminderDueDateUsesGettext:
     'In N days' all skip gettext() entirely (#340)."""
 
     def test_in_n_days_uses_gettext(self):
-        source = _reminder_row_source()
-        assert '_(' in source, "reminders/_reminder_row.html has no gettext calls at all"
-        caption = re.search(
-            r'days_until_due\(\) == 1 -?%\}(.*?)\{%-? endif -?%\}',
-            source, re.DOTALL)
-        assert caption is not None, (
-            "the reminder due-date caption not found — has it moved?"
-        )
-        match = re.search(r'\{%-? else -?%\}(.*)', caption.group(1), re.DOTALL)
-        assert match is not None
-        assert '_(' in match.group(1), (
-            "the 'In {{ reminder.days_until_due() }} days' caption is a "
-            "bare literal, so it never translates (#340)"
+        source = _reminder_due_source()
+        assert re.search(r"_\(\s*['\"]In %\(num\)d days['\"]", source), (
+            "the 'In N days' caption is a bare literal, so it never translates (#340)"
         )
 
     def test_due_today_and_tomorrow_use_gettext(self):
-        source = _reminder_row_source()
+        source = _reminder_due_source()
         assert re.search(r"_\(\s*['\"]Due today['\"]\s*\)", source), (
-            "'Due today' is a bare literal in the reminder row (#340)"
+            "'Due today' is a bare literal in the reminder caption (#340)"
         )
         assert re.search(r"_\(\s*['\"]Due tomorrow['\"]\s*\)", source), (
-            "'Due tomorrow' is a bare literal in the reminder row (#340)"
+            "'Due tomorrow' is a bare literal in the reminder caption (#340)"
         )
 
 

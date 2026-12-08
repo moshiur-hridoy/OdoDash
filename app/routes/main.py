@@ -166,12 +166,15 @@ def dashboard():
             Reminder.vehicle_id.in_(vehicle_ids),
             Reminder.is_completed.is_(False)
         ).order_by(Reminder.due_date).all()
+        # Most pressing first: an odometer reminder has no date to sort by.
+        urgency = {r.id: r.urgency_days() for r in open_reminders}
+        open_reminders.sort(key=lambda r: urgency[r.id])
         open_reminders_total = len(open_reminders)
-        attention_due = [r for r in open_reminders if r.days_until_due() <= ATTENTION_DAYS]
+        attention_due = [r for r in open_reminders if urgency[r.id] <= ATTENTION_DAYS]
         dashboard_reminders_total = len(attention_due)
         dashboard_reminders = attention_due[:ATTENTION_SHOWN]
         for reminder in open_reminders:
-            soonest_due.setdefault(reminder.vehicle_id, reminder.days_until_due())
+            soonest_due.setdefault(reminder.vehicle_id, urgency[reminder.id])
         dashboard_notes = Note.query.filter(
             Note.vehicle_id.in_(vehicle_ids)
         ).order_by(Note.date.desc(), Note.id.desc()).limit(5).all()

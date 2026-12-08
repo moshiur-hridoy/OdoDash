@@ -212,7 +212,8 @@ class NotificationService:
                 'reminder_id': reminder.id,
                 'reminder_title': reminder.title,
                 'vehicle_name': reminder.vehicle.name if reminder.vehicle else None,
-                'due_date': reminder.due_date.isoformat() if reminder.due_date else None,
+                'due_date': reminder.due_date.isoformat() if reminder.due_date and reminder.has_date() else None,
+                'due_odometer': reminder.due_odometer,
                 'reminder_type': reminder.reminder_type,
             })
 
@@ -223,7 +224,7 @@ class NotificationService:
                 <h2 style="color: #0284c7;">{title}</h2>
                 <p>{message}</p>
                 {"<p><strong>Vehicle:</strong> " + reminder.vehicle.name + "</p>" if reminder and reminder.vehicle else ""}
-                {"<p><strong>Due Date:</strong> " + reminder.due_date.strftime('%B %d, %Y') + "</p>" if reminder and reminder.due_date else ""}
+                {"<p><strong>Due Date:</strong> " + reminder.due_date.strftime('%B %d, %Y') + "</p>" if reminder and reminder.due_date and reminder.has_date() else ""}
                 <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;">
                 <p style="color: #6b7280; font-size: 12px;">This notification was sent by OdoDash.</p>
             </body>

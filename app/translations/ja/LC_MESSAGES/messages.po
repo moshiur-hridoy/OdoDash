@@ -6504,16 +6504,6 @@ msgstr "今後の整備予定"
 msgid "Upcoming Reminders"
 msgstr "今後のリマインダー"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s日の期限超過"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "%(days)s日後"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLAステータス"
@@ -6692,3 +6682,23 @@ msgstr "消費トレンドを表示するデータが不足しています。満
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "まだ燃料価格が記録されていません。"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "残り %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s 超過"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "%(reading)s %(unit)s で期限"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "事前通知する距離"
+

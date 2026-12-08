@@ -362,7 +362,8 @@ def _collect_alerts(vehicles):
                 'vehicle_id': reminder.vehicle_id,
                 'title': reminder.title,
                 'status': 'overdue',
-                'due_date': reminder.due_date.isoformat() if reminder.due_date else None
+                'due_date': reminder.due_date.isoformat() if reminder.due_date and reminder.has_date() else None,
+                'due_odometer': reminder.due_odometer
             })
         elif reminder.is_upcoming(reminder.notify_days_before or 7):
             alerts.append({
@@ -371,7 +372,8 @@ def _collect_alerts(vehicles):
                 'vehicle_id': reminder.vehicle_id,
                 'title': reminder.title,
                 'status': 'upcoming',
-                'due_date': reminder.due_date.isoformat() if reminder.due_date else None
+                'due_date': reminder.due_date.isoformat() if reminder.due_date and reminder.has_date() else None,
+                'due_odometer': reminder.due_odometer
             })
 
     return alerts

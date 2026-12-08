@@ -12,6 +12,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Added
 
+- Maintenance items have a "Remind Distance Before" setting. A reminder raised by the odometer shows the reading it is due at and how far is left, and becomes overdue when you pass it, not when a date goes by.
 - Switching a feature off in Settings now hides it throughout the app, including
   the menu, dashboard, vehicle page and quick-add. Your saved records are kept.
 
@@ -23,6 +24,8 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Fixed
 
+- "Automatically create reminder when due" on maintenance items now creates a reminder, by date or by odometer. Before, the box was saved but nothing happened. **After upgrading, every item already inside its window gets a reminder on the next hourly check**, so you may see several at once.
+- The vehicle page marks maintenance as overdue or due soon by odometer too, not only by date.
 - Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
 - The monthly chart on the Timeline page counts entries dated the 1st in their own month, not the month before.
 - Editing a charging session on a vehicle that takes its odometer from Tessie keeps the session's own reading, instead of replacing it with today's.

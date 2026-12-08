@@ -6689,16 +6689,6 @@ msgstr "Kommende vedlikehold"
 msgid "Upcoming Reminders"
 msgstr "Kommende påminnelser"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s dager forsinket"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "Om %(days)s dager"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLA-status"
@@ -6887,3 +6877,23 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Ingen drivstoffpriser registrert ennå."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "%(reading)s %(unit)s igjen"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s over"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Forfaller ved %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Påminn før (avstand)"
+

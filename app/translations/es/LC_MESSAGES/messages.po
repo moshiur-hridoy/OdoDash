@@ -6742,16 +6742,6 @@ msgstr "Próximo mantenimiento"
 msgid "Upcoming Reminders"
 msgstr "Próximos recordatorios"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s días de retraso"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "En %(days)s días"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "Estado DVLA"
@@ -6939,3 +6929,23 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Aún no se han registrado precios de combustible."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "quedan %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s de más"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Vence a los %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Distancia de aviso previo"
+

@@ -9,6 +9,7 @@
 {% endblock %}
 
 {% block content %}
+{% from 'reminders/_due.html' import due_status %}
 {% set currency = current_user.currency %}
 {% set hour = today.hour %}
 <div class="ds dashboard">
@@ -89,11 +90,8 @@
                 {% if dashboard_reminders %}
                 <ul class="ds-attention-list">
                     {% for reminder in dashboard_reminders %}
-                    {% set days = reminder.days_until_due() %}
-                    {% if days < 0 %}{% set due = _('%(num)d days overdue', num=days|abs) %}
-                    {% elif days == 0 %}{% set due = _('Due today') %}
-                    {% elif days == 1 %}{% set due = _('Due tomorrow') %}
-                    {% else %}{% set due = _('In %(num)d days', num=days) %}{% endif %}
+                    {% set days = reminder.urgency_days() %}
+                    {% set due = due_status(reminder) %}
                     {{ attention(reminder.title, reminder.vehicle.name ~ ' · ' ~ due,
                                  'danger' if days < 0 else ('warning' if days <= 7 else 'neutral'),
                                  'alert' if days < 0 else 'calendar') }}

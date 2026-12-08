@@ -6733,16 +6733,6 @@ msgstr "Aankomend onderhoud"
 msgid "Upcoming Reminders"
 msgstr "Aankomende herinneringen"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s dagen te laat"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "Over %(days)s dagen"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLA-status"
@@ -6931,3 +6921,23 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Nog geen brandstofprijzen geregistreerd."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "nog %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s overschreden"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Vervalt bij %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Afstand vooraf herinneren"
+

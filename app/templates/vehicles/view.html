@@ -9,6 +9,7 @@
 {% endblock %}
 
 {% block content %}
+{% from 'reminders/_due.html' import due_heading, due_status %}
 {% set currency = current_user.currency %}
 {% set unit = vehicle.get_reading_unit() %}
 {% set reading = vehicle.get_last_odometer(vehicle.get_effective_odometer_unit()) %}
@@ -295,9 +296,11 @@
                 <a class="ds-card__action" href="{{ url_for('maintenance.index') }}?vehicle_id={{ vehicle.id }}">{{ _('View all') }}</a>
             </header>
             <ul class="vp-alert-list">
+                {% set current_reading = vehicle.get_last_odometer() %}
                 {% for schedule in visible_maintenance[:5] %}
-                {% set is_overdue = schedule.next_due_date and schedule.next_due_date < today %}
-                {% set is_due_soon = schedule.next_due_date and not is_overdue and (schedule.next_due_date - today).days <= 30 %}
+                {% set past_reading = schedule.next_due_odometer and current_reading and current_reading >= schedule.next_due_odometer %}
+                {% set is_overdue = (schedule.next_due_date and schedule.next_due_date < today) or past_reading %}
+                {% set is_due_soon = not is_overdue and schedule.is_due_soon(current_reading, days=30) %}
                 <li class="vp-alert{% if is_overdue %} vp-alert--danger{% elif is_due_soon %} vp-alert--warning{% endif %}">
                     <span class="vp-alert__dot" aria-hidden="true"></span>
                     <div class="vp-alert__body">
@@ -329,18 +332,13 @@
             </header>
             <ul class="vp-alert-list">
                 {% for reminder in visible_reminders[:5] %}
-                {% set days = reminder.days_until_due() %}
                 <li class="vp-alert{% if reminder.is_overdue() %} vp-alert--danger{% elif reminder.is_upcoming(7) %} vp-alert--warning{% endif %}">
                     <span class="vp-alert__dot" aria-hidden="true"></span>
                     <div class="vp-alert__body">
                         <p class="vp-alert__title">{{ reminder.title }}</p>
                         <p class="vp-alert__meta">
                             {{ dict(reminder_types)[reminder.reminder_type] if reminder.reminder_type in dict(reminder_types) else reminder.reminder_type|capitalize }}
-                            · {{ reminder.due_date|format_date }} ·
-                            {% if reminder.is_overdue() %}{{ _('%(days)s days overdue', days=days|abs) }}
-                            {% elif days == 0 %}{{ _('Due today') }}
-                            {% elif days == 1 %}{{ _('Due tomorrow') }}
-                            {% else %}{{ _('In %(days)s days', days=days) }}{% endif %}
+                            · {{ due_heading(reminder) }} · {{ due_status(reminder) }}
                         </p>
                     </div>
                     {% if can_write('reminders') %}

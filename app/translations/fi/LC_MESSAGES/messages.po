@@ -6696,16 +6696,6 @@ msgstr "Tulevat huollot"
 msgid "Upcoming Reminders"
 msgstr "Tulevat muistutukset"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s päivää myöhässä"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "%(days)s päivän kuluttua"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLA-tila"
@@ -6892,3 +6882,23 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Polttoaineen hintoja ei ole vielä kirjattu."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "%(reading)s %(unit)s jäljellä"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s yli"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Erääntyy kohdassa %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Muistuta ennen (matka)"
+

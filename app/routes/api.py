@@ -1794,7 +1794,7 @@ def export_csv():
         writer.writerow([
             'id', 'vehicle_id', 'vehicle_name', 'title', 'description', 'reminder_type',
             'due_date', 'recurrence', 'recurrence_interval', 'notify_days_before',
-            'is_completed', 'completed_at', 'created_at'
+            'is_completed', 'completed_at', 'created_at', 'due_odometer'
         ])
         for vehicle in current_user.get_all_vehicles():
             for reminder in vehicle.reminders.all():
@@ -1805,7 +1805,8 @@ def export_csv():
                     reminder.recurrence, reminder.recurrence_interval, reminder.notify_days_before,
                     reminder.is_completed,
                     reminder.completed_at.isoformat() if reminder.completed_at else '',
-                    reminder.created_at.isoformat() if reminder.created_at else ''
+                    reminder.created_at.isoformat() if reminder.created_at else '',
+                    reminder.due_odometer if reminder.due_odometer is not None else ''
                 ])
         zip_file.writestr('reminders.csv', reminders_csv.getvalue())
 
@@ -2115,6 +2116,8 @@ def export_json():
                 'notification_sent': reminder.notification_sent,
                 'is_completed': reminder.is_completed,
                 'completed_at': reminder.completed_at.isoformat() if reminder.completed_at else None,
+                'due_odometer': reminder.due_odometer,
+                'due_by_date': reminder.due_by_date,
                 'created_at': reminder.created_at.isoformat() if reminder.created_at else None
             })
 
@@ -2136,6 +2139,7 @@ def export_json():
                 'auto_remind': schedule.auto_remind,
                 'remind_days_before': schedule.remind_days_before,
                 'remind_miles_before': schedule.remind_miles_before,
+                'reminded_key': schedule.reminded_key,
                 'is_active': schedule.is_active,
                 'created_at': schedule.created_at.isoformat() if schedule.created_at else None
             })

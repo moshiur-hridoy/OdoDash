@@ -11,6 +11,7 @@ from app.utils import parse_decimal
 from app.models import (Vehicle, Expense, Attachment, MaintenanceSchedule, Reminder,
                         EXPENSE_CATEGORIES, MAINTENANCE_GROUPS, MAINTENANCE_PART_TYPES)
 from app.routes.reminders import complete_reminder
+from app.services.maintenance_reminders import sync_schedule
 from app.routes.log_helpers import move_to_posted_vehicle
 from app.security import get_safe_redirect_url
 from app.services.uploads import remove_unused_upload
@@ -300,6 +301,7 @@ def new():
                     expense.odometer or vehicle.get_last_odometer()
                 )
                 schedule.calculate_next_due()
+                sync_schedule(schedule)
 
         # Optionally complete the reminder this expense was logged for
         # (#296), rolling a recurring reminder on to its next occurrence.

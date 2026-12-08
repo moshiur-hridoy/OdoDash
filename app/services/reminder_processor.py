@@ -3,6 +3,7 @@ import logging
 from datetime import date, timedelta
 from app import db
 from app.models import Reminder, User
+from app.services.maintenance_reminders import sync_all
 from app.services.notifications import NotificationService
 
 logger = logging.getLogger(__name__)
@@ -18,6 +19,10 @@ def process_due_reminders():
         dict with counts of processed/sent/failed notifications
     """
     stats = {'checked': 0, 'sent': 0, 'failed': 0, 'skipped': 0, 'errors': []}
+
+    # Maintenance that has come due since the last run gets its reminder first,
+    # so it can be notified in this one.
+    sync_all()
 
     # Get all active (not completed) reminders
     reminders = Reminder.query.filter_by(
@@ -46,12 +51,17 @@ def process_due_reminders():
             stats['skipped'] += 1
             continue
 
+        # An odometer reminder is raised once the reading is near, so there
+        # is no date to wait for.
+        by_reading = reminder.due_odometer is not None and (
+            not reminder.has_date() or reminder.is_reading_near())
+
         # Calculate notification date based on user's or reminder's lead time
         notify_days = reminder.notify_days_before or user.reminder_days_before or 7
         notification_date = reminder.due_date - timedelta(days=notify_days)
 
         # Should we send the notification?
-        if today < notification_date:
+        if not by_reading and today < notification_date:
             stats['skipped'] += 1
             continue
 
@@ -59,7 +69,9 @@ def process_due_reminders():
         vehicle_name = reminder.vehicle.name if reminder.vehicle else 'Unknown Vehicle'
         days_until = (reminder.due_date - today).days
 
-        if days_until < 0:
+        if by_reading:
+            time_msg = f"due at {reminder.due_odometer:,.0f} {reminder.vehicle.get_reading_unit()}"
+        elif days_until < 0:
             time_msg = f"{abs(days_until)} days overdue"
         elif days_until == 0:
             time_msg = "due today"
@@ -68,11 +80,18 @@ def process_due_reminders():
         else:
             time_msg = f"due in {days_until} days"
 
+        if by_reading:
+            due_line = f"Due: {time_msg[4:]}"
+            if reminder.has_date():
+                due_line += f" or {reminder.due_date.strftime('%B %d, %Y')}"
+        else:
+            due_line = f"Due: {reminder.due_date.strftime('%B %d, %Y')} ({time_msg})"
+
         title = f"Reminder: {reminder.title} ({time_msg})"
         message = (
             f"Vehicle: {vehicle_name}\n"
             f"Reminder: {reminder.title}\n"
-            f"Due: {reminder.due_date.strftime('%B %d, %Y')} ({time_msg})\n"
+            f"{due_line}\n"
         )
         if reminder.description:
             message += f"Details: {reminder.description}\n"

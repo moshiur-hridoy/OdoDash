@@ -1,0 +1,26 @@
+{#- How a reminder's due point reads, by date or by odometer (#72). -#}
+{%- macro due_heading(reminder) -%}
+{%- if reminder.has_date() -%}
+{{ reminder.due_date|format_date }}
+{%- else -%}
+{{ _('Due at %(reading)s %(unit)s', reading=reminder.due_odometer|groupnum, unit=reminder.vehicle.get_reading_unit()) }}
+{%- endif -%}
+{%- endmacro %}
+
+{%- macro due_status(reminder) -%}
+{%- set left = reminder.reading_left() -%}
+{%- set days = reminder.days_until_due() -%}
+{%- if left is not none and left < 0 -%}
+{{ _('%(reading)s %(unit)s over', reading=(0 - left)|groupnum, unit=reminder.vehicle.get_reading_unit()) }}
+{%- elif days is not none and days < 0 -%}
+{{ _('%(num)d days overdue', num=0 - days) }}
+{%- elif left is not none and (days is none or reminder.is_reading_near()) -%}
+{{ _('%(reading)s %(unit)s left', reading=left|groupnum, unit=reminder.vehicle.get_reading_unit()) }}
+{%- elif days == 0 -%}
+{{ _('Due today') }}
+{%- elif days == 1 -%}
+{{ _('Due tomorrow') }}
+{%- else -%}
+{{ _('In %(num)d days', num=days) }}
+{%- endif -%}
+{%- endmacro %}

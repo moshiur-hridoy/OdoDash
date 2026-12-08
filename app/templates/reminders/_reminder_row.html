@@ -1,6 +1,7 @@
 {#- One reminder in a .ds-list. Expects `reminder`, `reminder_types`. -#}
 {% from 'components/ui.html' import badge, button %}
 {% from 'components/icons.html' import icon %}
+{% from 'reminders/_due.html' import due_heading, due_status %}
 {%- set tone = None if reminder.is_completed else ('danger' if reminder.is_overdue() else ('warning' if reminder.is_upcoming(7) else None)) -%}
 <li class="ds-list__item{% if reminder.is_completed %} ds-list__item--muted{% endif %}">
     {% if can_write('reminders') %}
@@ -30,18 +31,12 @@
     </div>
 
     <div class="ds-list__meta{% if tone %} ds-list__meta--{{ tone }}{% endif %}">
-        <strong>{{ reminder.due_date|format_date }}</strong>
+        <strong>{{ due_heading(reminder) }}</strong>
         <small>
             {%- if reminder.is_completed -%}
             {{ _('Completed') }}
-            {%- elif reminder.is_overdue() -%}
-            {{ _('%(num)d days overdue', num=reminder.days_until_due()|abs) }}
-            {%- elif reminder.days_until_due() == 0 -%}
-            {{ _('Due today') }}
-            {%- elif reminder.days_until_due() == 1 -%}
-            {{ _('Due tomorrow') }}
             {%- else -%}
-            {{ _('In %(num)d days', num=reminder.days_until_due()) }}
+            {{ due_status(reminder) }}
             {%- endif -%}
         </small>
     </div>
