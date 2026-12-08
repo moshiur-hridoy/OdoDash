@@ -233,6 +233,31 @@ class TestDashboardToggles:
         assert 'Expenses by Category' not in html
 
 
+class TestEntryPointsOutsideTheFeaturePages:
+    def test_fuel_off_removes_the_sidebar_quick_button(
+            self, auth_client, test_user, sample_vehicle):
+        test_user.show_quick_entry = True
+        db.session.commit()
+        button = '"/fuel/quick" data-quick-fuel class="ds-btn'
+        assert button in _dashboard(auth_client)
+        _switch_off(test_user, 'fuel')
+        assert button not in _dashboard(auth_client)
+
+    def test_expenses_off_removes_log_expense_from_reminders(
+            self, auth_client, test_user, sample_vehicle):
+        db.session.add(Reminder(
+            vehicle_id=sample_vehicle.id, user_id=test_user.id,
+            title='Renew insurance', reminder_type='insurance',
+            due_date=date.today() + timedelta(days=3)))
+        db.session.commit()
+        assert '/expenses/new?reminder_id=' in auth_client.get('/reminders/').get_data(as_text=True)
+
+        _switch_off(test_user, 'expenses')
+        html = auth_client.get('/reminders/').get_data(as_text=True)
+        assert 'Renew insurance' in html
+        assert '/expenses/new' not in html
+
+
 class TestEmptyActivityMessage:
     def test_fuel_off_does_not_claim_there_are_no_fuel_logs(
             self, auth_client, test_user, sample_vehicle):
