@@ -5,6 +5,7 @@ from flask_login import login_required, current_user
 from flask_babel import gettext as _
 from app import db
 from app.utils import parse_decimal
+from app.services.maintenance_reminders import close_open_reminders, sync_schedule
 from app.models import (
     Vehicle, MaintenanceSchedule, MaintenanceEvent, Expense, MAINTENANCE_TYPES,
     MAINTENANCE_GROUPS, MAINTENANCE_PART_TYPES, maintenance_group_for_type,
@@ -172,6 +173,7 @@ def new():
             estimated_cost=parse_decimal(request.form.get('estimated_cost')) if request.form.get('estimated_cost') else None,
             auto_remind=request.form.get('auto_remind') == 'on',
             remind_days_before=int(request.form.get('remind_days_before') or 14),
+            remind_miles_before=int(request.form.get('remind_miles_before') or 500),
         )
 
         # Set last performed if provided
@@ -192,6 +194,8 @@ def new():
 
         db.session.add(schedule)
         _record_completion(schedule)
+        db.session.flush()
+        sync_schedule(schedule)
         db.session.commit()
 
         flash(_('Maintenance schedule "%(name)s" created') % {'name': schedule.name}, 'success')
@@ -232,6 +236,7 @@ def edit(schedule_id):
         schedule.estimated_cost = parse_decimal(request.form.get('estimated_cost')) if request.form.get('estimated_cost') else None
         schedule.auto_remind = request.form.get('auto_remind') == 'on'
         schedule.remind_days_before = int(request.form.get('remind_days_before') or 14)
+        schedule.remind_miles_before = int(request.form.get('remind_miles_before') or 500)
 
         if request.form.get('last_performed_date'):
             schedule.last_performed_date = datetime.strptime(
@@ -242,6 +247,7 @@ def edit(schedule_id):
 
         schedule.calculate_next_due()
         _record_completion(schedule)
+        sync_schedule(schedule)
         db.session.commit()
 
         flash(_('Maintenance schedule updated'), 'success')
@@ -309,6 +315,7 @@ def complete(schedule_id):
         )
         db.session.add(expense)
 
+    sync_schedule(schedule)
     db.session.commit()
     flash(_('Maintenance "%(name)s" marked as completed') % {'name': schedule.name}, 'success')
     return redirect(url_for('maintenance.index'))
@@ -327,6 +334,7 @@ def delete(schedule_id):
 
     _record_completion(schedule)
     name = schedule.name
+    close_open_reminders(schedule)
     db.session.delete(schedule)
     db.session.commit()
 

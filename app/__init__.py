@@ -413,6 +413,16 @@ def create_app(config_class=Config):
         fonts = url_for('static', filename='fonts/')
         return source.replace('url(../fonts/', 'url(' + fonts).replace('</', '<\\/')
 
+    @app.context_processor
+    def inject_feature_toggle():
+        def feature_enabled(key):
+            """Template helper: is ``key`` switched on for the signed-in user?"""
+            if not (current_user and current_user.is_authenticated):
+                return True
+            return current_user.feature_enabled(key)
+
+        return {'feature_enabled': feature_enabled}
+
     # Make languages and branding available in templates
     @app.context_processor
     def inject_globals():

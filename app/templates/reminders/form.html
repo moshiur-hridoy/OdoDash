@@ -45,6 +45,9 @@
                 <label class="ds-field__label" for="due_date">{{ _('Due Date') }}{{ req() }}</label>
                 <input type="text" name="due_date" id="due_date" class="ds-control" required data-datepicker
                        value="{{ reminder.due_date.strftime('%Y-%m-%d') if reminder else '' }}">
+                {% if reminder and reminder.due_odometer is not none %}
+                <p class="form-hint">{{ _('Due at %(reading)s %(unit)s', reading=reminder.due_odometer|groupnum, unit=reminder.vehicle.get_reading_unit()) }}</p>
+                {% endif %}
             </div>
         </div>
     </section>

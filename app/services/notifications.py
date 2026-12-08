@@ -3,10 +3,33 @@ import smtplib
 import json
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from urllib.request import urlopen, Request
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import URLError, HTTPError
 from app.models import AppSettings
+from app.security import check_outbound_url
 from app.utils import utcnow
+
+
+class _CheckedRedirects(HTTPRedirectHandler):
+    """Follow a redirect only if its target passes the same check as the request."""
+
+    def __init__(self, allow_lan):
+        self.allow_lan = allow_lan
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        ok, error = check_outbound_url(newurl, self.allow_lan)
+        if not ok:
+            raise URLError(f'Redirect refused: {error}')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def urlopen(req, timeout=10, allow_lan=False):
+    """Open ``req``, refusing this server, link-local addresses and, unless
+    ``allow_lan``, private networks, at the start and on every redirect."""
+    ok, error = check_outbound_url(req.full_url, allow_lan)
+    if not ok:
+        raise URLError(error)
+    return build_opener(_CheckedRedirects(allow_lan)).open(req, timeout=timeout)
 
 
 class NotificationService:
@@ -69,6 +92,12 @@ class NotificationService:
         if not webhook_url:
             return False, "Webhook URL not configured"
 
+        # The name may resolve differently now than when the URL was saved.
+        from app.security import validate_webhook_url
+        is_valid, error = validate_webhook_url(webhook_url)
+        if not is_valid:
+            return False, error
+
         try:
             data = json.dumps(payload).encode('utf-8')
             req = Request(webhook_url, data=data, headers={
@@ -115,7 +144,8 @@ class NotificationService:
             if token:
                 headers['Authorization'] = f'Bearer {token}'
             req = Request(url, data=data, headers=headers)
-            with urlopen(req, timeout=10) as response:
+            # A self-hosted ntfy server is usually on the home network.
+            with urlopen(req, timeout=10, allow_lan=True) as response:
                 return True, None
         except HTTPError as e:
             return False, f"HTTP {e.code}: {e.reason}"
@@ -182,7 +212,8 @@ class NotificationService:
                 'reminder_id': reminder.id,
                 'reminder_title': reminder.title,
                 'vehicle_name': reminder.vehicle.name if reminder.vehicle else None,
-                'due_date': reminder.due_date.isoformat() if reminder.due_date else None,
+                'due_date': reminder.due_date.isoformat() if reminder.due_date and reminder.has_date() else None,
+                'due_odometer': reminder.due_odometer,
                 'reminder_type': reminder.reminder_type,
             })
 
@@ -193,7 +224,7 @@ class NotificationService:
                 <h2 style="color: #0284c7;">{title}</h2>
                 <p>{message}</p>
                 {"<p><strong>Vehicle:</strong> " + reminder.vehicle.name + "</p>" if reminder and reminder.vehicle else ""}
-                {"<p><strong>Due Date:</strong> " + reminder.due_date.strftime('%B %d, %Y') + "</p>" if reminder and reminder.due_date else ""}
+                {"<p><strong>Due Date:</strong> " + reminder.due_date.strftime('%B %d, %Y') + "</p>" if reminder and reminder.due_date and reminder.has_date() else ""}
                 <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;">
                 <p style="color: #6b7280; font-size: 12px;">This notification was sent by OdoDash.</p>
             </body>

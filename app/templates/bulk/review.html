@@ -1,0 +1,14 @@
+{#- A bulk action as a page of its own, for when the dialog cannot open (#42). -#}
+{% extends "base.html" %}
+{% from 'components/ui.html' import page_header, back_link %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="ds log-page bulk-review">
+
+{{ back_link(kind.list_title, back_url) }}
+{{ page_header(title) }}
+
+{% include 'bulk/_review.html' %}
+</div>
+{% endblock %}

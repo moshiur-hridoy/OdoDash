@@ -6,6 +6,7 @@ from app import db
 from app.utils import parse_decimal, parse_fuel_level, shared_reading_unit
 from flask import jsonify
 from app.models import Vehicle, Trip, TripTemplate, TRIP_PURPOSES
+from app.routes.log_helpers import move_to_posted_vehicle
 from app.security import get_safe_redirect_url
 
 bp = Blueprint('trips', __name__, url_prefix='/trips')
@@ -200,6 +201,7 @@ def edit(trip_id):
         trip.start_location = request.form.get('start_location')
         trip.end_location = request.form.get('end_location')
         trip.notes = request.form.get('notes')
+        move_to_posted_vehicle(trip, vehicles)
 
         db.session.commit()
         flash(_('Trip updated successfully'), 'success')

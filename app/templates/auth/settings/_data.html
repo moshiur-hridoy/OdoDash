@@ -76,6 +76,13 @@
         </div>
         <div class="settings-row__control">{{ file_import(url_for('api.import_fuelly'), '.csv') }}</div>
     </div>
+    <div class="settings-row settings-row--stack">
+        <div class="settings-row__text">
+            <h3 class="settings-row__title">aCar</h3>
+            <p class="settings-row__hint">{{ _('Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, services, expenses, parts and reminders') }}</p>
+        </div>
+        <div class="settings-row__control">{{ file_import(url_for('api.import_acar_data'), '.abp,.csv') }}</div>
+    </div>
     <div class="settings-row">
         <div class="settings-row__text">
             <h3 class="settings-row__title">Drivvo</h3>

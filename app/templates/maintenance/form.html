@@ -136,6 +136,14 @@
                 <input type="number" name="remind_days_before" id="remind_days_before" class="ds-control" inputmode="numeric"
                        value="{{ schedule.remind_days_before if schedule and schedule.remind_days_before is not none else 14 }}">
             </div>
+            <div class="ds-field" data-interval-distance{% if form_tracks_hours %} hidden{% endif %}>
+                <label class="ds-field__label" for="remind_miles_before">{{ _('Remind Distance Before') }}</label>
+                <div class="ds-affix">
+                    <input type="number" name="remind_miles_before" id="remind_miles_before" class="ds-control" inputmode="numeric" min="0"
+                           value="{{ schedule.remind_miles_before if schedule and schedule.remind_miles_before is not none else 500 }}">
+                    <span class="ds-affix__unit" data-vehicle-text="odometerUnit">{{ form_vehicle.get_reading_unit() if form_vehicle else current_user.distance_unit }}</span>
+                </div>
+            </div>
         </div>
         <label class="ds-switch">
             <input type="checkbox" name="auto_remind"{% if not schedule or schedule.auto_remind %} checked{% endif %}>

@@ -228,7 +228,9 @@ def calendar_feed(user):
     reminders = Reminder.query.filter(
         Reminder.vehicle_id.in_(vehicle_ids),
         Reminder.is_completed == False,
-        Reminder.due_date != None
+        Reminder.due_date != None,
+        # An odometer-only reminder has no day to put on a calendar.
+        Reminder.due_by_date.isnot(False)
     ).all()
 
     for reminder in reminders:

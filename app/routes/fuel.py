@@ -10,15 +10,18 @@ from app import db
 from app.utils import parse_decimal, consumption_trend, LOWER_IS_BETTER_UNITS
 from app.models import (
     Vehicle, FuelLog, Attachment, FuelStation, FuelPriceHistory, FUEL_TYPES,
-    resolve_price_fuel_type,
+    resolve_price_fuel_type, fuel_type_label,
 )
 from app.security import (
     validate_file_upload, secure_filename_with_uuid, validate_positive_number,
     get_safe_redirect_url
 )
-from flask_babel import gettext as _
+from flask_babel import gettext as _, lazy_gettext as _l
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
+from app.services.record_deletion import delete_fuel_log, delete_fuel_logs, unlinked_price_rows
+from app.services.bulk_changes import edit_fuel_logs
+from app.routes import bulk as bulk_actions
 from app.routes.log_helpers import (
     month_start as _month_start, group_by_month as _group_by_month,
     monthly_totals as _monthly_totals,
@@ -105,6 +108,27 @@ def _fuel_rows(logs):
 
 
 
+def _log_filters(args):
+    """The station and year filters: ``(criteria, station, year)``."""
+    station = args.get('station') or None
+    year = args.get('year', type=int)
+    if year is not None and not 1 <= year <= 9998:
+        year = None
+    criteria = []
+    if station:
+        criteria.append(FuelLog.station == station)
+    if year:
+        criteria += [FuelLog.date >= date(year, 1, 1), FuelLog.date < date(year + 1, 1, 1)]
+    return criteria, station, year
+
+
+def _matching_logs(vehicles, args):
+    """Every log the list shows for these filters, across all its pages."""
+    wanted = args.get('vehicle', type=int)
+    ids = [v.id for v in vehicles if v.id == wanted] or [v.id for v in vehicles]
+    return FuelLog.query.filter(FuelLog.vehicle_id.in_(ids), *_log_filters(args)[0])
+
+
 @bp.route('/')
 @login_required
 def index():
@@ -128,12 +152,13 @@ def index():
     this_year = date(now.year, 1, 1)
 
     fuel_count = FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).count()
+    criteria, selected_station, selected_year = _log_filters(request.args)
 
     # One page of fuel logs. Each row's consumption figure costs a few
     # queries, so rendering every log made the page grow without bound
     # (1,500+ queries and 1.4 MB of HTML at ~500 logs).
     pagination = FuelLog.query.options(joinedload(FuelLog.vehicle)).filter(
-        FuelLog.vehicle_id.in_(vehicle_ids)
+        FuelLog.vehicle_id.in_(vehicle_ids), *criteria
     ).order_by(FuelLog.date.desc(), FuelLog.odometer.desc(), FuelLog.id.desc()).paginate(
         page=page,
         per_page=FUEL_LOGS_PER_PAGE,
@@ -146,7 +171,7 @@ def index():
         fuels_by_vehicle.setdefault(log.vehicle_id, set()).add(log.effective_fuel_type)
     mixed_fuel_vehicles = {vid for vid, fuels in fuels_by_vehicle.items() if len(fuels) > 1}
     totals = _monthly_totals(FuelLog, FuelLog.total_cost, vehicle_ids,
-                             [_month_start(log.date) for log in logs if log.date])
+                             [_month_start(log.date) for log in logs if log.date], *criteria)
 
     # Sales tax paid per calendar year (#225): businesses reclaim it annually,
     # so the yearly total is what the page needs to show. Only years with tax
@@ -202,8 +227,24 @@ def index():
         'average': average,
     }
 
+    stations = [name for (name,) in db.session.query(FuelLog.station).filter(
+        FuelLog.vehicle_id.in_(vehicle_ids), FuelLog.station.isnot(None), FuelLog.station != '',
+    ).distinct().order_by(FuelLog.station).all()]
+    years = sorted({int(y) for (y,) in db.session.query(year).filter(
+        FuelLog.vehicle_id.in_(vehicle_ids), FuelLog.date.isnot(None)).distinct().all()},
+        reverse=True)
+    filtered_total = None
+    if criteria:
+        filtered_total = db.session.query(func.sum(FuelLog.total_cost)).filter(
+            FuelLog.vehicle_id.in_(vehicle_ids), *criteria).scalar() or 0
+
     return render_template('fuel/index.html',
                            logs=logs,
+                           stations=stations,
+                           years=years,
+                           selected_station=selected_station,
+                           selected_year=selected_year,
+                           filtered_total=filtered_total,
                            groups=_group_by_month(rows, lambda row: row['log'].date, totals),
                            pagination=pagination,
                            sales_tax_by_year=sales_tax_by_year,
@@ -442,19 +483,15 @@ def edit(log_id):
         # and bump the station's `times_used` counter.
         station_id = request.form.get('station_id', type=int)
         # Prefer the exact FK link (#254); fall back to the legacy heuristic
-        # only for rows created before fuel_log_id existed. Restricting the
-        # heuristic to unlinked rows stops it from grabbing a different log's
-        # entry that happens to share the same date and price.
+        # only for rows created before fuel_log_id existed. It takes only an
+        # unlinked row saved with this log, so it cannot grab another log's
+        # entry or a synced price that shares the same date and price.
         existing_entry = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).first()
         if not existing_entry and old_price and old_date:
-            existing_entry = FuelPriceHistory.query.filter_by(
-                user_id=current_user.id,
-                date=old_date,
-                price_per_unit=old_price,
-                fuel_log_id=None,
-            ).first()
-            if existing_entry:
+            legacy = unlinked_price_rows(log, current_user.id, old_date, old_price)
+            if legacy:
                 # Adopt the legacy row so future edits match exactly.
+                existing_entry = legacy[0]
                 existing_entry.fuel_log_id = log.id
 
         if existing_entry:
@@ -540,34 +577,7 @@ def delete(log_id):
         return redirect(url_for('fuel.index'))
 
     vehicle_id = log.vehicle_id
-
-    filenames = [attachment.filename for attachment in log.attachments.all()]
-
-    # Clean up matching fuel price history entries and keep each affected
-    # station's usage counter in step with the chart view (#252): deleting a
-    # log must decrement the overview "used N times" counter, not just drop the
-    # price-history row the chart reads from.
-    # Prefer the exact FK link (#254); the legacy heuristic only considers
-    # unlinked rows so it can never delete another log's price entry.
-    entries = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).all()
-    if not entries and log.price_per_unit and log.date:
-        entries = FuelPriceHistory.query.filter(
-            FuelPriceHistory.user_id == current_user.id,
-            FuelPriceHistory.date == log.date,
-            FuelPriceHistory.price_per_unit == log.price_per_unit,
-            FuelPriceHistory.fuel_log_id.is_(None)
-        ).all()
-    if entries:
-        for entry in entries:
-            station = entry.station
-            if station and station.times_used:
-                station.times_used = max(0, station.times_used - 1)
-            db.session.delete(entry)
-
-    db.session.delete(log)
-    db.session.commit()
-    for filename in filenames:
-        remove_unused_upload(current_app.config['UPLOAD_FOLDER'], filename)
+    delete_fuel_log(log, current_user.id)
     flash(_('Fuel log deleted successfully'), 'success')
     # Redirect back to vehicle page if we came from there (#283), using the
     # same `return_to` token the new and edit routes take (#312).
@@ -737,3 +747,60 @@ def quick():
                            last_odometer=last_odometer,
                            last_price=last_price,
                            last_prices=last_prices)
+
+
+# ---------------------------------------------------------------------------
+# Bulk actions (#42)
+# ---------------------------------------------------------------------------
+
+def _bulk_fields(logs):
+    """What bulk edit may set on fill-ups, with what they hold now."""
+    ids = {log.vehicle_id for log in logs}
+    used = db.session.query(FuelLog.station).filter(
+        FuelLog.vehicle_id.in_(ids), FuelLog.station.isnot(None), FuelLog.station != '').distinct()
+    suggestions = sorted({name for (name,) in used} | {station.name for station in _stations()})
+    in_use = bulk_actions.values_in_use
+    yes_no = {'options': [('yes', _('Yes')), ('no', _('No'))], 'values': {'yes': True, 'no': False}}
+    return [
+        {'name': 'station', 'label': _('Station'), 'options': None, 'suggestions': suggestions,
+         'current': in_use(logs, lambda log: log.station)},
+        {'name': 'fuel_type', 'label': _('Fuel Type'), 'options': FUEL_TYPES,
+         'current': in_use(logs, lambda log: fuel_type_label(log.effective_fuel_type))},
+        {'name': 'is_full_tank', 'label': _('Full tank'), **yes_no,
+         'current': in_use(logs, lambda log: _('Yes') if log.is_full_tank else _('No'))},
+        {'name': 'is_missed', 'label': _('Missed fill-up (incomplete data)'), **yes_no,
+         'current': in_use(logs, lambda log: _('Yes') if log.is_missed else _('No'))},
+    ]
+
+
+BULK = bulk_actions.Kind(
+    model=FuelLog,
+    list_endpoint='fuel.index',
+    list_title=_l('Fuel Logs'),
+    apply_endpoint='fuel.bulk_apply',
+    attachment_column='fuel_log_id',
+    matching=_matching_logs,
+    title=lambda log: log.station or fuel_type_label(log.effective_fuel_type),
+    cost=lambda log: log.total_cost or 0,
+    fields=_bulk_fields,
+    edit=lambda logs, changes: edit_fuel_logs(logs, changes, current_user.id),
+    delete=lambda logs: delete_fuel_logs(logs, current_user.id),
+    titles={'edit': _l('Edit fuel logs (%(count)s)'),
+            'move': _l('Move fuel logs (%(count)s)'),
+            'delete': _l('Delete fuel logs (%(count)s)')},
+    done={'edit': _l('Fuel logs updated: %(count)s'),
+          'move': _l('Fuel logs moved to %(vehicle)s: %(count)s'),
+          'delete': _l('Fuel logs deleted: %(count)s')},
+)
+
+
+@bp.route('/bulk', methods=['POST'])
+@login_required
+def bulk():
+    return bulk_actions.review(BULK)
+
+
+@bp.route('/bulk/apply', methods=['POST'])
+@login_required
+def bulk_apply():
+    return bulk_actions.apply(BULK)

@@ -1,0 +1,21 @@
+# Code owners are asked to review a pull request that touches these paths.
+# The "Release Branch Protection" ruleset decides how many approvals a merge
+# needs; this file only says who should be asked.
+#
+# When another maintainer joins, add their handle next to the owner on the
+# sensitive paths below.
+
+*                           @moshiur-hridoy
+
+# What ships to every user, and what can change it
+/.github/                   @moshiur-hridoy
+/Dockerfile                 @moshiur-hridoy
+/docker-compose.yml         @moshiur-hridoy
+/docker-entrypoint.sh       @moshiur-hridoy
+
+# Security, sign-in, permissions and the database schema
+/app/security.py            @moshiur-hridoy
+/app/permissions.py         @moshiur-hridoy
+/app/routes/auth.py         @moshiur-hridoy
+/migrations/                @moshiur-hridoy
+/SECURITY.md                @moshiur-hridoy

@@ -166,31 +166,38 @@ def dashboard():
             Reminder.vehicle_id.in_(vehicle_ids),
             Reminder.is_completed.is_(False)
         ).order_by(Reminder.due_date).all()
+        # Most pressing first: an odometer reminder has no date to sort by.
+        urgency = {r.id: r.urgency_days() for r in open_reminders}
+        open_reminders.sort(key=lambda r: urgency[r.id])
         open_reminders_total = len(open_reminders)
-        attention_due = [r for r in open_reminders if r.days_until_due() <= ATTENTION_DAYS]
+        attention_due = [r for r in open_reminders if urgency[r.id] <= ATTENTION_DAYS]
         dashboard_reminders_total = len(attention_due)
         dashboard_reminders = attention_due[:ATTENTION_SHOWN]
         for reminder in open_reminders:
-            soonest_due.setdefault(reminder.vehicle_id, reminder.days_until_due())
+            soonest_due.setdefault(reminder.vehicle_id, urgency[reminder.id])
         dashboard_notes = Note.query.filter(
             Note.vehicle_id.in_(vehicle_ids)
         ).order_by(Note.date.desc(), Note.id.desc()).limit(5).all()
 
     vehicle_rows = [_vehicle_row(v, soonest_due.get(v.id)) for v in vehicles]
 
-    # Recent activity: fuel, charging and expenses in one list, newest first.
+    # Recent activity: fuel, charging and expenses in one list, newest first,
+    # leaving out the features this user has switched off.
     recent_activity = []
     if vehicle_ids:
-        for log in FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).order_by(
-                FuelLog.date.desc(), FuelLog.odometer.desc()).limit(6):
+        fuel_logs = FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).order_by(
+            FuelLog.date.desc(), FuelLog.odometer.desc()).limit(6)
+        for log in fuel_logs if current_user.feature_enabled('fuel') else []:
             recent_activity.append({'kind': 'fuel', 'date': log.date, 'vehicle': log.vehicle,
                                     'odometer': log.odometer, 'amount': log.total_cost or 0, 'entry': log})
-        for charge in ChargingSession.query.filter(ChargingSession.vehicle_id.in_(vehicle_ids)).order_by(
-                ChargingSession.date.desc()).limit(6):
+        charges = ChargingSession.query.filter(ChargingSession.vehicle_id.in_(vehicle_ids)).order_by(
+            ChargingSession.date.desc()).limit(6)
+        for charge in charges if current_user.feature_enabled('charging') else []:
             recent_activity.append({'kind': 'charging', 'date': charge.date, 'vehicle': charge.vehicle,
                                     'odometer': charge.odometer, 'amount': charge.total_cost or 0, 'entry': charge})
-        for expense in Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids)).order_by(
-                Expense.date.desc()).limit(6):
+        expenses = Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids)).order_by(
+            Expense.date.desc()).limit(6)
+        for expense in expenses if current_user.feature_enabled('expenses') else []:
             recent_activity.append({'kind': 'expense', 'date': expense.date, 'vehicle': expense.vehicle,
                                     'odometer': expense.odometer, 'amount': expense.cost or 0, 'entry': expense,
                                     'label': str(dict(EXPENSE_CATEGORIES).get(
@@ -452,34 +459,12 @@ def timeline(vehicle_id):
             year, month = year - 1, 12
     for year, month in reversed(months):
         month_start = datetime(year, month, 1)
-        if month == 12:
-            month_end = datetime(year + 1, 1, 1)
-        else:
-            month_end = datetime(year, month + 1, 1)
+        split = _spending_between([vehicle_id], month_start, _add_months(month_start, 1))
 
         chart_data['labels'].append(month_start.strftime('%b %Y'))
-
-        fuel_cost = db.session.query(func.sum(FuelLog.total_cost)).filter(
-            FuelLog.vehicle_id == vehicle_id,
-            FuelLog.date >= month_start,
-            FuelLog.date < month_end
-        ).scalar() or 0
-
-        expense_cost = db.session.query(func.sum(Expense.cost)).filter(
-            Expense.vehicle_id == vehicle_id,
-            Expense.date >= month_start,
-            Expense.date < month_end
-        ).scalar() or 0
-
-        charging_cost = db.session.query(func.sum(ChargingSession.total_cost)).filter(
-            ChargingSession.vehicle_id == vehicle_id,
-            ChargingSession.date >= month_start,
-            ChargingSession.date < month_end
-        ).scalar() or 0
-
-        chart_data['fuel'].append(round(fuel_cost, 2))
-        chart_data['expenses'].append(round(expense_cost, 2))
-        chart_data['charging'].append(round(charging_cost, 2))
+        chart_data['fuel'].append(round(split['fuel'], 2))
+        chart_data['expenses'].append(round(split['other'], 2))
+        chart_data['charging'].append(round(split['charging'], 2))
 
     from app.routes.log_helpers import group_by_month
     month_totals = {}

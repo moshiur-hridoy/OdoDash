@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:01+0600\n"
+"POT-Creation-Date: 2026-12-07 11:39-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: zh <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -573,7 +573,7 @@ msgstr "前轴"
 msgid "Rear axle"
 msgstr "后轴"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "您的账号没有修改这些数据的权限。"
 
@@ -652,128 +652,139 @@ msgstr "里程补贴已成功更新"
 msgid "Mileage allowance deleted successfully"
 msgstr "里程补贴已成功删除"
 
-#: app/routes/api.py:2426 app/routes/api.py:2640 app/routes/api.py:2816
+#: app/routes/api.py:2427 app/routes/api.py:2641 app/routes/api.py:2843
 msgid "No file uploaded"
 msgstr "未上传文件"
 
-#: app/routes/api.py:2431 app/routes/api.py:2645 app/routes/api.py:2821
-#: app/routes/documents.py:70 app/routes/documents.py:75
+#: app/routes/api.py:2432 app/routes/api.py:2646 app/routes/api.py:2816
+#: app/routes/api.py:2848 app/routes/documents.py:70
+#: app/routes/documents.py:75
 msgid "No file selected"
 msgstr "未选择文件"
 
-#: app/routes/api.py:2453
+#: app/routes/api.py:2454
 msgid "The uploaded file is not a valid SQLite database."
 msgstr "上传的文件不是有效的SQLite数据库。"
 
-#: app/routes/api.py:2458
+#: app/routes/api.py:2459
 msgid ""
 "This does not appear to be a Hammond database — no vehicles, fillups, or "
 "expenses tables found."
 msgstr "这似乎不是Hammond数据库 — 未找到车辆、加油或费用表。"
 
-#: app/routes/api.py:2608
+#: app/routes/api.py:2609
 #, python-format
 msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
 "%(expenses)s expenses imported."
 msgstr "Hammond导入完成：已导入%(vehicles)s辆车辆、%(fuel_logs)s条加油记录、%(expenses)s条费用记录。"
 
-#: app/routes/api.py:2610
+#: app/routes/api.py:2611
 #, python-format
 msgid ""
 "(%(total_skipped)s records skipped due to errors — check server logs for "
 "details.)"
 msgstr "（因错误跳过了%(total_skipped)s条记录 — 请查看服务器日志了解详情。）"
 
-#: app/routes/api.py:2617
+#: app/routes/api.py:2618
 #, python-format
 msgid ""
 "Import failed due to a database error. Check that the file is a valid "
 "Hammond database. Error: %(error)s"
 msgstr "由于数据库错误导入失败。请检查文件是否为有效的Hammond数据库。错误：%(error)s"
 
-#: app/routes/api.py:2622 app/routes/api.py:2767 app/routes/api.py:2940
-#: app/routes/api.py:3512
+#: app/routes/api.py:2623 app/routes/api.py:2768 app/routes/api.py:2827
+#: app/routes/api.py:2831 app/routes/api.py:2967 app/routes/api.py:3539
 #, python-format
 msgid "Import failed: %(error)s"
 msgstr "导入失败：%(error)s"
 
-#: app/routes/api.py:2763
+#: app/routes/api.py:2764
 #, python-format
 msgid ""
 "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
 msgstr "Clarkson导入完成：%(vehicles)s辆车辆、%(fuel_logs)s条加油记录"
 
-#: app/routes/api.py:2936
+#: app/routes/api.py:2821
+#, python-format
+msgid ""
+"aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, "
+"%(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s"
+" reminders (%(skipped)s skipped)"
+msgstr ""
+"aCar 导入完成：新增 %(vehicles)s 辆车、%(fuel)s 条加油记录、%(services)s 条保养记录、%(expenses)s "
+"条支出、%(parts)s 个配件、%(reminders)s 条提醒（跳过 %(skipped)s 条）"
+
+#: app/routes/api.py:2963
 #, python-format
 msgid ""
 "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
 msgstr "Fuelly导入完成：%(vehicles)s辆新车辆、%(fuel_logs)s条加油记录"
 
-#: app/routes/api.py:3348
+#: app/routes/api.py:3375
 msgid "Please add a vehicle before importing data."
 msgstr "请先添加车辆再导入数据。"
 
-#: app/routes/api.py:3361
+#: app/routes/api.py:3388
 msgid "Invalid data type selected."
 msgstr "选择的数据类型无效。"
 
-#: app/routes/api.py:3366 app/routes/api.py:3451
+#: app/routes/api.py:3393 app/routes/api.py:3478
 msgid "Vehicle not found."
 msgstr "未找到车辆。"
 
-#: app/routes/api.py:3370
+#: app/routes/api.py:3397
 msgid "No CSV file uploaded."
 msgstr "未上传CSV文件。"
 
-#: app/routes/api.py:3389
+#: app/routes/api.py:3416
 msgid "CSV file has no column headers."
 msgstr "CSV文件没有列标题。"
 
-#: app/routes/api.py:3431
+#: app/routes/api.py:3458
 #, python-format
 msgid "Failed to parse CSV file: %(error)s"
 msgstr "解析CSV文件失败：%(error)s"
 
-#: app/routes/api.py:3446
+#: app/routes/api.py:3473
 msgid "Invalid data type."
 msgstr "无效的数据类型。"
 
-#: app/routes/api.py:3455
+#: app/routes/api.py:3482
 msgid "CSV file expired. Please upload again."
 msgstr "CSV文件已过期。请重新上传。"
 
-#: app/routes/api.py:3497
+#: app/routes/api.py:3524
 #, python-format
 msgid "CSV import complete: %(count)s %(label)s imported."
 msgstr "CSV导入完成：已导入%(count)s条%(label)s。"
 
-#: app/routes/api.py:3500
+#: app/routes/api.py:3527
 #, python-format
 msgid "%(count)s duplicate(s) skipped."
 msgstr "已跳过 %(count)s 条重复记录。"
 
-#: app/routes/api.py:3547
+#: app/routes/api.py:3574
 msgid "No backup file uploaded."
 msgstr "未上传备份文件。"
 
-#: app/routes/api.py:3570
+#: app/routes/api.py:3597
 #, python-format
 msgid "Could not read that backup: %(error)s"
 msgstr "无法读取该备份：%(error)s"
 
-#: app/routes/api.py:3589
+#: app/routes/api.py:3616
 msgid "The uploaded backup has expired. Please upload it again."
 msgstr "上传的备份已过期，请重新上传。"
 
-#: app/routes/api.py:3602
+#: app/routes/api.py:3629
 #, python-format
 msgid ""
 "Backup restored: %(added)s records added, %(skipped)s already present and "
 "left alone."
 msgstr "备份已恢复：新增 %(added)s 条记录，%(skipped)s 条已存在并保持不变。"
 
-#: app/routes/api.py:3610
+#: app/routes/api.py:3637
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr "恢复失败：%(error)s"
@@ -787,165 +798,165 @@ msgstr "登录失败次数过多。请在 %(minutes)s 分钟后重试。"
 msgid "Invalid username or password"
 msgstr "用户名或密码无效"
 
-#: app/routes/auth.py:85
+#: app/routes/auth.py:102
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr "暂不支持通过邮件重置密码。请联系管理员。"
 
-#: app/routes/auth.py:114
+#: app/routes/auth.py:131
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr "如果存在使用该邮箱的账户，密码重置链接已发送。"
 
-#: app/routes/auth.py:127
+#: app/routes/auth.py:144
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "重置链接无效或已过期。请重新申请。"
 
-#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
-#: app/routes/auth.py:737 app/routes/auth.py:784
+#: app/routes/auth.py:152 app/routes/auth.py:210 app/routes/auth.py:296
+#: app/routes/auth.py:754 app/routes/auth.py:801
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "密码不匹配"
 
-#: app/routes/auth.py:147
+#: app/routes/auth.py:164
 msgid "Your password has been reset. Please log in."
 msgstr "密码已重置。请登录。"
 
-#: app/routes/auth.py:183
+#: app/routes/auth.py:200
 msgid "New account registration is currently disabled."
 msgstr "新账户注册目前已禁用。"
 
-#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
+#: app/routes/auth.py:220 app/routes/auth.py:736 app/routes/auth.py:812
 msgid "Username already exists"
 msgstr "用户名已存在"
 
-#: app/routes/auth.py:207
+#: app/routes/auth.py:224
 msgid "Email already registered"
 msgstr "邮箱已被注册"
 
-#: app/routes/auth.py:215
+#: app/routes/auth.py:232
 msgid "Registration successful! Please log in."
 msgstr "注册成功！请登录。"
 
-#: app/routes/auth.py:225
+#: app/routes/auth.py:242
 msgid "You have been logged out."
 msgstr "您已退出登录。"
 
-#: app/routes/auth.py:270 app/routes/auth.py:728
+#: app/routes/auth.py:287 app/routes/auth.py:745
 msgid "Email already in use by another account"
 msgstr "该邮箱已被其他账户使用"
 
-#: app/routes/auth.py:289
+#: app/routes/auth.py:306
 msgid "Settings updated successfully"
 msgstr "设置更新成功"
 
-#: app/routes/auth.py:412
+#: app/routes/auth.py:429
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "无效的Webhook URL：%(error)s"
 
-#: app/routes/auth.py:427
+#: app/routes/auth.py:444
 msgid "Notification preferences updated"
 msgstr "通知偏好已更新"
 
-#: app/routes/auth.py:453
+#: app/routes/auth.py:470
 msgid "Menu preferences updated"
 msgstr "菜单偏好已更新"
 
-#: app/routes/auth.py:478
+#: app/routes/auth.py:495
 msgid "Notification settings updated"
 msgstr "通知设置已更新"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:519
 msgid "Branding settings updated successfully"
 msgstr "品牌设置更新成功"
 
-#: app/routes/auth.py:516
+#: app/routes/auth.py:533
 msgid "Logo removed successfully"
 msgstr "Logo已成功移除"
 
-#: app/routes/auth.py:529
+#: app/routes/auth.py:546
 msgid "DVLA settings updated"
 msgstr "DVLA设置已更新"
 
-#: app/routes/auth.py:544
+#: app/routes/auth.py:561
 msgid "UK fuel price settings updated"
 msgstr "英国燃油价格设置已更新"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:584
 msgid "CNE fuel price settings updated"
 msgstr "CNE 价格设置已更新"
 
-#: app/routes/auth.py:580
+#: app/routes/auth.py:597
 msgid "Tessie settings updated"
 msgstr "Tessie设置已更新"
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:612
 msgid "Telegram bot disconnected"
 msgstr "Telegram 机器人已断开"
 
-#: app/routes/auth.py:600
+#: app/routes/auth.py:617
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram 拒绝了该令牌：%(error)s"
 
-#: app/routes/auth.py:606
+#: app/routes/auth.py:623
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Telegram 机器人 @%(username)s 已连接"
 
-#: app/routes/auth.py:617
+#: app/routes/auth.py:634
 msgid "The Telegram bot is not set up on this instance."
 msgstr "此实例尚未设置 Telegram 机器人。"
 
-#: app/routes/auth.py:629
+#: app/routes/auth.py:646
 msgid "Telegram disconnected"
 msgstr "Telegram 已断开"
 
-#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:659 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "注册设置已更新"
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:683
 msgid "Cannot remove admin status from the last administrator."
 msgstr "无法移除最后一位管理员的管理员权限。"
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:688
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "已更新%(username)s的管理员状态"
 
-#: app/routes/auth.py:685
+#: app/routes/auth.py:702
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
 "%(records)s. Remove them first."
 msgstr "用户%(username)s未被删除，因为该账户仍有记录：%(records)s。请先删除这些记录。"
 
-#: app/routes/auth.py:693
+#: app/routes/auth.py:710
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "用户%(username)s已删除"
 
-#: app/routes/auth.py:712
+#: app/routes/auth.py:729
 msgid "Username is required, up to 64 characters"
 msgstr "用户名为必填项，最多 64 个字符"
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:773
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "用户%(username)s更新成功"
 
-#: app/routes/auth.py:779
+#: app/routes/auth.py:796
 msgid "Username, email, and password are required"
 msgstr "用户名、邮箱和密码为必填项"
 
-#: app/routes/auth.py:800
+#: app/routes/auth.py:817
 msgid "Email already in use"
 msgstr "邮箱已被使用"
 
-#: app/routes/auth.py:809
+#: app/routes/auth.py:826
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "用户%(username)s创建成功"
@@ -1466,6 +1477,41 @@ msgstr "配件已成功更新"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "配件已成功删除"
+
+#: app/services/acar_import.py:123
+msgid "The dates in this aCar file are not in one consistent order"
+msgstr "此 aCar 文件中的日期顺序不一致"
+
+#: app/services/acar_import.py:153 app/services/acar_import.py:459
+msgid "This aCar file writes decimals with a comma, which is not supported"
+msgstr "此 aCar 文件使用逗号作为小数点，暂不支持"
+
+#: app/services/acar_import.py:237 app/services/acar_import.py:254
+#: app/services/acar_import.py:277 app/services/acar_import.py:279
+#: app/services/acar_import.py:303 app/services/acar_import.py:401
+#: app/services/acar_import.py:549
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "不是有效的 aCar 备份 (.abp) 文件"
+
+#: app/services/acar_import.py:282
+msgid "The aCar file is too large to import"
+msgstr "aCar 文件太大，无法导入"
+
+#: app/services/acar_import.py:449 app/services/acar_import.py:453
+#: app/services/acar_import.py:539
+msgid "Not a valid aCar CSV export"
+msgstr "不是有效的 aCar CSV 导出文件"
+
+#: app/services/acar_import.py:474
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr "此 CSV 中有两辆同名的车辆；请改为导入 .abp 备份"
+
+#: app/services/acar_import.py:658
+msgid ""
+"A vehicle with the same name tracks engine hours, so its distance records "
+"cannot be imported into it"
+msgstr "同名车辆按发动机小时记录，因此无法向其导入里程记录"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3008,10 +3054,16 @@ msgid "Import from Fuelly CSV export (.csv file)"
 msgstr "从 Fuelly CSV 导出文件导入（.csv 文件）"
 
 #: app/templates/auth/settings/_data.html:82
+msgid ""
+"Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, "
+"services, expenses, parts and reminders"
+msgstr "从 aCar 备份 (.abp) 或 CSV 导出 (.csv) 导入：车辆、加油、保养、支出、配件和提醒"
+
+#: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
 msgstr "从 Drivvo 备份文件导入"
 
-#: app/templates/auth/settings/_data.html:84
+#: app/templates/auth/settings/_data.html:91
 msgid "Soon"
 msgstr "即将推出"
 
@@ -6489,16 +6541,6 @@ msgstr "即将进行的保养"
 msgid "Upcoming Reminders"
 msgstr "即将到来的提醒"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "逾期%(days)s天"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "%(days)s天后"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLA状态"
@@ -6677,3 +6719,325 @@ msgstr "数据不足，无法显示消耗趋势。请添加更多满箱加油记
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "尚未记录任何燃油价格。"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "还剩 %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "超出 %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "%(reading)s %(unit)s 时到期"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "提前提醒距离"
+
+#: app/routes/bulk.py:92
+msgid "Some of the selected records are not available. Please select them again."
+msgstr "部分所选记录不可用，请重新选择。"
+
+#: app/routes/bulk.py:94
+msgid "Select at least one record first."
+msgstr "请先选择至少一条记录。"
+
+#: app/routes/bulk.py:169
+msgid "Fill in at least one field to change."
+msgstr "请至少填写一个要修改的字段。"
+
+#: app/routes/bulk.py:182 app/routes/bulk.py:185
+msgid "Choose a vehicle to move to."
+msgstr "请选择要移动到的车辆。"
+
+#: app/routes/bulk.py:189
+msgid "Choose what to do with the odometer readings."
+msgstr "请选择如何处理里程表读数。"
+
+#: app/routes/expenses.py:489
+msgid "Applies to maintenance expenses only."
+msgstr "仅适用于保养支出。"
+
+#: app/routes/expenses.py:517
+#, python-format
+msgid "Edit expenses (%(count)s)"
+msgstr "编辑支出（%(count)s）"
+
+#: app/routes/expenses.py:518
+#, python-format
+msgid "Move expenses (%(count)s)"
+msgstr "移动支出（%(count)s）"
+
+#: app/routes/expenses.py:519
+#, python-format
+msgid "Delete expenses (%(count)s)"
+msgstr "删除支出（%(count)s）"
+
+#: app/routes/expenses.py:520
+#, python-format
+msgid "Expenses updated: %(count)s"
+msgstr "已更新支出：%(count)s"
+
+#: app/routes/expenses.py:521
+#, python-format
+msgid "Expenses moved to %(vehicle)s: %(count)s"
+msgstr "已移动到 %(vehicle)s 的支出：%(count)s"
+
+#: app/routes/expenses.py:522
+#, python-format
+msgid "Expenses deleted: %(count)s"
+msgstr "已删除支出：%(count)s"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "Yes"
+msgstr "是"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "No"
+msgstr "否"
+
+#: app/routes/fuel.py:792
+#, python-format
+msgid "Edit fuel logs (%(count)s)"
+msgstr "编辑加油记录（%(count)s）"
+
+#: app/routes/fuel.py:793
+#, python-format
+msgid "Move fuel logs (%(count)s)"
+msgstr "移动加油记录（%(count)s）"
+
+#: app/routes/fuel.py:794
+#, python-format
+msgid "Delete fuel logs (%(count)s)"
+msgstr "删除加油记录（%(count)s）"
+
+#: app/routes/fuel.py:795
+#, python-format
+msgid "Fuel logs updated: %(count)s"
+msgstr "已更新加油记录：%(count)s"
+
+#: app/routes/fuel.py:796
+#, python-format
+msgid "Fuel logs moved to %(vehicle)s: %(count)s"
+msgstr "已移动到 %(vehicle)s 的加油记录：%(count)s"
+
+#: app/routes/fuel.py:797
+#, python-format
+msgid "Fuel logs deleted: %(count)s"
+msgstr "已删除加油记录：%(count)s"
+
+#: app/templates/bulk/_select.html:9 app/templates/bulk/_select.html:40
+msgid "Select all on this page"
+msgstr "全选本页"
+
+#: app/templates/bulk/_select.html:13
+#, python-format
+msgid "Select %(name)s"
+msgstr "选择 %(name)s"
+
+#: app/templates/bulk/_select.html:18
+msgid "Select rows"
+msgstr "选择行"
+
+#: app/templates/bulk/_select.html:24
+msgid "Every record on this page is selected."
+msgstr "本页所有记录已选中。"
+
+#: app/templates/bulk/_select.html:25
+#, python-format
+msgid "Select all %(total)s matching records"
+msgstr "选择全部 %(total)s 条匹配记录"
+
+#: app/templates/bulk/_select.html:26
+#, python-format
+msgid "All %(total)s matching records are selected."
+msgstr "全部 %(total)s 条匹配记录已选中。"
+
+#: app/templates/bulk/_select.html:39
+#, python-format
+msgid "Selected: %(count)s"
+msgstr "已选：%(count)s"
+
+#: app/templates/bulk/_select.html:39
+msgid "Selected rows"
+msgstr "已选行"
+
+#: app/templates/bulk/_select.html:41
+msgid "Clear selection"
+msgstr "清除选择"
+
+#: app/templates/bulk/_select.html:46 app/templates/bulk/review.html:55
+msgid "Move to vehicle"
+msgstr "移动到车辆"
+
+#: app/templates/bulk/review.html:25
+#, python-format
+msgid "Added by other users: %(count)s"
+msgstr "由其他用户添加：%(count)s"
+
+#: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
+msgid "Keep as is"
+msgstr "保持不变"
+
+#: app/templates/bulk/review.html:43
+msgid "Current values"
+msgstr "当前值"
+
+#: app/templates/bulk/review.html:45 app/templates/bulk/review.html:119
+#, python-format
+msgid "+ %(count)s more"
+msgstr "另有 %(count)s 项"
+
+#: app/templates/bulk/review.html:65
+msgid "Tracks engine hours; these records have distance readings"
+msgstr "按发动机小时记录；这些记录带有里程读数"
+
+#: app/templates/bulk/review.html:66
+msgid "Tracks distance; these records have engine hour readings"
+msgstr "按里程记录；这些记录带有发动机小时读数"
+
+#: app/templates/bulk/review.html:75
+#, python-format
+msgid "Odometer readings (%(from)s → %(to)s)"
+msgstr "里程表读数（%(from)s → %(to)s）"
+
+#: app/templates/bulk/review.html:79
+msgid "Convert them"
+msgstr "换算"
+
+#: app/templates/bulk/review.html:81 app/templates/bulk/review.html:89
+#: app/templates/bulk/review.html:93
+#, python-format
+msgid "Readings that do not fit this vehicle’s history: %(count)s"
+msgstr "与该车辆历史不符的读数：%(count)s"
+
+#: app/templates/bulk/review.html:87
+msgid "Keep the numbers"
+msgstr "保留数字"
+
+#: app/templates/bulk/review.html:95
+#, python-format
+msgid "Fill-ups with a fuel this vehicle does not take: %(count)s"
+msgstr "使用了该车辆不适用燃料的加油记录：%(count)s"
+
+#: app/templates/bulk/review.html:102
+msgid "There is no other vehicle to move these to."
+msgstr "没有其他可移动到的车辆。"
+
+#: app/templates/bulk/review.html:107
+msgid "This cannot be undone."
+msgstr "此操作无法撤销。"
+
+#: app/templates/bulk/review.html:108
+#, python-format
+msgid "Receipt files deleted with them: %(count)s"
+msgstr "将一并删除的收据文件：%(count)s"
+
+#: app/templates/bulk/review.html:111
+msgid "Automatic backups are off."
+msgstr "自动备份已关闭。"
+
+#: app/templates/bulk/review.html:111
+msgid "Download a backup first"
+msgstr "先下载备份"
+
+#: app/templates/bulk/review.html:115
+msgid "Selected records"
+msgstr "所选记录"
+
+#: app/templates/bulk/review.html:125
+#, python-format
+msgid "Update (%(count)s)"
+msgstr "更新（%(count)s）"
+
+#: app/templates/bulk/review.html:126
+#, python-format
+msgid "Move (%(count)s)"
+msgstr "移动（%(count)s）"
+
+#: app/templates/bulk/review.html:127
+#, python-format
+msgid "Delete (%(count)s)"
+msgstr "删除（%(count)s）"
+
+#: app/templates/expenses/index.html:53
+msgid "All Vendors"
+msgstr "所有商家"
+
+#: app/templates/fuel/index.html:41
+msgid "All Stations"
+msgstr "所有加油站"
+
+#: app/templates/fuel/index.html:69
+msgid "Fill-ups"
+msgstr "加油次数"
+
+#: app/templates/fuel/index.html:216
+msgid "No fuel logs match these filters."
+msgstr "没有符合这些筛选条件的加油记录。"
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "保养记录中的保养类型和部件名称将被删除。"
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "仅修改您填写的字段。"
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr "原来是空的。批量编辑无法清空字段，只能逐条清空。"
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr "原值各不相同，部分为空。要改回去，请按原值分别设置，空的需逐条清空。"
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "要改回去，请重新选择这些记录并设为 %(value)s。"
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr "原值各不相同。要改回去，请按组分别选择并设回原值。"
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "保持不变（%(value)s）"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "应用这些更改？"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "没有撤销按钮，旧值也不会保存。"
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "收据随记录一起移动。"
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "显示记录"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "返回"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "是，更新 (%(count)s)"

@@ -2,13 +2,13 @@
 
 *A gorgeous, self-hosted vehicle management dashboard optimized for the ultimate user experience. Track fuel, expenses, maintenance, and trips without the clutter.*
 
-> 💡 **Notice:** OdoDash is an actively maintained, designer-led friendly fork of the wonderful [May](https://github.com/dannymcc/may) project by [Danny McClelland](https://github.com/dannymcc). We are deeply grateful for the foundational codebase. This fork is dedicated to continuous UX/UI enhancements, active bug fixes, and community-driven features.
+> 💡 OdoDash started as a fork of [May](https://github.com/dannymcc/may) by [Danny McClelland](https://github.com/dannymcc), and we are grateful for that foundation. [How it relates to May](#how-it-relates-to-may).
 
 ![Flask](https://img.shields.io/badge/Flask-Python-blue) ![GitHub Release](https://img.shields.io/github/v/release/moshiur-hridoy/OdoDash) ![License](https://img.shields.io/badge/license-MIT-green) ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED) ![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8)
 
 ## Why OdoDash
 
-OdoDash tracks fuel, expenses, reminders and maintenance across your whole fleet. The original May project is an excellent backend; OdoDash adds a simpler, more modern and more responsive interface on top.
+OdoDash tracks fuel, expenses, reminders and maintenance across your whole fleet, with a simpler, more modern and more responsive interface.
 
 - **Designer-led UX/UI:** flat, hairline-bordered cards, refined typography and a shared chart theme in light and dark.
 - **Your colour:** pick an accent from a suggested palette (or any colour) and text stays readable on it.
@@ -17,7 +17,7 @@ OdoDash tracks fuel, expenses, reminders and maintenance across your whole fleet
 - **Active maintenance:** upstream bugs and useful PRs are merged here quickly.
 
 <p align="center">
-  <a href="https://ododashdemo.moshiur.space/"><b>Try the live demo</b></a> (login <code>demo</code> / <code>demo</code>, resets nightly) · <a href="https://moshiur-hridoy.github.io/OdoDash/">Website</a> · <a href="https://www.moshiurhridoy.com/ododash">Case study</a>
+  <a href="https://demo.ododash.dev/"><b>Try the live demo</b></a> (login <code>demo</code> / <code>demo</code>, resets nightly) · <a href="https://ododash.dev/">Website</a> · <a href="https://www.moshiurhridoy.com/ododash">Case study</a>
 </p>
 
 <p align="center"><sub>Designed and maintained by <a href="https://www.moshiurhridoy.com">Moshiur Hridoy</a></sub></p>
@@ -158,9 +158,20 @@ Details, the REST endpoints and the YAML alternative are in [Integrations](docs/
 
 Python / Flask, SQLite or PostgreSQL, Tailwind CSS, HTMX, Chart.js, Gunicorn, WeasyPrint.
 
+## How OdoDash is built
+
+OdoDash is maintained by one person, a product designer, and AI coding tools help write the code (see [AGENTS.md](AGENTS.md)). What keeps it trustworthy is the process around the code, not who typed it:
+
+- **Every change is reviewed before release.** Pull requests from other people are read and tested before merging, and some have been sent back with changes.
+- **Tests run on every change.** About 2,000 automated tests run on every pull request and on every push to `dev`. An image is only built when they pass.
+- **Automated checks as well.** Each pull request gets an automatic review, dependencies are watched by Dependabot, and GitHub CodeQL scans the code for security problems.
+- **Security problems are fixed in the open.** The [changelog](CHANGELOG.md) lists them, and [SECURITY.md](SECURITY.md) says how to report one privately.
+
+Independent reviews and audits are welcome. If you find something, please open an issue or report it privately.
+
 ## Contributing
 
-Contributions are welcome. OdoDash is a designer-led project, so UI/UX ideas, animations, logo design and feedback are as valuable as code. Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first. Report bugs and ideas in [GitHub Issues](https://github.com/moshiur-hridoy/OdoDash/issues).
+Contributions are welcome. UI/UX ideas, animations, logo design and feedback are as valuable as code. Please read [CONTRIBUTING.md](.github/CONTRIBUTING.md) first. Report bugs and ideas in [GitHub Issues](https://github.com/moshiur-hridoy/OdoDash/issues).
 
 ## License and Acknowledgments
 
@@ -171,4 +182,4 @@ MIT License, see [LICENSE](LICENSE). The original May project is Copyright (c) 2
 
 ---
 
-**OdoDash is a fork of [May](https://github.com/dannymcc/may), created by [Danny McClelland](https://github.com/dannymcc). Redesigned and maintained by [Moshiur Hridoy](https://www.moshiurhridoy.com), a product designer in Dhaka, Bangladesh ([GitHub](https://github.com/moshiur-hridoy) · [LinkedIn](https://www.linkedin.com/in/moshiurhridoy/)).** Read how the redesign came together in the [OdoDash case study](https://www.moshiurhridoy.com/ododash).
+Read how the redesign came together in the [OdoDash case study](https://www.moshiurhridoy.com/ododash). Maintainer: [GitHub](https://github.com/moshiur-hridoy) · [LinkedIn](https://www.linkedin.com/in/moshiurhridoy/).

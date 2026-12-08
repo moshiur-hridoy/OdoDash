@@ -1,0 +1,53 @@
+{#- Selecting rows for a bulk action on a list (#42). The checkboxes belong to
+    the form in bulk_bar() through form="bulk-form", so they can sit beside the
+    per-row delete forms without nesting. Behaviour is static/js/bulk-select.js;
+    without it the checkboxes and the bar are simply always there. -#}
+{%- from 'components/ui.html' import button -%}
+{%- from 'components/icons.html' import icon -%}
+
+{%- macro page_check() -%}
+<th scope="col" class="bulk-check"><input type="checkbox" data-bulk-page aria-label="{{ _('Select all on this page') }}"></th>
+{%- endmacro %}
+
+{%- macro row_check(id, name) -%}
+<td class="bulk-check"><input type="checkbox" name="ids" value="{{ id }}" form="bulk-form" data-bulk-item aria-label="{{ _('Select %(name)s', name=name) }}"></td>
+{%- endmacro %}
+
+{#- Phones hide the checkboxes until this is pressed. -#}
+{%- macro start_button() -%}
+<span class="bulk-start">{{ button(_('Select rows'), variant='secondary', attrs={'data-bulk-start': ''}) }}</span>
+{%- endmacro %}
+
+{#- Offered once every row on the page is ticked and the list has more. -#}
+{%- macro all_matching_banner(total) -%}
+<div class="bulk-banner" data-bulk-banner hidden>
+    <span data-bulk-offer>{{ _('Every record on this page is selected.') }}
+        <button type="button" data-bulk-everything>{{ _('Select all %(total)s matching records', total=total) }}</button></span>
+    <span data-bulk-everything-on hidden>{{ _('All %(total)s matching records are selected.', total=total) }}</span>
+</div>
+{%- endmacro %}
+
+{%- macro bulk_bar(action_url, total, filters, can_move) -%}
+<form id="bulk-form" method="POST" action="{{ action_url }}" class="bulk-bar" data-bulk-bar data-total="{{ total }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <input type="hidden" name="all_matching" value="0">
+    {%- for name, value in filters.items() %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {%- endfor %}
+    <div class="bulk-bar__head">
+        <span class="bulk-bar__count" data-bulk-count data-template="{{ _('Selected: %(count)s', count='{n}') }}" aria-live="polite">{{ _('Selected rows') }}</span>
+        <button type="button" class="bulk-bar__btn bulk-bar__page" data-bulk-select-page>{{ _('Select all on this page') }}</button>
+        <button type="button" class="bulk-bar__btn bulk-bar__clear" data-bulk-clear title="{{ _('Clear selection') }}">{{ icon('x', 16) }}<span class="ds-sr-only">{{ _('Clear selection') }}</span></button>
+    </div>
+    <div class="bulk-bar__actions">
+        <button type="submit" name="action" value="edit" class="bulk-bar__btn" data-bulk-action>{{ icon('edit', 16) }}<span>{{ _('Edit') }}</span></button>
+        {%- if can_move %}
+        <button type="submit" name="action" value="move" class="bulk-bar__btn" data-bulk-action>{{ icon('repeat', 16) }}<span>{{ _('Move to vehicle') }}</span></button>
+        {%- endif %}
+        <button type="submit" name="action" value="delete" class="bulk-bar__btn bulk-bar__btn--danger" data-bulk-action>{{ icon('trash', 16) }}<span>{{ _('Delete') }}</span></button>
+    </div>
+</form>
+<dialog class="ds ds-dialog bulk-dialog" data-bulk-dialog aria-labelledby="bulk-dialog-title"></dialog>
+<script src="{{ url_for('static', filename='js/bulk-select.js') }}" defer></script>
+{%- endmacro %}

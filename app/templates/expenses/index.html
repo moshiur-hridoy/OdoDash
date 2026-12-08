@@ -2,6 +2,7 @@
 {% from 'components/ui.html' import page_header, button, badge, field, empty_state, pager %}
 {% from 'components/icons.html' import icon %}
 {% from 'components/categories.html' import category_icons %}
+{% from 'bulk/_select.html' import page_check, row_check, start_button, all_matching_banner, bulk_bar %}
 {% block title %}{{ _('Expenses') }}{% endblock %}
 
 {% block content %}
@@ -10,7 +11,8 @@
     category shortcuts and the post-delete redirect. -#}
 {%- set filter_args = request.args.to_dict() -%}
 {%- set _discard = filter_args.pop('page', None) -%}
-{%- set filtered = selected_vehicle or selected_category or selected_year or selected_maintenance_group or selected_maintenance_part -%}
+{%- set filtered = selected_vehicle or selected_category or selected_year or selected_maintenance_group or selected_maintenance_part or selected_vendor -%}
+{%- set selectable = can_write('expenses') -%}
 {%- set multi_vehicle = vehicles|length > 1 and not selected_vehicle -%}
 {%- set show_maintenance = selected_category == 'maintenance' or selected_maintenance_group or selected_maintenance_part -%}
 {%- set category_labels = dict(expense_categories) -%}
@@ -18,6 +20,7 @@
 <div class="ds log-page">
 
 {% call page_header(_('Expenses'), subtitle=_('Track maintenance, repairs, insurance, and other costs')) %}
+    {% if selectable and expenses %}{{ start_button() }}{% endif %}
     {% if can_write('expenses') %}{{ button(_('Add Expense'), href=url_for('expenses.new'), icon_name='plus') }}{% endif %}
 {% endcall %}
 
@@ -41,6 +44,14 @@
     <select id="filter-year" name="year" class="ds-control" onchange="this.form.submit()">
         <option value="">{{ _('All Years') }}</option>
         {% for y in years %}<option value="{{ y }}"{% if selected_year == y %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% endif %}
+    {% if vendors or selected_vendor %}
+    {% call field(_('Vendor'), 'filter-vendor') %}
+    <select id="filter-vendor" name="vendor" class="ds-control" onchange="this.form.submit()">
+        <option value="">{{ _('All Vendors') }}</option>
+        {% for name in vendors %}<option value="{{ name }}"{% if selected_vendor == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
     </select>
     {% endcall %}
     {% endif %}
@@ -84,13 +95,15 @@
 {% endif %}
 
 <div class="ds-row">
-<div class="ds-grow-2 exp-main">
+<div class="ds-grow-2 exp-main"{% if selectable %} data-bulk{% endif %}>
 {% if expenses %}
 <section class="ds-card ds-card--flush ds-log" aria-label="{{ _('Expenses') }}">
+    {% if selectable %}{{ all_matching_banner(pagination.total) }}{% endif %}
     <div class="ds-table-wrap">
     <table class="ds-table ds-table--stack">
         <thead>
             <tr>
+                {% if selectable %}{{ page_check() }}{% endif %}
                 <th scope="col">{{ _('Date') }}</th>
                 <th scope="col">{{ _('Description') }}</th>
                 <th scope="col" class="ds-num">{{ _('Cost') }}</th>
@@ -101,7 +114,7 @@
         <tbody>
             {% if group.month %}
             <tr class="ds-log__month">
-                <th scope="colgroup" colspan="2">{{ group.month|dateformat('LLLL yyyy') }}</th>
+                <th scope="colgroup" colspan="{{ 3 if selectable else 2 }}">{{ group.month|dateformat('LLLL yyyy') }}</th>
                 <td class="ds-num">{% if group.total is not none %}<span class="ds-log__total-label">{{ _('Total') }}</span>{{ group.total|money }} <span>{{ currency }}</span>{% endif %}</td>
                 <td></td>
             </tr>
@@ -111,6 +124,7 @@
             {% set has_details = expense.vendor or expense.notes or attachments %}
             {% set sub = [expense.category|category_label, expense.vehicle.name if multi_vehicle else None]|select|join(' · ') %}
             <tr>
+                {% if selectable %}{{ row_check(expense.id, expense.description ~ ', ' ~ (expense.date|format_date)) }}{% endif %}
                 <td class="ds-log__date ds-log__wide">
                     <span class="ds-log__day">{{ expense.date|dateformat('d') }}</span>
                     <span class="ds-log__dow">{{ expense.date|dateformat('EEE') }}</span>
@@ -160,7 +174,7 @@
             </tr>
             {% if has_details %}
             <tr class="exp-detail" id="detail-{{ expense.id }}" hidden>
-                <td class="ds-log__wide"></td>
+                <td class="ds-log__wide"{% if selectable %} colspan="2"{% endif %}></td>
                 <td colspan="3">
                     <dl class="exp-detail__list">
                         {% if expense.vendor %}<div><dt>{{ _('Vendor / Provider:') }}</dt><dd>{{ expense.vendor }}</dd></div>{% endif %}
@@ -185,6 +199,7 @@
              url_for('expenses.index', page=pagination.prev_num, **filter_args) if pagination.has_prev else None,
              url_for('expenses.index', page=pagination.next_num, **filter_args) if pagination.has_next else None) }}
 </section>
+{% if selectable %}{{ bulk_bar(url_for('expenses.bulk'), pagination.total, filter_args, vehicles|length > 1) }}{% endif %}
 {% elif filtered %}
 <div class="ds-card">
     {{ empty_state(_('No expenses'), _('No expenses match these filters.'), 'money', _('Clear filters'), url_for('expenses.index')) }}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:01+0600\n"
+"POT-Creation-Date: 2026-12-07 11:39-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -575,7 +575,7 @@ msgstr "Eje delantero"
 msgid "Rear axle"
 msgstr "Eje trasero"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "Su cuenta no tiene permiso para modificar estos datos."
 
@@ -654,20 +654,21 @@ msgstr "Compensación por kilometraje actualizada correctamente"
 msgid "Mileage allowance deleted successfully"
 msgstr "Compensación por kilometraje eliminada correctamente"
 
-#: app/routes/api.py:2426 app/routes/api.py:2640 app/routes/api.py:2816
+#: app/routes/api.py:2427 app/routes/api.py:2641 app/routes/api.py:2843
 msgid "No file uploaded"
 msgstr "No se ha subido ningún archivo"
 
-#: app/routes/api.py:2431 app/routes/api.py:2645 app/routes/api.py:2821
-#: app/routes/documents.py:70 app/routes/documents.py:75
+#: app/routes/api.py:2432 app/routes/api.py:2646 app/routes/api.py:2816
+#: app/routes/api.py:2848 app/routes/documents.py:70
+#: app/routes/documents.py:75
 msgid "No file selected"
 msgstr "No se ha seleccionado ningún archivo"
 
-#: app/routes/api.py:2453
+#: app/routes/api.py:2454
 msgid "The uploaded file is not a valid SQLite database."
 msgstr "El archivo subido no es una base de datos SQLite válida."
 
-#: app/routes/api.py:2458
+#: app/routes/api.py:2459
 msgid ""
 "This does not appear to be a Hammond database — no vehicles, fillups, or "
 "expenses tables found."
@@ -675,7 +676,7 @@ msgstr ""
 "Este archivo no parece ser una base de datos de Hammond — no se encontraron "
 "tablas de vehículos, repostajes ni gastos."
 
-#: app/routes/api.py:2608
+#: app/routes/api.py:2609
 #, python-format
 msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
@@ -684,7 +685,7 @@ msgstr ""
 "Importación de Hammond completada: %(vehicles)s vehículos, %(fuel_logs)s "
 "registros de combustible, %(expenses)s gastos importados."
 
-#: app/routes/api.py:2610
+#: app/routes/api.py:2611
 #, python-format
 msgid ""
 "(%(total_skipped)s records skipped due to errors — check server logs for "
@@ -693,7 +694,7 @@ msgstr ""
 "(%(total_skipped)s registros omitidos debido a errores — consulte los "
 "registros del servidor para más detalles.)"
 
-#: app/routes/api.py:2617
+#: app/routes/api.py:2618
 #, python-format
 msgid ""
 "Import failed due to a database error. Check that the file is a valid "
@@ -702,13 +703,13 @@ msgstr ""
 "La importación falló debido a un error de base de datos. Verifique que el "
 "archivo sea una base de datos de Hammond válida. Error: %(error)s"
 
-#: app/routes/api.py:2622 app/routes/api.py:2767 app/routes/api.py:2940
-#: app/routes/api.py:3512
+#: app/routes/api.py:2623 app/routes/api.py:2768 app/routes/api.py:2827
+#: app/routes/api.py:2831 app/routes/api.py:2967 app/routes/api.py:3539
 #, python-format
 msgid "Import failed: %(error)s"
 msgstr "La importación falló: %(error)s"
 
-#: app/routes/api.py:2763
+#: app/routes/api.py:2764
 #, python-format
 msgid ""
 "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
@@ -716,7 +717,18 @@ msgstr ""
 "Importación de Clarkson completada: %(vehicles)s vehículos, %(fuel_logs)s "
 "registros de combustible"
 
-#: app/routes/api.py:2936
+#: app/routes/api.py:2821
+#, python-format
+msgid ""
+"aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, "
+"%(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s"
+" reminders (%(skipped)s skipped)"
+msgstr ""
+"Importación de aCar completada: %(vehicles)s vehículos nuevos, %(fuel)s "
+"repostajes, %(services)s servicios, %(expenses)s gastos, %(parts)s piezas, "
+"%(reminders)s recordatorios (%(skipped)s omitidos)"
+
+#: app/routes/api.py:2963
 #, python-format
 msgid ""
 "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
@@ -724,63 +736,63 @@ msgstr ""
 "Importación de Fuelly completada: %(vehicles)s vehículos nuevos, "
 "%(fuel_logs)s registros de combustible"
 
-#: app/routes/api.py:3348
+#: app/routes/api.py:3375
 msgid "Please add a vehicle before importing data."
 msgstr "Agregue un vehículo antes de importar datos."
 
-#: app/routes/api.py:3361
+#: app/routes/api.py:3388
 msgid "Invalid data type selected."
 msgstr "Tipo de datos seleccionado no válido."
 
-#: app/routes/api.py:3366 app/routes/api.py:3451
+#: app/routes/api.py:3393 app/routes/api.py:3478
 msgid "Vehicle not found."
 msgstr "Vehículo no encontrado."
 
-#: app/routes/api.py:3370
+#: app/routes/api.py:3397
 msgid "No CSV file uploaded."
 msgstr "No se ha subido ningún archivo CSV."
 
-#: app/routes/api.py:3389
+#: app/routes/api.py:3416
 msgid "CSV file has no column headers."
 msgstr "El archivo CSV no tiene encabezados de columna."
 
-#: app/routes/api.py:3431
+#: app/routes/api.py:3458
 #, python-format
 msgid "Failed to parse CSV file: %(error)s"
 msgstr "Error al analizar el archivo CSV: %(error)s"
 
-#: app/routes/api.py:3446
+#: app/routes/api.py:3473
 msgid "Invalid data type."
 msgstr "Tipo de datos no válido."
 
-#: app/routes/api.py:3455
+#: app/routes/api.py:3482
 msgid "CSV file expired. Please upload again."
 msgstr "El archivo CSV ha expirado. Suba el archivo de nuevo."
 
-#: app/routes/api.py:3497
+#: app/routes/api.py:3524
 #, python-format
 msgid "CSV import complete: %(count)s %(label)s imported."
 msgstr "Importación CSV completada: %(count)s %(label)s importados."
 
-#: app/routes/api.py:3500
+#: app/routes/api.py:3527
 #, python-format
 msgid "%(count)s duplicate(s) skipped."
 msgstr "Se omitieron %(count)s duplicado(s)."
 
-#: app/routes/api.py:3547
+#: app/routes/api.py:3574
 msgid "No backup file uploaded."
 msgstr "No se ha subido ningún archivo de copia de seguridad."
 
-#: app/routes/api.py:3570
+#: app/routes/api.py:3597
 #, python-format
 msgid "Could not read that backup: %(error)s"
 msgstr "No se pudo leer esa copia de seguridad: %(error)s"
 
-#: app/routes/api.py:3589
+#: app/routes/api.py:3616
 msgid "The uploaded backup has expired. Please upload it again."
 msgstr "La copia de seguridad subida ha caducado. Vuelva a subirla."
 
-#: app/routes/api.py:3602
+#: app/routes/api.py:3629
 #, python-format
 msgid ""
 "Backup restored: %(added)s records added, %(skipped)s already present and "
@@ -789,7 +801,7 @@ msgstr ""
 "Copia restaurada: %(added)s registros añadidos, %(skipped)s ya presentes y "
 "sin cambios."
 
-#: app/routes/api.py:3610
+#: app/routes/api.py:3637
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr "Error al restaurar: %(error)s"
@@ -805,141 +817,141 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Nombre de usuario o contraseña no válidos"
 
-#: app/routes/auth.py:85
+#: app/routes/auth.py:102
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 "El restablecimiento de contraseña por correo no está disponible. Contacte a "
 "un administrador."
 
-#: app/routes/auth.py:114
+#: app/routes/auth.py:131
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Si existe una cuenta con ese correo electrónico, se ha enviado un enlace de "
 "restablecimiento."
 
-#: app/routes/auth.py:127
+#: app/routes/auth.py:144
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "Enlace de restablecimiento no válido o expirado. Solicite uno nuevo."
 
-#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
-#: app/routes/auth.py:737 app/routes/auth.py:784
+#: app/routes/auth.py:152 app/routes/auth.py:210 app/routes/auth.py:296
+#: app/routes/auth.py:754 app/routes/auth.py:801
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "Las contraseñas no coinciden"
 
-#: app/routes/auth.py:147
+#: app/routes/auth.py:164
 msgid "Your password has been reset. Please log in."
 msgstr "Su contraseña ha sido reestablecida. Inicie sesión."
 
-#: app/routes/auth.py:183
+#: app/routes/auth.py:200
 msgid "New account registration is currently disabled."
 msgstr "El registro de nuevas cuentas está actualmente deshabilitado."
 
-#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
+#: app/routes/auth.py:220 app/routes/auth.py:736 app/routes/auth.py:812
 msgid "Username already exists"
 msgstr "El nombre de usuario ya existe"
 
-#: app/routes/auth.py:207
+#: app/routes/auth.py:224
 msgid "Email already registered"
 msgstr "El correo electrónico ya está registrado"
 
-#: app/routes/auth.py:215
+#: app/routes/auth.py:232
 msgid "Registration successful! Please log in."
 msgstr "Registro exitoso. Inicie sesión."
 
-#: app/routes/auth.py:225
+#: app/routes/auth.py:242
 msgid "You have been logged out."
 msgstr "Su sesión ha sido cerrada."
 
-#: app/routes/auth.py:270 app/routes/auth.py:728
+#: app/routes/auth.py:287 app/routes/auth.py:745
 msgid "Email already in use by another account"
 msgstr "El correo electrónico ya está en uso por otra cuenta"
 
-#: app/routes/auth.py:289
+#: app/routes/auth.py:306
 msgid "Settings updated successfully"
 msgstr "Configuración actualizada correctamente"
 
-#: app/routes/auth.py:412
+#: app/routes/auth.py:429
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "URL de webhook no válida: %(error)s"
 
-#: app/routes/auth.py:427
+#: app/routes/auth.py:444
 msgid "Notification preferences updated"
 msgstr "Preferencias de notificación actualizadas"
 
-#: app/routes/auth.py:453
+#: app/routes/auth.py:470
 msgid "Menu preferences updated"
 msgstr "Preferencias de menú actualizadas"
 
-#: app/routes/auth.py:478
+#: app/routes/auth.py:495
 msgid "Notification settings updated"
 msgstr "Configuración de notificaciones actualizada"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:519
 msgid "Branding settings updated successfully"
 msgstr "Configuración de marca actualizada correctamente"
 
-#: app/routes/auth.py:516
+#: app/routes/auth.py:533
 msgid "Logo removed successfully"
 msgstr "Logotipo eliminado correctamente"
 
-#: app/routes/auth.py:529
+#: app/routes/auth.py:546
 msgid "DVLA settings updated"
 msgstr "Configuración de DVLA actualizada"
 
-#: app/routes/auth.py:544
+#: app/routes/auth.py:561
 msgid "UK fuel price settings updated"
 msgstr "Ajustes de precios de combustible del Reino Unido actualizados"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:584
 msgid "CNE fuel price settings updated"
 msgstr "Configuración de precios CNE actualizada"
 
-#: app/routes/auth.py:580
+#: app/routes/auth.py:597
 msgid "Tessie settings updated"
 msgstr "Configuración de Tessie actualizada"
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:612
 msgid "Telegram bot disconnected"
 msgstr "Bot de Telegram desconectado"
 
-#: app/routes/auth.py:600
+#: app/routes/auth.py:617
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram rechazó ese token: %(error)s"
 
-#: app/routes/auth.py:606
+#: app/routes/auth.py:623
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Bot de Telegram @%(username)s conectado"
 
-#: app/routes/auth.py:617
+#: app/routes/auth.py:634
 msgid "The Telegram bot is not set up on this instance."
 msgstr "El bot de Telegram no está configurado en esta instancia."
 
-#: app/routes/auth.py:629
+#: app/routes/auth.py:646
 msgid "Telegram disconnected"
 msgstr "Telegram desconectado"
 
-#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:659 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "Configuración de registro actualizada"
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:683
 msgid "Cannot remove admin status from the last administrator."
 msgstr ""
 "No se puede quitar el estado de administrador al último administrador."
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:688
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "Estado de administrador actualizado para %(username)s"
 
-#: app/routes/auth.py:685
+#: app/routes/auth.py:702
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
@@ -948,30 +960,30 @@ msgstr ""
 "No se ha eliminado el usuario %(username)s porque la cuenta todavía tiene "
 "registros: %(records)s. Elimínelos primero."
 
-#: app/routes/auth.py:693
+#: app/routes/auth.py:710
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "Usuario %(username)s eliminado"
 
-#: app/routes/auth.py:712
+#: app/routes/auth.py:729
 msgid "Username is required, up to 64 characters"
 msgstr "El nombre de usuario es obligatorio, hasta 64 caracteres"
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:773
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "Usuario %(username)s actualizado correctamente"
 
-#: app/routes/auth.py:779
+#: app/routes/auth.py:796
 msgid "Username, email, and password are required"
 msgstr ""
 "El nombre de usuario, correo electrónico y contraseña son obligatorios"
 
-#: app/routes/auth.py:800
+#: app/routes/auth.py:817
 msgid "Email already in use"
 msgstr "El correo electrónico ya está en uso"
 
-#: app/routes/auth.py:809
+#: app/routes/auth.py:826
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "Usuario %(username)s creado correctamente"
@@ -1518,6 +1530,47 @@ msgstr "Pieza actualizada correctamente"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Pieza eliminada correctamente"
+
+#: app/services/acar_import.py:123
+msgid "The dates in this aCar file are not in one consistent order"
+msgstr "Las fechas de este archivo de aCar no siguen un orden coherente"
+
+#: app/services/acar_import.py:153 app/services/acar_import.py:459
+msgid "This aCar file writes decimals with a comma, which is not supported"
+msgstr ""
+"Este archivo de aCar escribe los decimales con coma, lo cual no es "
+"compatible"
+
+#: app/services/acar_import.py:237 app/services/acar_import.py:254
+#: app/services/acar_import.py:277 app/services/acar_import.py:279
+#: app/services/acar_import.py:303 app/services/acar_import.py:401
+#: app/services/acar_import.py:549
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "No es una copia de seguridad de aCar (.abp) válida"
+
+#: app/services/acar_import.py:282
+msgid "The aCar file is too large to import"
+msgstr "El archivo de aCar es demasiado grande para importarlo"
+
+#: app/services/acar_import.py:449 app/services/acar_import.py:453
+#: app/services/acar_import.py:539
+msgid "Not a valid aCar CSV export"
+msgstr "No es una exportación CSV de aCar válida"
+
+#: app/services/acar_import.py:474
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr ""
+"Este CSV tiene dos vehículos con el mismo nombre; importa en su lugar la "
+"copia de seguridad .abp"
+
+#: app/services/acar_import.py:658
+msgid ""
+"A vehicle with the same name tracks engine hours, so its distance records "
+"cannot be imported into it"
+msgstr ""
+"Un vehículo con el mismo nombre registra horas de motor, por lo que no se "
+"pueden importar registros de distancia en él"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3120,10 +3173,18 @@ msgid "Import from Fuelly CSV export (.csv file)"
 msgstr "Importar desde una exportación CSV de Fuelly (archivo .csv)"
 
 #: app/templates/auth/settings/_data.html:82
+msgid ""
+"Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, "
+"services, expenses, parts and reminders"
+msgstr ""
+"Importar desde una copia de seguridad de aCar (.abp) o una exportación CSV "
+"(.csv): vehículos, repostajes, servicios, gastos, piezas y recordatorios"
+
+#: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
 msgstr "Importar desde archivos de copia de seguridad de Drivvo"
 
-#: app/templates/auth/settings/_data.html:84
+#: app/templates/auth/settings/_data.html:91
 msgid "Soon"
 msgstr "Pronto"
 
@@ -6742,16 +6803,6 @@ msgstr "Próximo mantenimiento"
 msgid "Upcoming Reminders"
 msgstr "Próximos recordatorios"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s días de retraso"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "En %(days)s días"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "Estado DVLA"
@@ -6939,3 +6990,337 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Aún no se han registrado precios de combustible."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "quedan %(reading)s %(unit)s"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s de más"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Vence a los %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Distancia de aviso previo"
+
+#: app/routes/bulk.py:108
+msgid ""
+"Some of the selected records are not available. Please select them again."
+msgstr ""
+"Algunos de los registros seleccionados no están disponibles. Vuelva a "
+"seleccionarlos."
+
+#: app/routes/bulk.py:110
+msgid "Select at least one record first."
+msgstr "Primero seleccione al menos un registro."
+
+#: app/routes/bulk.py:187
+msgid "Fill in at least one field to change."
+msgstr "Rellene al menos un campo para cambiarlo."
+
+#: app/routes/bulk.py:200 app/routes/bulk.py:203
+msgid "Choose a vehicle to move to."
+msgstr "Elija un vehículo de destino."
+
+#: app/routes/bulk.py:207
+msgid "Choose what to do with the odometer readings."
+msgstr "Elija qué hacer con las lecturas del odómetro."
+
+#: app/routes/expenses.py:489
+msgid "Applies to maintenance expenses only."
+msgstr "Solo se aplica a los gastos de mantenimiento."
+
+#: app/routes/expenses.py:517
+#, python-format
+msgid "Edit expenses (%(count)s)"
+msgstr "Editar gastos (%(count)s)"
+
+#: app/routes/expenses.py:518
+#, python-format
+msgid "Move expenses (%(count)s)"
+msgstr "Mover gastos (%(count)s)"
+
+#: app/routes/expenses.py:519
+#, python-format
+msgid "Delete expenses (%(count)s)"
+msgstr "Eliminar gastos (%(count)s)"
+
+#: app/routes/expenses.py:520
+#, python-format
+msgid "Expenses updated: %(count)s"
+msgstr "Gastos actualizados: %(count)s"
+
+#: app/routes/expenses.py:521
+#, python-format
+msgid "Expenses moved to %(vehicle)s: %(count)s"
+msgstr "Gastos movidos a %(vehicle)s: %(count)s"
+
+#: app/routes/expenses.py:522
+#, python-format
+msgid "Expenses deleted: %(count)s"
+msgstr "Gastos eliminados: %(count)s"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "Yes"
+msgstr "Sí"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "No"
+msgstr "No"
+
+#: app/routes/fuel.py:792
+#, python-format
+msgid "Edit fuel logs (%(count)s)"
+msgstr "Editar repostajes (%(count)s)"
+
+#: app/routes/fuel.py:793
+#, python-format
+msgid "Move fuel logs (%(count)s)"
+msgstr "Mover repostajes (%(count)s)"
+
+#: app/routes/fuel.py:794
+#, python-format
+msgid "Delete fuel logs (%(count)s)"
+msgstr "Eliminar repostajes (%(count)s)"
+
+#: app/routes/fuel.py:795
+#, python-format
+msgid "Fuel logs updated: %(count)s"
+msgstr "Repostajes actualizados: %(count)s"
+
+#: app/routes/fuel.py:796
+#, python-format
+msgid "Fuel logs moved to %(vehicle)s: %(count)s"
+msgstr "Repostajes movidos a %(vehicle)s: %(count)s"
+
+#: app/routes/fuel.py:797
+#, python-format
+msgid "Fuel logs deleted: %(count)s"
+msgstr "Repostajes eliminados: %(count)s"
+
+#: app/templates/bulk/_select.html:9 app/templates/bulk/_select.html:40
+msgid "Select all on this page"
+msgstr "Seleccionar todo en esta página"
+
+#: app/templates/bulk/_select.html:13
+#, python-format
+msgid "Select %(name)s"
+msgstr "Seleccionar %(name)s"
+
+#: app/templates/bulk/_select.html:18
+msgid "Select rows"
+msgstr "Seleccionar filas"
+
+#: app/templates/bulk/_select.html:24
+msgid "Every record on this page is selected."
+msgstr "Todos los registros de esta página están seleccionados."
+
+#: app/templates/bulk/_select.html:25
+#, python-format
+msgid "Select all %(total)s matching records"
+msgstr "Seleccionar los %(total)s registros coincidentes"
+
+#: app/templates/bulk/_select.html:26
+#, python-format
+msgid "All %(total)s matching records are selected."
+msgstr "Los %(total)s registros coincidentes están seleccionados."
+
+#: app/templates/bulk/_select.html:39
+#, python-format
+msgid "Selected: %(count)s"
+msgstr "Seleccionados: %(count)s"
+
+#: app/templates/bulk/_select.html:39
+msgid "Selected rows"
+msgstr "Filas seleccionadas"
+
+#: app/templates/bulk/_select.html:41
+msgid "Clear selection"
+msgstr "Quitar selección"
+
+#: app/templates/bulk/_select.html:46 app/templates/bulk/review.html:55
+msgid "Move to vehicle"
+msgstr "Mover a otro vehículo"
+
+#: app/templates/bulk/review.html:25
+#, python-format
+msgid "Added by other users: %(count)s"
+msgstr "Añadidos por otros usuarios: %(count)s"
+
+#: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
+msgid "Keep as is"
+msgstr "Dejar como está"
+
+#: app/templates/bulk/review.html:43
+msgid "Current values"
+msgstr "Valores actuales"
+
+#: app/templates/bulk/review.html:45 app/templates/bulk/review.html:119
+#, python-format
+msgid "+ %(count)s more"
+msgstr "+ %(count)s más"
+
+#: app/templates/bulk/review.html:65
+msgid "Tracks engine hours; these records have distance readings"
+msgstr "Registra horas de motor; estos registros tienen lecturas de distancia"
+
+#: app/templates/bulk/review.html:66
+msgid "Tracks distance; these records have engine hour readings"
+msgstr "Registra distancia; estos registros tienen lecturas de horas de motor"
+
+#: app/templates/bulk/review.html:75
+#, python-format
+msgid "Odometer readings (%(from)s → %(to)s)"
+msgstr "Lecturas del odómetro (%(from)s → %(to)s)"
+
+#: app/templates/bulk/review.html:79
+msgid "Convert them"
+msgstr "Convertirlas"
+
+#: app/templates/bulk/review.html:81 app/templates/bulk/review.html:89
+#: app/templates/bulk/review.html:93
+#, python-format
+msgid "Readings that do not fit this vehicle’s history: %(count)s"
+msgstr "Lecturas que no encajan con el historial de este vehículo: %(count)s"
+
+#: app/templates/bulk/review.html:87
+msgid "Keep the numbers"
+msgstr "Mantener los números"
+
+#: app/templates/bulk/review.html:95
+#, python-format
+msgid "Fill-ups with a fuel this vehicle does not take: %(count)s"
+msgstr "Repostajes con un combustible que este vehículo no usa: %(count)s"
+
+#: app/templates/bulk/review.html:102
+msgid "There is no other vehicle to move these to."
+msgstr "No hay otro vehículo al que moverlos."
+
+#: app/templates/bulk/review.html:107
+msgid "This cannot be undone."
+msgstr "Esto no se puede deshacer."
+
+#: app/templates/bulk/review.html:108
+#, python-format
+msgid "Receipt files deleted with them: %(count)s"
+msgstr "Archivos de recibos que se eliminan con ellos: %(count)s"
+
+#: app/templates/bulk/review.html:111
+msgid "Automatic backups are off."
+msgstr "Las copias de seguridad automáticas están desactivadas."
+
+#: app/templates/bulk/review.html:111
+msgid "Download a backup first"
+msgstr "Descargar primero una copia de seguridad"
+
+#: app/templates/bulk/review.html:115
+msgid "Selected records"
+msgstr "Registros seleccionados"
+
+#: app/templates/bulk/review.html:125
+#, python-format
+msgid "Update (%(count)s)"
+msgstr "Actualizar (%(count)s)"
+
+#: app/templates/bulk/review.html:126
+#, python-format
+msgid "Move (%(count)s)"
+msgstr "Mover (%(count)s)"
+
+#: app/templates/bulk/review.html:127
+#, python-format
+msgid "Delete (%(count)s)"
+msgstr "Eliminar (%(count)s)"
+
+#: app/templates/expenses/index.html:53
+msgid "All Vendors"
+msgstr "Todos los proveedores"
+
+#: app/templates/fuel/index.html:41
+msgid "All Stations"
+msgstr "Todas las gasolineras"
+
+#: app/templates/fuel/index.html:69
+msgid "Fill-ups"
+msgstr "Repostajes"
+
+#: app/templates/fuel/index.html:216
+msgid "No fuel logs match these filters."
+msgstr "Ningún repostaje coincide con estos filtros."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr ""
+"El tipo de mantenimiento y la pieza se eliminan de los registros de "
+"mantenimiento."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Solo se cambian los campos que rellene."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Estaban vacíos. La edición en bloque no puede vaciar un campo, así que "
+"tendría que vaciarlos uno por uno."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Los valores eran distintos y algunos estaban vacíos. Para volver atrás, "
+"ponga cada valor anterior por separado y vacíe los vacíos uno por uno."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr ""
+"Para volver atrás, seleccione de nuevo estos registros y ponga %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Los valores eran distintos. Para volver atrás, seleccione cada grupo por "
+"separado y ponga su valor anterior."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Dejar como está (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "¿Aplicar estos cambios?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "No hay botón para deshacer y los valores anteriores no se guardan."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Los recibos se mueven con sus registros."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Mostrar registros"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Atrás"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Sí, actualizar (%(count)s)"

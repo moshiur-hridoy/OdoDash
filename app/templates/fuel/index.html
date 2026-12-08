@@ -1,36 +1,76 @@
 {% extends "base.html" %}
-{% from 'components/ui.html' import page_header, button, badge, empty_state, pager %}
+{% from 'components/ui.html' import page_header, button, badge, field, empty_state, pager %}
+{% from 'bulk/_select.html' import page_check, row_check, start_button, all_matching_banner, bulk_bar %}
 {% from 'components/icons.html' import icon %}
 {% block title %}{{ _('Fuel Logs') }}{% endblock %}
 
 {% block content %}
 {%- set currency = current_user.currency -%}
 {%- set volume_unit = current_user.volume_unit -%}
-{#- The vehicle filter rides along on every pager link. -#}
-{%- set scope_args = {'vehicle': selected_vehicle.id} if selected_vehicle else {} -%}
+{#- The current filters, minus the page number: carried by the pager and the
+    bulk-action form. -#}
+{%- set scope_args = {} -%}
+{%- if selected_vehicle %}{% set _v = scope_args.update(vehicle=selected_vehicle.id) %}{% endif -%}
+{%- if selected_station %}{% set _s = scope_args.update(station=selected_station) %}{% endif -%}
+{%- if selected_year %}{% set _y = scope_args.update(year=selected_year) %}{% endif -%}
+{%- set narrowed = selected_station or selected_year -%}
+{%- set selectable = can_write('fuel') -%}
 {%- set multi_vehicle = vehicles|length > 1 and not selected_vehicle -%}
 <div class="ds log-page">
 
 {% call page_header(_('Fuel Logs'), subtitle=_('Track your fuel fill-ups and consumption')) %}
-    {% if vehicles|length > 1 %}
-    <form method="GET" class="log-vehicle">
-        <label class="ds-sr-only" for="log-vehicle">{{ _('Vehicle') }}</label>
-        <select id="log-vehicle" name="vehicle" class="ds-control" onchange="this.form.submit()">
-            <option value="">{{ _('All Vehicles') }}</option>
-            {% for vehicle in vehicles %}
-            <option value="{{ vehicle.id }}"{% if selected_vehicle and selected_vehicle.id == vehicle.id %} selected{% endif %}>{{ vehicle.name }}</option>
-            {% endfor %}
-        </select>
-        <noscript>{{ button(_('Filter'), type='submit', variant='secondary') }}</noscript>
-    </form>
-    {% endif %}
+    {% if selectable and logs %}{{ start_button() }}{% endif %}
     {% if can_write('fuel') %}
         {{ button(_('Add Fuel Log'), href=url_for('fuel.new'), icon_name='plus') }}
     {% endif %}
 {% endcall %}
 
+{% if vehicles|length > 1 or stations or years|length > 1 or narrowed %}
+<form method="GET" class="ds-card ds-filters exp-filters{% if vehicles|length > 1 %} exp-filters--vehicle{% endif %}">
+    {% if vehicles|length > 1 %}
+    {% call field(_('Vehicle'), 'log-vehicle') %}
+    <select id="log-vehicle" name="vehicle" class="ds-control" onchange="this.form.submit()">
+        <option value="">{{ _('All Vehicles') }}</option>
+        {% for vehicle in vehicles %}<option value="{{ vehicle.id }}"{% if selected_vehicle and selected_vehicle.id == vehicle.id %} selected{% endif %}>{{ vehicle.name }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% endif %}
+    {% if stations or selected_station %}
+    {% call field(_('Station'), 'filter-station') %}
+    <select id="filter-station" name="station" class="ds-control" onchange="this.form.submit()">
+        <option value="">{{ _('All Stations') }}</option>
+        {% for name in stations %}<option value="{{ name }}"{% if selected_station == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% endif %}
+    {% if years|length > 1 or selected_year %}
+    {% call field(_('Year'), 'filter-year') %}
+    <select id="filter-year" name="year" class="ds-control" onchange="this.form.submit()">
+        <option value="">{{ _('All Years') }}</option>
+        {% for y in years %}<option value="{{ y }}"{% if selected_year == y %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% endif %}
+    <noscript>{{ button(_('Filter'), type='submit', variant='secondary') }}</noscript>
+    {% if narrowed %}
+    <div class="ds-filters__actions">{{ button(_('Clear filters'), href=url_for('fuel.index', vehicle=selected_vehicle.id if selected_vehicle else None), variant='ghost', icon_name='x') }}</div>
+    {% endif %}
+</form>
+{% endif %}
+
 {#- Charging has its own page (charging.index); this one is fuel only. -#}
-{% if fuel_count %}
+{% if narrowed %}
+<dl class="ds-card log-summary log-summary--compact">
+    <div>
+        <dt>{{ _('Filtered total') }}</dt>
+        <dd>{{ filtered_total|money }}<span>{{ currency }}</span></dd>
+    </div>
+    <div>
+        <dt>{{ _('Fill-ups') }}</dt>
+        <dd>{{ pagination.total }}</dd>
+    </div>
+</dl>
+{% elif fuel_count %}
 <dl class="ds-card log-summary">
     <div>
         <dt>{{ _('This month') }}</dt>
@@ -67,7 +107,7 @@
 </dl>
 {% endif %}
 
-{% if sales_tax_by_year %}
+{% if sales_tax_by_year and not narrowed %}
 <section class="ds-card log-tax" aria-labelledby="sales-tax-title">
     <h2 class="log-tax__title" id="sales-tax-title">{{ _('Sales Tax Paid') }}</h2>
     <dl class="log-tax__years">
@@ -79,11 +119,14 @@
 {% endif %}
 
 {% if logs %}
+<div{% if selectable %} data-bulk{% endif %}>
 <section class="ds-card ds-card--flush ds-log" aria-label="{{ _('Fuel Logs') }}">
+    {% if selectable %}{{ all_matching_banner(pagination.total) }}{% endif %}
     <div class="ds-table-wrap">
     <table class="ds-table ds-table--stack">
         <thead>
             <tr>
+                {% if selectable %}{{ page_check() }}{% endif %}
                 <th scope="col">{{ _('Date') }}</th>
                 <th scope="col">{{ _('Station') }}</th>
                 <th scope="col" class="ds-num">{{ _('Volume') }}</th>
@@ -98,7 +141,7 @@
         <tbody>
             {% if group.month %}
             <tr class="ds-log__month">
-                <th scope="colgroup" colspan="6">{{ group.month|dateformat('LLLL yyyy') }}</th>
+                <th scope="colgroup" colspan="{{ 7 if selectable else 6 }}">{{ group.month|dateformat('LLLL yyyy') }}</th>
                 <td class="ds-num">{% if group.total is not none %}<span class="ds-log__total-label">{{ _('Total') }}</span>{{ group.total|money }} <span>{{ currency }}</span>{% endif %}</td>
                 <td></td>
             </tr>
@@ -111,6 +154,7 @@
             {% set sub = [log.vehicle.name if multi_vehicle else None, fuel_label if name_fuel else None]|select|join(' · ') %}
             {% set trend_text = (_('Better than average') if row.trend == 'better' else _('Worse than average')) if row.trend else '' %}
             <tr>
+                {% if selectable %}{{ row_check(log.id, (log.station or fuel_label) ~ ', ' ~ (log.date|format_date)) }}{% endif %}
                 <td class="ds-log__date ds-log__wide">
                     <span class="ds-log__day">{{ log.date|dateformat('d') }}</span>
                     <span class="ds-log__dow">{{ log.date|dateformat('EEE') }}</span>
@@ -165,6 +209,12 @@
              url_for('fuel.index', page=pagination.prev_num, **scope_args) if pagination.has_prev else None,
              url_for('fuel.index', page=pagination.next_num, **scope_args) if pagination.has_next else None) }}
 </section>
+{% if selectable %}{{ bulk_bar(url_for('fuel.bulk'), pagination.total, scope_args, vehicles|length > 1) }}{% endif %}
+</div>
+{% elif narrowed %}
+<div class="ds-card">
+    {{ empty_state(_('No fuel logs'), _('No fuel logs match these filters.'), 'fuel', _('Clear filters'), url_for('fuel.index')) }}
+</div>
 {% else %}
 <div class="ds-card">
     {{ empty_state(_('No fuel logs'), _('Start tracking your fuel fill-ups.'), 'fuel',

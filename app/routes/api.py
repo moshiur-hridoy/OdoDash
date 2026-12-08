@@ -20,7 +20,9 @@ from app.models import (
     Document, Trip, ChargingSession, VehiclePart, FuelPriceHistory, Attachment,
     TRIP_PURPOSES, CHARGER_TYPES, fuel_type_label
 )
+from app.services.acar_import import AcarImportError, import_acar, parse_upload
 from app.services.backup_export import build_full_backup
+from app.services.record_deletion import delete_expense, delete_fuel_log
 from app.services.tessie import TessieService
 from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, extension_of
 from app.services.backup_restore import (
@@ -704,8 +706,7 @@ def api_delete_fuel_log(log_id):
     if log.vehicle not in user.get_all_vehicles():
         return jsonify({'error': 'Fuel log not found or access denied', 'code': 'not_found'}), 404
 
-    db.session.delete(log)
-    db.session.commit()
+    delete_fuel_log(log, user.id)
 
     return jsonify({'success': True, 'message': 'Fuel log deleted'})
 
@@ -885,8 +886,7 @@ def api_delete_expense(expense_id):
     if expense.vehicle not in user.get_all_vehicles():
         return jsonify({'error': 'Expense not found or access denied', 'code': 'not_found'}), 404
 
-    db.session.delete(expense)
-    db.session.commit()
+    delete_expense(expense)
 
     return jsonify({'success': True, 'message': 'Expense deleted'})
 
@@ -1794,7 +1794,7 @@ def export_csv():
         writer.writerow([
             'id', 'vehicle_id', 'vehicle_name', 'title', 'description', 'reminder_type',
             'due_date', 'recurrence', 'recurrence_interval', 'notify_days_before',
-            'is_completed', 'completed_at', 'created_at'
+            'is_completed', 'completed_at', 'created_at', 'due_odometer'
         ])
         for vehicle in current_user.get_all_vehicles():
             for reminder in vehicle.reminders.all():
@@ -1805,7 +1805,8 @@ def export_csv():
                     reminder.recurrence, reminder.recurrence_interval, reminder.notify_days_before,
                     reminder.is_completed,
                     reminder.completed_at.isoformat() if reminder.completed_at else '',
-                    reminder.created_at.isoformat() if reminder.created_at else ''
+                    reminder.created_at.isoformat() if reminder.created_at else '',
+                    reminder.due_odometer if reminder.due_odometer is not None else ''
                 ])
         zip_file.writestr('reminders.csv', reminders_csv.getvalue())
 
@@ -2115,6 +2116,8 @@ def export_json():
                 'notification_sent': reminder.notification_sent,
                 'is_completed': reminder.is_completed,
                 'completed_at': reminder.completed_at.isoformat() if reminder.completed_at else None,
+                'due_odometer': reminder.due_odometer,
+                'due_by_date': reminder.due_by_date,
                 'created_at': reminder.created_at.isoformat() if reminder.created_at else None
             })
 
@@ -2136,6 +2139,7 @@ def export_json():
                 'auto_remind': schedule.auto_remind,
                 'remind_days_before': schedule.remind_days_before,
                 'remind_miles_before': schedule.remind_miles_before,
+                'reminded_key': schedule.reminded_key,
                 'is_active': schedule.is_active,
                 'created_at': schedule.created_at.isoformat() if schedule.created_at else None
             })
@@ -2658,16 +2662,16 @@ def import_clarkson():
         import re
 
         # Find Vehicles INSERT statements
-        vehicle_pattern = r"INSERT INTO [`']?Vehicles[`']?\s+(?:VALUES\s*)?\(([^)]+)\)"
+        vehicle_pattern = r"INSERT INTO [`']?Vehicles[`']?\s+(?:VALUES\s*)?\(([^()]{1,4000})\)"
         vehicle_matches = re.findall(vehicle_pattern, content, re.IGNORECASE)
 
         # Also try multi-value inserts
-        vehicle_multi_pattern = r"INSERT INTO [`']?Vehicles[`']?[^;]*VALUES\s*((?:\([^)]+\)\s*,?\s*)+)"
+        vehicle_multi_pattern = r"INSERT INTO [`']?Vehicles[`']?[^;]{0,2000}VALUES\s*((?:\([^()]{1,4000}\)\s*(?:,\s*)?)+)"
         vehicle_multi_matches = re.findall(vehicle_multi_pattern, content, re.IGNORECASE)
 
         for match in vehicle_multi_matches:
             # Extract individual value tuples
-            tuples = re.findall(r'\(([^)]+)\)', match)
+            tuples = re.findall(r'\(([^()]{1,4000})\)', match)
             vehicle_matches.extend(tuples)
 
         for values_str in vehicle_matches:
@@ -2709,14 +2713,14 @@ def import_clarkson():
 
         # Find Fuel INSERT statements — table may be named `Fuel` or `Fuelups`
         # Clarkson format: INSERT INTO `Fuel` VALUES (id, vehicleId, fuelAmount, fuelUnitCost, totalCost, odometerReading, dateTime, fullTank, missedFillUp, userId, fuelUnit, location, lat, lng)
-        fuel_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?\s+(?:VALUES\s*)?\(([^)]+)\)"
+        fuel_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?\s+(?:VALUES\s*)?\(([^()]{1,4000})\)"
         fuel_matches = re.findall(fuel_pattern, content, re.IGNORECASE)
 
-        fuel_multi_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?[^;]*VALUES\s*((?:\([^)]+\)\s*,?\s*)+)"
+        fuel_multi_pattern = r"INSERT INTO [`']?(?:Fuel|Fuelups)[`']?[^;]{0,2000}VALUES\s*((?:\([^()]{1,4000}\)\s*(?:,\s*)?)+)"
         fuel_multi_matches = re.findall(fuel_multi_pattern, content, re.IGNORECASE)
 
         for match in fuel_multi_matches:
-            tuples = re.findall(r'\(([^)]+)\)', match)
+            tuples = re.findall(r'\(([^()]{1,4000})\)', match)
             fuel_matches.extend(tuples)
 
         for values_str in fuel_matches:
@@ -2803,6 +2807,32 @@ def clean_sql_string(value):
     if (value.startswith("'") and value.endswith("'")) or (value.startswith('"') and value.endswith('"')):
         value = value[1:-1]
     return value.replace("\\'", "'").replace('\\"', '"')
+
+
+@bp.route('/import/acar', methods=['POST'])
+@login_required
+def import_acar_data():
+    """Import an aCar full backup (.abp) or CSV export (.csv)."""
+    target = url_for('auth.settings') + '#integrations'
+    file = request.files.get('file')
+    if not file or not file.filename:
+        flash(_('No file selected'), 'error')
+        return redirect(target)
+    try:
+        parsed = parse_upload(file.filename, file.read())
+        stats = import_acar(parsed, current_user)
+        flash(_('aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, %(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s reminders (%(skipped)s skipped)') % {
+            'vehicles': stats['vehicles'], 'fuel': stats['fuel_logs'],
+            'services': stats['services'], 'expenses': stats['expenses'], 'parts': stats['parts'], 'reminders': stats['reminders'],
+            'skipped': stats['skipped']}, 'success')
+    except AcarImportError as e:
+        db.session.rollback()
+        flash(_('Import failed: %(error)s') % {'error': str(e)}, 'error')
+    except Exception as e:
+        db.session.rollback()
+        logger.error("aCar import failed: %s\n%s", e, traceback.format_exc())
+        flash(_('Import failed: %(error)s') % {'error': str(e)}, 'error')
+    return redirect(target)
 
 
 @bp.route('/import/fuelly', methods=['POST'])

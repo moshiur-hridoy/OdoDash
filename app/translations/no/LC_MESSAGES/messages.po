@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:01+0600\n"
+"POT-Creation-Date: 2026-12-07 11:39-0800\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: no <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: app/models.py:60
 msgid "Editor"
@@ -573,7 +573,7 @@ msgstr "Foraksel"
 msgid "Rear axle"
 msgstr "Bakaksel"
 
-#: app/permissions.py:151
+#: app/permissions.py:152
 msgid "Your account does not have permission to change this data."
 msgstr "Kontoen din har ikke tillatelse til å endre disse dataene."
 
@@ -652,20 +652,21 @@ msgstr "Kjøregodtgjørelse oppdatert"
 msgid "Mileage allowance deleted successfully"
 msgstr "Kjøregodtgjørelse slettet"
 
-#: app/routes/api.py:2426 app/routes/api.py:2640 app/routes/api.py:2816
+#: app/routes/api.py:2427 app/routes/api.py:2641 app/routes/api.py:2843
 msgid "No file uploaded"
 msgstr "Ingen fil lastet opp"
 
-#: app/routes/api.py:2431 app/routes/api.py:2645 app/routes/api.py:2821
-#: app/routes/documents.py:70 app/routes/documents.py:75
+#: app/routes/api.py:2432 app/routes/api.py:2646 app/routes/api.py:2816
+#: app/routes/api.py:2848 app/routes/documents.py:70
+#: app/routes/documents.py:75
 msgid "No file selected"
 msgstr "Ingen fil valgt"
 
-#: app/routes/api.py:2453
+#: app/routes/api.py:2454
 msgid "The uploaded file is not a valid SQLite database."
 msgstr "Den opplastede filen er ikke en gyldig SQLite-database."
 
-#: app/routes/api.py:2458
+#: app/routes/api.py:2459
 msgid ""
 "This does not appear to be a Hammond database — no vehicles, fillups, or "
 "expenses tables found."
@@ -673,7 +674,7 @@ msgstr ""
 "Dette ser ikke ut til å være en Hammond-database — ingen tabeller for "
 "kjøretøy, fyllinger eller utgifter ble funnet."
 
-#: app/routes/api.py:2608
+#: app/routes/api.py:2609
 #, python-format
 msgid ""
 "Hammond import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs, "
@@ -682,7 +683,7 @@ msgstr ""
 "Hammond-import fullført: %(vehicles)s kjøretøy, %(fuel_logs)s "
 "drivstofflogger, %(expenses)s utgifter importert."
 
-#: app/routes/api.py:2610
+#: app/routes/api.py:2611
 #, python-format
 msgid ""
 "(%(total_skipped)s records skipped due to errors — check server logs for "
@@ -691,7 +692,7 @@ msgstr ""
 "(%(total_skipped)s oppføringer hoppet over på grunn av feil — sjekk "
 "serverlogger for detaljer.)"
 
-#: app/routes/api.py:2617
+#: app/routes/api.py:2618
 #, python-format
 msgid ""
 "Import failed due to a database error. Check that the file is a valid "
@@ -700,13 +701,13 @@ msgstr ""
 "Import mislyktes på grunn av en databasefeil. Kontroller at filen er en "
 "gyldig Hammond-database. Feil: %(error)s"
 
-#: app/routes/api.py:2622 app/routes/api.py:2767 app/routes/api.py:2940
-#: app/routes/api.py:3512
+#: app/routes/api.py:2623 app/routes/api.py:2768 app/routes/api.py:2827
+#: app/routes/api.py:2831 app/routes/api.py:2967 app/routes/api.py:3539
 #, python-format
 msgid "Import failed: %(error)s"
 msgstr "Import mislyktes: %(error)s"
 
-#: app/routes/api.py:2763
+#: app/routes/api.py:2764
 #, python-format
 msgid ""
 "Clarkson import complete: %(vehicles)s vehicles, %(fuel_logs)s fuel logs"
@@ -714,7 +715,18 @@ msgstr ""
 "Clarkson-import fullført: %(vehicles)s kjøretøy, %(fuel_logs)s "
 "drivstofflogger"
 
-#: app/routes/api.py:2936
+#: app/routes/api.py:2821
+#, python-format
+msgid ""
+"aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, "
+"%(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s"
+" reminders (%(skipped)s skipped)"
+msgstr ""
+"aCar-import fullført: %(vehicles)s nye kjøretøy, %(fuel)s tankinger, "
+"%(services)s servicer, %(expenses)s utgifter, %(parts)s deler, %(reminders)s"
+" påminnelser (%(skipped)s hoppet over)"
+
+#: app/routes/api.py:2963
 #, python-format
 msgid ""
 "Fuelly import complete: %(vehicles)s new vehicles, %(fuel_logs)s fuel logs"
@@ -722,63 +734,63 @@ msgstr ""
 "Fuelly-import fullført: %(vehicles)s nye kjøretøy, %(fuel_logs)s "
 "drivstofflogger"
 
-#: app/routes/api.py:3348
+#: app/routes/api.py:3375
 msgid "Please add a vehicle before importing data."
 msgstr "Vennligst legg til et kjøretøy før du importerer data."
 
-#: app/routes/api.py:3361
+#: app/routes/api.py:3388
 msgid "Invalid data type selected."
 msgstr "Ugyldig datatype valgt."
 
-#: app/routes/api.py:3366 app/routes/api.py:3451
+#: app/routes/api.py:3393 app/routes/api.py:3478
 msgid "Vehicle not found."
 msgstr "Kjøretøy ikke funnet."
 
-#: app/routes/api.py:3370
+#: app/routes/api.py:3397
 msgid "No CSV file uploaded."
 msgstr "Ingen CSV-fil lastet opp."
 
-#: app/routes/api.py:3389
+#: app/routes/api.py:3416
 msgid "CSV file has no column headers."
 msgstr "CSV-filen har ingen kolonneoverskrifter."
 
-#: app/routes/api.py:3431
+#: app/routes/api.py:3458
 #, python-format
 msgid "Failed to parse CSV file: %(error)s"
 msgstr "Kunne ikke tolke CSV-filen: %(error)s"
 
-#: app/routes/api.py:3446
+#: app/routes/api.py:3473
 msgid "Invalid data type."
 msgstr "Ugyldig datatype."
 
-#: app/routes/api.py:3455
+#: app/routes/api.py:3482
 msgid "CSV file expired. Please upload again."
 msgstr "CSV-filen er utløpt. Vennligst last opp på nytt."
 
-#: app/routes/api.py:3497
+#: app/routes/api.py:3524
 #, python-format
 msgid "CSV import complete: %(count)s %(label)s imported."
 msgstr "CSV-import fullført: %(count)s %(label)s importert."
 
-#: app/routes/api.py:3500
+#: app/routes/api.py:3527
 #, python-format
 msgid "%(count)s duplicate(s) skipped."
 msgstr "%(count)s duplikater hoppet over."
 
-#: app/routes/api.py:3547
+#: app/routes/api.py:3574
 msgid "No backup file uploaded."
 msgstr "Ingen sikkerhetskopi er lastet opp."
 
-#: app/routes/api.py:3570
+#: app/routes/api.py:3597
 #, python-format
 msgid "Could not read that backup: %(error)s"
 msgstr "Kunne ikke lese sikkerhetskopien: %(error)s"
 
-#: app/routes/api.py:3589
+#: app/routes/api.py:3616
 msgid "The uploaded backup has expired. Please upload it again."
 msgstr "Den opplastede sikkerhetskopien er utløpt. Last den opp på nytt."
 
-#: app/routes/api.py:3602
+#: app/routes/api.py:3629
 #, python-format
 msgid ""
 "Backup restored: %(added)s records added, %(skipped)s already present and "
@@ -787,7 +799,7 @@ msgstr ""
 "Sikkerhetskopi gjenopprettet: %(added)s poster lagt til, %(skipped)s fantes "
 "allerede og ble latt være."
 
-#: app/routes/api.py:3610
+#: app/routes/api.py:3637
 #, python-format
 msgid "Restore failed: %(error)s"
 msgstr "Gjenoppretting mislyktes: %(error)s"
@@ -802,140 +814,140 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Ugyldig brukernavn eller passord"
 
-#: app/routes/auth.py:85
+#: app/routes/auth.py:102
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 "Tilbakestilling av passord via e-post er ikke tilgjengelig. Vennligst "
 "kontakt en administrator."
 
-#: app/routes/auth.py:114
+#: app/routes/auth.py:131
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Hvis en konto med den e-postadressen finnes, er en lenke for tilbakestilling"
 " av passord sendt."
 
-#: app/routes/auth.py:127
+#: app/routes/auth.py:144
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "Ugyldig eller utløpt tilbakestillingslenke. Vennligst be om en ny."
 
-#: app/routes/auth.py:135 app/routes/auth.py:193 app/routes/auth.py:279
-#: app/routes/auth.py:737 app/routes/auth.py:784
+#: app/routes/auth.py:152 app/routes/auth.py:210 app/routes/auth.py:296
+#: app/routes/auth.py:754 app/routes/auth.py:801
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "Passordene samsvarer ikke"
 
-#: app/routes/auth.py:147
+#: app/routes/auth.py:164
 msgid "Your password has been reset. Please log in."
 msgstr "Passordet ditt er tilbakestilt. Vennligst logg inn."
 
-#: app/routes/auth.py:183
+#: app/routes/auth.py:200
 msgid "New account registration is currently disabled."
 msgstr "Registrering av nye kontoer er for øyeblikket deaktivert."
 
-#: app/routes/auth.py:203 app/routes/auth.py:719 app/routes/auth.py:795
+#: app/routes/auth.py:220 app/routes/auth.py:736 app/routes/auth.py:812
 msgid "Username already exists"
 msgstr "Brukernavnet eksisterer allerede"
 
-#: app/routes/auth.py:207
+#: app/routes/auth.py:224
 msgid "Email already registered"
 msgstr "E-postadressen er allerede registrert"
 
-#: app/routes/auth.py:215
+#: app/routes/auth.py:232
 msgid "Registration successful! Please log in."
 msgstr "Registrering vellykket! Vennligst logg inn."
 
-#: app/routes/auth.py:225
+#: app/routes/auth.py:242
 msgid "You have been logged out."
 msgstr "Du er logget ut."
 
-#: app/routes/auth.py:270 app/routes/auth.py:728
+#: app/routes/auth.py:287 app/routes/auth.py:745
 msgid "Email already in use by another account"
 msgstr "E-postadressen er allerede i bruk av en annen konto"
 
-#: app/routes/auth.py:289
+#: app/routes/auth.py:306
 msgid "Settings updated successfully"
 msgstr "Innstillinger oppdatert"
 
-#: app/routes/auth.py:412
+#: app/routes/auth.py:429
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "Ugyldig webhook-URL: %(error)s"
 
-#: app/routes/auth.py:427
+#: app/routes/auth.py:444
 msgid "Notification preferences updated"
 msgstr "Varslingspreferanser oppdatert"
 
-#: app/routes/auth.py:453
+#: app/routes/auth.py:470
 msgid "Menu preferences updated"
 msgstr "Menypreferanser oppdatert"
 
-#: app/routes/auth.py:478
+#: app/routes/auth.py:495
 msgid "Notification settings updated"
 msgstr "Varslingsinnstillinger oppdatert"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:519
 msgid "Branding settings updated successfully"
 msgstr "Merkevareinnstillinger oppdatert"
 
-#: app/routes/auth.py:516
+#: app/routes/auth.py:533
 msgid "Logo removed successfully"
 msgstr "Logo fjernet"
 
-#: app/routes/auth.py:529
+#: app/routes/auth.py:546
 msgid "DVLA settings updated"
 msgstr "DVLA-innstillinger oppdatert"
 
-#: app/routes/auth.py:544
+#: app/routes/auth.py:561
 msgid "UK fuel price settings updated"
 msgstr "Innstillinger for britiske drivstoffpriser er oppdatert"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:584
 msgid "CNE fuel price settings updated"
 msgstr "CNE-prisinnstillinger oppdatert"
 
-#: app/routes/auth.py:580
+#: app/routes/auth.py:597
 msgid "Tessie settings updated"
 msgstr "Tessie-innstillinger oppdatert"
 
-#: app/routes/auth.py:595
+#: app/routes/auth.py:612
 msgid "Telegram bot disconnected"
 msgstr "Telegram-boten frakoblet"
 
-#: app/routes/auth.py:600
+#: app/routes/auth.py:617
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram avviste det tokenet: %(error)s"
 
-#: app/routes/auth.py:606
+#: app/routes/auth.py:623
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Telegram-boten @%(username)s tilkoblet"
 
-#: app/routes/auth.py:617
+#: app/routes/auth.py:634
 msgid "The Telegram bot is not set up on this instance."
 msgstr "Telegram-boten er ikke satt opp på denne instansen."
 
-#: app/routes/auth.py:629
+#: app/routes/auth.py:646
 msgid "Telegram disconnected"
 msgstr "Telegram frakoblet"
 
-#: app/routes/auth.py:642 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:659 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "Registreringsinnstillinger oppdatert"
 
-#: app/routes/auth.py:666
+#: app/routes/auth.py:683
 msgid "Cannot remove admin status from the last administrator."
 msgstr "Kan ikke fjerne administratorstatus fra den siste administratoren."
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:688
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "Administratorstatus oppdatert for %(username)s"
 
-#: app/routes/auth.py:685
+#: app/routes/auth.py:702
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
@@ -944,29 +956,29 @@ msgstr ""
 "Bruker %(username)s ble ikke slettet fordi kontoen fortsatt har oppføringer:"
 " %(records)s. Fjern dem først."
 
-#: app/routes/auth.py:693
+#: app/routes/auth.py:710
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "Bruker %(username)s slettet"
 
-#: app/routes/auth.py:712
+#: app/routes/auth.py:729
 msgid "Username is required, up to 64 characters"
 msgstr "Brukernavn er påkrevd, opptil 64 tegn"
 
-#: app/routes/auth.py:756
+#: app/routes/auth.py:773
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "Bruker %(username)s oppdatert"
 
-#: app/routes/auth.py:779
+#: app/routes/auth.py:796
 msgid "Username, email, and password are required"
 msgstr "Brukernavn, e-post og passord er påkrevd"
 
-#: app/routes/auth.py:800
+#: app/routes/auth.py:817
 msgid "Email already in use"
 msgstr "E-postadressen er allerede i bruk"
 
-#: app/routes/auth.py:809
+#: app/routes/auth.py:826
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "Bruker %(username)s opprettet"
@@ -1505,6 +1517,45 @@ msgstr "Del oppdatert"
 #: app/routes/vehicles.py:932
 msgid "Part deleted successfully"
 msgstr "Del slettet"
+
+#: app/services/acar_import.py:123
+msgid "The dates in this aCar file are not in one consistent order"
+msgstr "Datoene i denne aCar-filen har ikke en konsekvent rekkefølge"
+
+#: app/services/acar_import.py:153 app/services/acar_import.py:459
+msgid "This aCar file writes decimals with a comma, which is not supported"
+msgstr "Denne aCar-filen skriver desimaler med komma, noe som ikke støttes"
+
+#: app/services/acar_import.py:237 app/services/acar_import.py:254
+#: app/services/acar_import.py:277 app/services/acar_import.py:279
+#: app/services/acar_import.py:303 app/services/acar_import.py:401
+#: app/services/acar_import.py:549
+msgid "Not a valid aCar backup (.abp) file"
+msgstr "Ikke en gyldig aCar-sikkerhetskopi (.abp)"
+
+#: app/services/acar_import.py:282
+msgid "The aCar file is too large to import"
+msgstr "aCar-filen er for stor til å importere"
+
+#: app/services/acar_import.py:449 app/services/acar_import.py:453
+#: app/services/acar_import.py:539
+msgid "Not a valid aCar CSV export"
+msgstr "Ikke en gyldig aCar CSV-eksport"
+
+#: app/services/acar_import.py:474
+msgid ""
+"This CSV has two vehicles with the same name; import the .abp backup instead"
+msgstr ""
+"Denne CSV-filen har to kjøretøy med samme navn; importer .abp-"
+"sikkerhetskopien i stedet"
+
+#: app/services/acar_import.py:658
+msgid ""
+"A vehicle with the same name tracks engine hours, so its distance records "
+"cannot be imported into it"
+msgstr ""
+"Et kjøretøy med samme navn registrerer motortimer, så distanseregistreringer"
+" kan ikke importeres til det"
 
 #: app/services/account_deletion.py:16
 #: app/templates/auth/settings/_menu.html:5
@@ -3097,10 +3148,18 @@ msgid "Import from Fuelly CSV export (.csv file)"
 msgstr "Importer fra Fuelly CSV-eksport (.csv-fil)"
 
 #: app/templates/auth/settings/_data.html:82
+msgid ""
+"Import from an aCar backup (.abp) or CSV export (.csv): vehicles, fill-ups, "
+"services, expenses, parts and reminders"
+msgstr ""
+"Importer fra en aCar-sikkerhetskopi (.abp) eller CSV-eksport (.csv): "
+"kjøretøy, tankinger, servicer, utgifter, deler og påminnelser"
+
+#: app/templates/auth/settings/_data.html:89
 msgid "Import from Drivvo backup files"
 msgstr "Importer fra Drivvo-sikkerhetskopier"
 
-#: app/templates/auth/settings/_data.html:84
+#: app/templates/auth/settings/_data.html:91
 msgid "Soon"
 msgstr "Snart"
 
@@ -6689,16 +6748,6 @@ msgstr "Kommende vedlikehold"
 msgid "Upcoming Reminders"
 msgstr "Kommende påminnelser"
 
-#: app/templates/vehicles/view.html:334
-#, python-format
-msgid "%(days)s days overdue"
-msgstr "%(days)s dager forsinket"
-
-#: app/templates/vehicles/view.html:337
-#, python-format
-msgid "In %(days)s days"
-msgstr "Om %(days)s dager"
-
 #: app/templates/vehicles/view.html:365
 msgid "DVLA Status"
 msgstr "DVLA-status"
@@ -6887,3 +6936,333 @@ msgstr ""
 #: app/templates/vehicles/view.html:964
 msgid "No fuel prices recorded yet."
 msgstr "Ingen drivstoffpriser registrert ennå."
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s left"
+msgstr "%(reading)s %(unit)s igjen"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "%(reading)s %(unit)s over"
+msgstr "%(reading)s %(unit)s over"
+
+#: app/templates/reminders/_due.html
+#, python-format
+msgid "Due at %(reading)s %(unit)s"
+msgstr "Forfaller ved %(reading)s %(unit)s"
+
+#: app/templates/maintenance/form.html
+msgid "Remind Distance Before"
+msgstr "Påminn før (avstand)"
+
+#: app/routes/bulk.py:92
+msgid "Some of the selected records are not available. Please select them again."
+msgstr "Noen av de valgte oppføringene er ikke tilgjengelige. Velg dem på nytt."
+
+#: app/routes/bulk.py:94
+msgid "Select at least one record first."
+msgstr "Velg minst én oppføring først."
+
+#: app/routes/bulk.py:169
+msgid "Fill in at least one field to change."
+msgstr "Fyll ut minst ett felt som skal endres."
+
+#: app/routes/bulk.py:182 app/routes/bulk.py:185
+msgid "Choose a vehicle to move to."
+msgstr "Velg et kjøretøy å flytte til."
+
+#: app/routes/bulk.py:189
+msgid "Choose what to do with the odometer readings."
+msgstr "Velg hva som skal skje med kilometerstandene."
+
+#: app/routes/expenses.py:489
+msgid "Applies to maintenance expenses only."
+msgstr "Gjelder bare vedlikeholdsutgifter."
+
+#: app/routes/expenses.py:517
+#, python-format
+msgid "Edit expenses (%(count)s)"
+msgstr "Rediger utgifter (%(count)s)"
+
+#: app/routes/expenses.py:518
+#, python-format
+msgid "Move expenses (%(count)s)"
+msgstr "Flytt utgifter (%(count)s)"
+
+#: app/routes/expenses.py:519
+#, python-format
+msgid "Delete expenses (%(count)s)"
+msgstr "Slett utgifter (%(count)s)"
+
+#: app/routes/expenses.py:520
+#, python-format
+msgid "Expenses updated: %(count)s"
+msgstr "Oppdaterte utgifter: %(count)s"
+
+#: app/routes/expenses.py:521
+#, python-format
+msgid "Expenses moved to %(vehicle)s: %(count)s"
+msgstr "Utgifter flyttet til %(vehicle)s: %(count)s"
+
+#: app/routes/expenses.py:522
+#, python-format
+msgid "Expenses deleted: %(count)s"
+msgstr "Slettede utgifter: %(count)s"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "Yes"
+msgstr "Ja"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "No"
+msgstr "Nei"
+
+#: app/routes/fuel.py:792
+#, python-format
+msgid "Edit fuel logs (%(count)s)"
+msgstr "Rediger fyllinger (%(count)s)"
+
+#: app/routes/fuel.py:793
+#, python-format
+msgid "Move fuel logs (%(count)s)"
+msgstr "Flytt fyllinger (%(count)s)"
+
+#: app/routes/fuel.py:794
+#, python-format
+msgid "Delete fuel logs (%(count)s)"
+msgstr "Slett fyllinger (%(count)s)"
+
+#: app/routes/fuel.py:795
+#, python-format
+msgid "Fuel logs updated: %(count)s"
+msgstr "Oppdaterte fyllinger: %(count)s"
+
+#: app/routes/fuel.py:796
+#, python-format
+msgid "Fuel logs moved to %(vehicle)s: %(count)s"
+msgstr "Fyllinger flyttet til %(vehicle)s: %(count)s"
+
+#: app/routes/fuel.py:797
+#, python-format
+msgid "Fuel logs deleted: %(count)s"
+msgstr "Slettede fyllinger: %(count)s"
+
+#: app/templates/bulk/_select.html:9 app/templates/bulk/_select.html:40
+msgid "Select all on this page"
+msgstr "Velg alle på denne siden"
+
+#: app/templates/bulk/_select.html:13
+#, python-format
+msgid "Select %(name)s"
+msgstr "Velg %(name)s"
+
+#: app/templates/bulk/_select.html:18
+msgid "Select rows"
+msgstr "Velg rader"
+
+#: app/templates/bulk/_select.html:24
+msgid "Every record on this page is selected."
+msgstr "Alle oppføringer på denne siden er valgt."
+
+#: app/templates/bulk/_select.html:25
+#, python-format
+msgid "Select all %(total)s matching records"
+msgstr "Velg alle %(total)s samsvarende oppføringer"
+
+#: app/templates/bulk/_select.html:26
+#, python-format
+msgid "All %(total)s matching records are selected."
+msgstr "Alle %(total)s samsvarende oppføringer er valgt."
+
+#: app/templates/bulk/_select.html:39
+#, python-format
+msgid "Selected: %(count)s"
+msgstr "Valgt: %(count)s"
+
+#: app/templates/bulk/_select.html:39
+msgid "Selected rows"
+msgstr "Valgte rader"
+
+#: app/templates/bulk/_select.html:41
+msgid "Clear selection"
+msgstr "Fjern valg"
+
+#: app/templates/bulk/_select.html:46 app/templates/bulk/review.html:55
+msgid "Move to vehicle"
+msgstr "Flytt til kjøretøy"
+
+#: app/templates/bulk/review.html:25
+#, python-format
+msgid "Added by other users: %(count)s"
+msgstr "Lagt til av andre brukere: %(count)s"
+
+#: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
+msgid "Keep as is"
+msgstr "Behold uendret"
+
+#: app/templates/bulk/review.html:43
+msgid "Current values"
+msgstr "Nåværende verdier"
+
+#: app/templates/bulk/review.html:45 app/templates/bulk/review.html:119
+#, python-format
+msgid "+ %(count)s more"
+msgstr "+ %(count)s flere"
+
+#: app/templates/bulk/review.html:65
+msgid "Tracks engine hours; these records have distance readings"
+msgstr "Teller motortimer; disse oppføringene har avstandsavlesninger"
+
+#: app/templates/bulk/review.html:66
+msgid "Tracks distance; these records have engine hour readings"
+msgstr "Teller avstand; disse oppføringene har motortimeavlesninger"
+
+#: app/templates/bulk/review.html:75
+#, python-format
+msgid "Odometer readings (%(from)s → %(to)s)"
+msgstr "Kilometerstander (%(from)s → %(to)s)"
+
+#: app/templates/bulk/review.html:79
+msgid "Convert them"
+msgstr "Regn dem om"
+
+#: app/templates/bulk/review.html:81 app/templates/bulk/review.html:89
+#: app/templates/bulk/review.html:93
+#, python-format
+msgid "Readings that do not fit this vehicle’s history: %(count)s"
+msgstr "Avlesninger som ikke passer med kjøretøyets historikk: %(count)s"
+
+#: app/templates/bulk/review.html:87
+msgid "Keep the numbers"
+msgstr "Behold tallene"
+
+#: app/templates/bulk/review.html:95
+#, python-format
+msgid "Fill-ups with a fuel this vehicle does not take: %(count)s"
+msgstr "Fyllinger med et drivstoff kjøretøyet ikke bruker: %(count)s"
+
+#: app/templates/bulk/review.html:102
+msgid "There is no other vehicle to move these to."
+msgstr "Det finnes ikke noe annet kjøretøy å flytte dem til."
+
+#: app/templates/bulk/review.html:107
+msgid "This cannot be undone."
+msgstr "Dette kan ikke angres."
+
+#: app/templates/bulk/review.html:108
+#, python-format
+msgid "Receipt files deleted with them: %(count)s"
+msgstr "Kvitteringsfiler som slettes med dem: %(count)s"
+
+#: app/templates/bulk/review.html:111
+msgid "Automatic backups are off."
+msgstr "Automatiske sikkerhetskopier er slått av."
+
+#: app/templates/bulk/review.html:111
+msgid "Download a backup first"
+msgstr "Last ned en sikkerhetskopi først"
+
+#: app/templates/bulk/review.html:115
+msgid "Selected records"
+msgstr "Valgte oppføringer"
+
+#: app/templates/bulk/review.html:125
+#, python-format
+msgid "Update (%(count)s)"
+msgstr "Oppdater (%(count)s)"
+
+#: app/templates/bulk/review.html:126
+#, python-format
+msgid "Move (%(count)s)"
+msgstr "Flytt (%(count)s)"
+
+#: app/templates/bulk/review.html:127
+#, python-format
+msgid "Delete (%(count)s)"
+msgstr "Slett (%(count)s)"
+
+#: app/templates/expenses/index.html:53
+msgid "All Vendors"
+msgstr "Alle leverandører"
+
+#: app/templates/fuel/index.html:41
+msgid "All Stations"
+msgstr "Alle bensinstasjoner"
+
+#: app/templates/fuel/index.html:69
+msgid "Fill-ups"
+msgstr "Fyllinger"
+
+#: app/templates/fuel/index.html:216
+msgid "No fuel logs match these filters."
+msgstr "Ingen fyllinger samsvarer med disse filtrene."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Vedlikeholdstype og delnavn fjernes fra vedlikeholdsoppføringene."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Bare utfylte felt endres."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Disse var tomme. Masseredigering kan ikke tømme et felt, så du må tømme dem "
+"én oppføring om gangen."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Verdiene var ulike, og noen var tomme. For å gå tilbake, sett hver gammel "
+"verdi for seg og tøm de tomme én oppføring om gangen."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr ""
+"For å gå tilbake, velg disse oppføringene igjen og sett verdien til "
+"%(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Verdiene var ulike. For å gå tilbake, velg hver gruppe for seg og sett den "
+"gamle verdien."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Behold uendret (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Bruke disse endringene?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Det finnes ingen angreknapp, og de gamle verdiene lagres ikke."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Kvitteringer følger med oppføringene."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Vis oppføringer"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Tilbake"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Ja, oppdater (%(count)s)"

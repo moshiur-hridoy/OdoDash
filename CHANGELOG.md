@@ -10,6 +10,31 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Bulk actions on the Fuel and Expenses lists. Tick several records (or every record matching the filters) and edit them together, move them to another vehicle, or delete them. Each action opens over the list (a bottom sheet on phones) and shows what is selected before anything changes. Editing covers expense category, maintenance type, part name and vendor, and fill-up station, fuel type, full tank and missed fill-up. Moving warns about odometer readings and fuel types that do not fit the other vehicle, and asks whether to convert when it uses another distance unit. There is no undo button: before an edit is applied, the old and new values are listed with what it takes to go back.
+- Filters by station and year on the Fuel list, and by vendor on the Expenses list.
+- Maintenance items have a "Remind Distance Before" setting. A reminder raised by the odometer shows the reading it is due at and how far is left, and becomes overdue when you pass it, not when a date goes by.
+- Switching a feature off in Settings now hides it throughout the app, including
+  the menu, dashboard, vehicle page and quick-add. Your saved records are kept.
+- aCar import. Settings → Integrations → aCar accepts a full aCar backup (`.abp`) or a CSV export and brings in vehicles, fill-ups, services and expenses, plus vehicle parts, service reminders and vehicle details (body style, colour, engine, insurance policy, purchase price) from a backup. Payment type, fuel grade, locations and tags go into each record's notes. Volumes and odometer readings are converted to your unit settings, and importing the same file again skips what is already there. Trips are not imported yet. The existing Fuelly importer does not read aCar files, since aCar's columns differ from Fuelly's.
+
+### Security
+
+- Notifications no longer reach this server or a link-local address, including the cloud metadata address, and a redirect is checked the same way as the first request. A webhook address is now resolved before sending, so a public-looking name that points to a private address is refused. An ntfy server on your home network (for example `http://192.168.1.20`) still works; one on `localhost` does not, because `localhost` inside the container is the container itself.
+- A crafted import file with thousands of unmatched brackets could keep the server busy for a long time. The Clarkson import now handles it at once. A row whose value contains a bracket, such as `Golf (Mk7)`, is skipped instead of being imported cut short.
+- The Home Assistant fuel endpoint and the update check no longer return raw error text to the caller; the details go to the server log.
+
+### Fixed
+
+- Deleting a fill-up or expense through the API now removes its receipt files too, as deleting it on the web does. A deleted fill-up also takes its station price with it and lowers the station's "used" count. The Telegram bot's `/undo` does the same for a receipt or station you added to that fill-up. Files and prices already left behind by earlier deletes are not cleaned up.
+- Deleting or editing a fill-up no longer removes or takes over a station price that a live price sync saved for the same day at the same price. Fill-ups from before price rows were linked to them are still cleaned up when the price was saved along with the fill-up; one that was added by editing the fill-up later now stays, and can be deleted from the station's price history.
+- "Automatically create reminder when due" on maintenance items now creates a reminder, by date or by odometer. Before, the box was saved but nothing happened. **After upgrading, every item already inside its window gets a reminder on the next hourly check**, so you may see several at once.
+- The vehicle page marks maintenance as overdue or due soon by odometer too, not only by date.
+- Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
+- The monthly chart on the Timeline page counts entries dated the 1st in their own month, not the month before.
+- Editing a charging session on a vehicle that takes its odometer from Tessie keeps the session's own reading, instead of replacing it with today's.
+
 ## [0.55.1] - 2026-12-06
 
 ### Security

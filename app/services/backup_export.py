@@ -188,6 +188,8 @@ def build_full_backup(user, upload_folder, out):
                 'notification_sent': reminder.notification_sent,
                 'is_completed': reminder.is_completed,
                 'completed_at': reminder.completed_at.isoformat() if reminder.completed_at else None,
+                'due_odometer': reminder.due_odometer,
+                'due_by_date': reminder.due_by_date,
                 'created_at': reminder.created_at.isoformat() if reminder.created_at else None
             })
 
@@ -209,6 +211,7 @@ def build_full_backup(user, upload_folder, out):
                 'auto_remind': schedule.auto_remind,
                 'remind_days_before': schedule.remind_days_before,
                 'remind_miles_before': schedule.remind_miles_before,
+                'reminded_key': schedule.reminded_key,
                 'is_active': schedule.is_active,
                 'created_at': schedule.created_at.isoformat() if schedule.created_at else None
             })

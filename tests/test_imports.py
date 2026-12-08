@@ -180,6 +180,19 @@ class TestImportClarkson:
         )
         assert resp.status_code == 302
 
+    def test_crafted_dump_with_endless_open_brackets_finishes_quickly(self, auth_client):
+        """Thousands of unmatched '(' must not make the parser's regexes crawl."""
+        import time
+        body = b'INSERT INTO Vehicles VALUES ' + b'(' * 150000 + b'\nINSERT INTO Fuel VALUES ' + b'(' * 150000
+        started = time.monotonic()
+        resp = auth_client.post(
+            '/api/import/clarkson',
+            data={'file': (io.BytesIO(body), 'crafted.sql')},
+            content_type='multipart/form-data'
+        )
+        assert resp.status_code == 302
+        assert time.monotonic() - started < 5
+
     def test_empty_sql_dump_redirects(self, auth_client):
         """Empty SQL dump should still redirect (no records, no crash)."""
         data = {'file': (io.BytesIO(b'-- empty dump\n'), 'empty.sql')}

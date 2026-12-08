@@ -186,6 +186,15 @@ class User(UserMixin, db.Model):
     fuel_logs = db.relationship('FuelLog', backref='user', lazy='dynamic')
     expenses = db.relationship('Expense', backref='user', lazy='dynamic')
 
+    def feature_enabled(self, key):
+        """Whether this user keeps ``key`` (``charging``, ``trips``...) switched on.
+
+        The ``show_menu_*`` columns are the switches. A missing or NULL value
+        counts as on, so a feature only disappears when it was turned off.
+        Switching one off hides it; it never touches the stored records.
+        """
+        return getattr(self, f'show_menu_{key}', True) is not False
+
     def get_id(self):
         """What Flask-Login stores in the session and remember-me cookies."""
         return f'{self.id}:{self.session_token or ""}'
@@ -1543,27 +1552,75 @@ class Reminder(db.Model):
     is_completed = db.Column(db.Boolean, default=False)
     completed_at = db.Column(db.DateTime)
 
+    # Reminders raised by a maintenance schedule (#72). due_odometer is in the
+    # vehicle's own reading unit. due_by_date is False when only a reading
+    # makes this due: due_date then just records the day it was raised.
+    maintenance_schedule_id = db.Column(
+        db.Integer, db.ForeignKey('maintenance_schedules.id', ondelete='SET NULL'))
+    due_odometer = db.Column(db.Float)
+    due_by_date = db.Column(db.Boolean, default=True)
+    maintenance_schedule = db.relationship(
+        'MaintenanceSchedule', backref=db.backref('reminders', lazy='dynamic'))
+
     # Tracking
     created_at = db.Column(db.DateTime, default=utcnow)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
+    def has_date(self):
+        """False for a reminder that only an odometer reading makes due."""
+        return self.due_by_date is not False
+
+    def reading_left(self):
+        """How far to the due reading (negative once passed), or None."""
+        if self.due_odometer is None or self.vehicle is None:
+            return None
+        return self.due_odometer - (self.vehicle.get_last_odometer() or 0)
+
+    def is_reading_near(self):
+        """Within the schedule's lead distance of the due reading, or past it."""
+        left = self.reading_left()
+        if left is None:
+            return False
+        schedule = self.maintenance_schedule
+        return left <= (schedule.reading_lead() if schedule else MAINTENANCE_DUE_SOON_DISTANCE)
+
     def is_overdue(self):
-        """Check if reminder is past due date"""
+        """Past the due date, or at the due reading"""
         from datetime import date
-        return not self.is_completed and self.due_date < date.today()
+        if self.is_completed:
+            return False
+        left = self.reading_left()
+        if left is not None and left <= 0:
+            return True
+        return self.has_date() and self.due_date < date.today()
 
     def is_upcoming(self, days=7):
         """Check if reminder is coming up within specified days"""
         from datetime import date, timedelta
-        if self.is_completed:
+        if self.is_completed or self.is_overdue():
             return False
+        if not self.has_date() or self.is_reading_near():
+            return True
         today = date.today()
         return today <= self.due_date <= today + timedelta(days=days)
 
     def days_until_due(self):
-        """Calculate days until due date"""
+        """Days to the due date, or None when there is no date."""
         from datetime import date
+        if not self.has_date():
+            return None
         return (self.due_date - date.today()).days
+
+    def urgency_days(self):
+        """Days-like figure for sorting and colouring: below 0 is overdue,
+        0 is due now. A reading that is near or passed outranks a far date."""
+        days = self.days_until_due()
+        left = self.reading_left()
+        if left is not None and left <= 0:
+            return days if days is not None and days < 0 else -1
+        if days is None or self.is_reading_near():
+            return min(days, 0) if days is not None else 0
+        return days
 
     def expense_category(self):
         """The expense category to pre-select when logging an expense for
@@ -1578,7 +1635,8 @@ class Reminder(db.Model):
             'title': self.title,
             'description': self.description,
             'reminder_type': self.reminder_type,
-            'due_date': self.due_date.isoformat() if self.due_date else None,
+            'due_date': self.due_date.isoformat() if self.due_date and self.has_date() else None,
+            'due_odometer': self.due_odometer,
             'recurrence': self.recurrence,
             'is_completed': self.is_completed,
             'is_overdue': self.is_overdue(),
@@ -1920,6 +1978,7 @@ TIRE_TYPES = [
 # vehicle metered in hours (issue #282). Distance-tracked vehicles use 500,
 # in whichever of km or miles their odometer reads.
 MAINTENANCE_DUE_SOON_HOURS = 25
+MAINTENANCE_DUE_SOON_DISTANCE = 500  # km or miles
 
 
 class MaintenanceSchedule(db.Model):
@@ -1964,6 +2023,10 @@ class MaintenanceSchedule(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=utcnow)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    # The service cycle that already has its automatic reminder (see due_key),
+    # so completing or deleting that reminder does not bring it back.
+    reminded_key = db.Column(db.String(64))
 
     # Relationships
     vehicle = db.relationship('Vehicle', backref=db.backref('maintenance_schedules', lazy='dynamic', cascade='all, delete-orphan'))
@@ -2057,26 +2120,41 @@ class MaintenanceSchedule(db.Model):
 
         return False
 
-    def is_due_soon(self, current_odometer=None, days=14, distance=None):
+    def due_key(self):
+        """Identifies the current service cycle by its next-due point."""
+        on = self.next_due_date.isoformat() if self.next_due_date else ''
+        return f'{on}|{self.next_due_odometer or ""}'
+
+    def reading_lead(self):
+        """How far ahead of the next-due reading counts as soon."""
+        if self.tracks_hours():
+            # 500 "miles" of lead would mean 500 engine hours (#282).
+            return MAINTENANCE_DUE_SOON_HOURS
+        if self.remind_miles_before is None:
+            return MAINTENANCE_DUE_SOON_DISTANCE
+        return self.remind_miles_before
+
+    def is_due_soon(self, current_odometer=None, days=None, distance=None):
         """Check if maintenance is due soon.
 
         ``distance`` is how far ahead of the next-due reading still counts as
-        soon, in the vehicle's own unit. Left unset it is 500 km or miles for
-        a distance-tracked vehicle and 25 engine hours for an hours-tracked
-        one — 500 hours would put a tractor's every service permanently in
-        the amber (issue #282).
+        soon, in the vehicle's own unit, and ``days`` the same for the date.
+        Left unset they are the schedule's own lead times; an hours-tracked
+        vehicle uses 25 engine hours (issue #282).
         """
         from datetime import date, timedelta
 
         # Check date-based
         if self.next_due_date:
+            if days is None:
+                days = 14 if self.remind_days_before is None else self.remind_days_before
             if self.next_due_date <= date.today() + timedelta(days=days):
                 return True
 
         # Check odometer-based
         if self.next_due_odometer and current_odometer:
             if distance is None:
-                distance = MAINTENANCE_DUE_SOON_HOURS if self.tracks_hours() else 500
+                distance = self.reading_lead()
             if current_odometer >= (self.next_due_odometer - distance):
                 return True
 
