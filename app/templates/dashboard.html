@@ -10,8 +10,6 @@
 
 {% block content %}
 {% set currency = current_user.currency %}
-{% set show_reminders = current_user.show_menu_reminders is not defined or current_user.show_menu_reminders %}
-{% set show_notes = current_user.show_menu_notes is not defined or current_user.show_menu_notes %}
 {% set hour = today.hour %}
 <div class="ds dashboard">
 
@@ -81,7 +79,7 @@
             {% endif %}
         {% endcall %}
 
-        {% if show_reminders %}
+        {% if feature_enabled('reminders') %}
         <section class="ds-card ds-grow-1 dashboard-attention" id="rn-card">
             <div class="ds-card__header">
                 <h2 class="ds-card__title">{{ _('Needs attention') }}{% if dashboard_reminders_total %} {{ badge(dashboard_reminders_total) }}{% endif %}</h2>
@@ -162,7 +160,7 @@
         {% endcall %}
         {#- Only when stations disagree on price (see _cheapest_price): where
             the state fixes the price, or with one station, it says nothing. -#}
-        {% if cheapest_price %}
+        {% if cheapest_price and feature_enabled('stations') %}
         {% call card(class='ds-grow-even') %}
             {{ stat(_('Cheapest Fuel'), '%.3f'|format(cheapest_price.price_per_unit), unit=currency, note=cheapest_price.station.name ~ ' · ' ~ (cheapest_price.fuel_type|fuel_type_label)) }}
             <a class="ds-card__action dashboard-stat-link" href="{{ url_for('stations.cheapest') }}">{{ _('View all') }}</a>
@@ -170,6 +168,7 @@
         {% endif %}
     </div>
 
+    {% if feature_enabled('vehicles') %}
     {% call card(_('Your Vehicles'), action_label=_('Manage'), action_href=url_for('vehicles.index'), flush=True) %}
         {% if vehicle_rows %}
         <ul class="ds-list">
@@ -199,7 +198,11 @@
         {{ empty_state(_('Your Vehicles'), None, 'car', _('Add your first vehicle') if can_write('vehicles') else None, url_for('vehicles.new')) }}
         {% endif %}
     {% endcall %}
+    {% endif %}
 
+    {#- With fuel off and nothing else logged, the empty state would talk
+        about fuel logs, so the card goes. -#}
+    {% if recent_activity or feature_enabled('fuel') %}
     {% call card(_('Recent activity'), flush=True) %}
         {% if recent_activity %}
         <div class="ds-table-wrap">
@@ -241,9 +244,12 @@
         {{ empty_state(_('Recent activity'), _('No fuel logs yet.'), 'inbox') }}
         {% endif %}
     {% endcall %}
+    {% endif %}
 
+    {% if feature_enabled('expenses') or feature_enabled('notes') %}
     <div class="ds-row">
-        {#- Expenses by Category (#145): always shown, with an empty state -#}
+        {#- Expenses by Category (#145): an empty state while the feature is on -#}
+        {% if feature_enabled('expenses') %}
         {% call card(_('Expenses by Category'), class='ds-grow-2') %}
             {% if expenses_by_category %}
             <div class="dashboard-chart"><canvas id="categoryChart"></canvas></div>
@@ -251,8 +257,9 @@
             <p class="ds-muted">{{ _('No expenses yet.') }}</p>
             {% endif %}
         {% endcall %}
+        {% endif %}
 
-        {% if show_notes %}
+        {% if feature_enabled('notes') %}
         {% call card(_('Notes'), action_label=_('View all'), action_href=url_for('notes.index'), class='ds-grow-1') %}
             {% if dashboard_notes %}
             <ul class="dashboard-notes">
@@ -274,6 +281,7 @@
         {% endcall %}
         {% endif %}
     </div>
+    {% endif %}
 
     {% call card(_('All time')) %}
         <dl class="ds-facts">

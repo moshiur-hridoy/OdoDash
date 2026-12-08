@@ -10,6 +10,11 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Switching a feature off in Settings now hides it throughout the app, including
+  the menu, dashboard, vehicle page and quick-add. Your saved records are kept.
+
 ### Security
 
 - Notifications no longer reach this server or a link-local address, including the cloud metadata address, and a redirect is checked the same way as the first request. A webhook address is now resolved before sending, so a public-looking name that points to a private address is refused. An ntfy server on your home network (for example `http://192.168.1.20`) still works; one on `localhost` does not, because `localhost` inside the container is the container itself.

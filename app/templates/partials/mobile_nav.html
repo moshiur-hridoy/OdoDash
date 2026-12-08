@@ -35,8 +35,7 @@
 ] %}
 {% set visible = [] %}
 {% for key, endpoint, label, active in nav_links %}
-    {% set flag = current_user|attr('show_menu_' ~ key) %}
-    {% if flag is not defined or flag %}{% if visible.append((key, endpoint, label, active)) %}{% endif %}{% endif %}
+    {% if feature_enabled(key) %}{% if visible.append((key, endpoint, label, active)) %}{% endif %}{% endif %}
 {% endfor %}
 {#- Someone whose vehicles are all electric never fills up: charging takes
     fuel's place, as a tab and first in the quick-add sheet. -#}
