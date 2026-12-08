@@ -5,7 +5,7 @@ import pytest
 
 from app import db
 from app.models import (
-    User, FuelLog, Expense, ROLE_CONTRIBUTOR, ROLE_EDITOR, ROLE_VIEWER,
+    User, FuelLog, Expense, Vehicle, ROLE_CONTRIBUTOR, ROLE_EDITOR, ROLE_VIEWER,
 )
 from app.permissions import scope_for_endpoint
 
@@ -88,6 +88,7 @@ class TestScopeForEndpoint:
         assert scope_for_endpoint('api.api_create_fuel_log') == 'fuel'
         assert scope_for_endpoint('homeassistant.add_fuel') == 'fuel'
         assert scope_for_endpoint('api.csv_import_execute') == 'import'
+        assert scope_for_endpoint('api.import_acar_data') == 'import'
 
     def test_unmapped_endpoint(self):
         assert scope_for_endpoint('auth.smtp_settings') is None
@@ -125,6 +126,16 @@ class TestContributorWebAccess:
         assert response.status_code == 200
         assert Expense.query.count() == before
         assert 'does not have permission' in response.get_data(as_text=True)
+
+    def test_cannot_import_acar_data(self, client, viewer):
+        import io
+        _login(client, 'owner')
+        before = Vehicle.query.count()
+        response = client.post('/api/import/acar', data={
+            'file': (io.BytesIO(b'PK'), 'a.abp')}, content_type='multipart/form-data',
+            follow_redirects=True)
+        assert response.status_code == 403
+        assert Vehicle.query.count() == before
 
     def test_cannot_open_the_expense_form(self, client, contributor):
         _login(client, 'driver')

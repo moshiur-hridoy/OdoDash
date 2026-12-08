@@ -67,6 +67,9 @@ BLOCKED_ENDPOINTS = {
     'api.tessie_test_token',
     'api.refresh_vehicle_tessie',
     'api.import_tessie_charges',
+    # An aCar backup carries VINs, plates and policy numbers, and the demo's
+    # account is shared (anyone can export it), so don't take real ones in.
+    'api.import_acar_data',
     'stations.refresh_uk_prices',
     'stations.refresh_station_uk_prices',
     'stations.refresh_cne_prices',

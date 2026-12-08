@@ -15,6 +15,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 - Maintenance items have a "Remind Distance Before" setting. A reminder raised by the odometer shows the reading it is due at and how far is left, and becomes overdue when you pass it, not when a date goes by.
 - Switching a feature off in Settings now hides it throughout the app, including
   the menu, dashboard, vehicle page and quick-add. Your saved records are kept.
+- aCar import. Settings → Integrations → aCar accepts a full aCar backup (`.abp`) or a CSV export and brings in vehicles, fill-ups, services and expenses, plus vehicle parts, service reminders and vehicle details (body style, colour, engine, insurance policy, purchase price) from a backup. Payment type, fuel grade, locations and tags go into each record's notes. Volumes and odometer readings are converted to your unit settings, and importing the same file again skips what is already there. Trips are not imported yet. The existing Fuelly importer does not read aCar files, since aCar's columns differ from Fuelly's.
 
 ### Security
 

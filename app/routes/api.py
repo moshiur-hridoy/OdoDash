@@ -20,6 +20,7 @@ from app.models import (
     Document, Trip, ChargingSession, VehiclePart, FuelPriceHistory, Attachment,
     TRIP_PURPOSES, CHARGER_TYPES, fuel_type_label
 )
+from app.services.acar_import import AcarImportError, import_acar, parse_upload
 from app.services.backup_export import build_full_backup
 from app.services.tessie import TessieService
 from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, extension_of
@@ -2807,6 +2808,32 @@ def clean_sql_string(value):
     if (value.startswith("'") and value.endswith("'")) or (value.startswith('"') and value.endswith('"')):
         value = value[1:-1]
     return value.replace("\\'", "'").replace('\\"', '"')
+
+
+@bp.route('/import/acar', methods=['POST'])
+@login_required
+def import_acar_data():
+    """Import an aCar full backup (.abp) or CSV export (.csv)."""
+    target = url_for('auth.settings') + '#integrations'
+    file = request.files.get('file')
+    if not file or not file.filename:
+        flash(_('No file selected'), 'error')
+        return redirect(target)
+    try:
+        parsed = parse_upload(file.filename, file.read())
+        stats = import_acar(parsed, current_user)
+        flash(_('aCar import complete: %(vehicles)s new vehicles, %(fuel)s fuel logs, %(services)s services, %(expenses)s expenses, %(parts)s parts, %(reminders)s reminders (%(skipped)s skipped)') % {
+            'vehicles': stats['vehicles'], 'fuel': stats['fuel_logs'],
+            'services': stats['services'], 'expenses': stats['expenses'], 'parts': stats['parts'], 'reminders': stats['reminders'],
+            'skipped': stats['skipped']}, 'success')
+    except AcarImportError as e:
+        db.session.rollback()
+        flash(_('Import failed: %(error)s') % {'error': str(e)}, 'error')
+    except Exception as e:
+        db.session.rollback()
+        logger.error("aCar import failed: %s\n%s", e, traceback.format_exc())
+        flash(_('Import failed: %(error)s') % {'error': str(e)}, 'error')
+    return redirect(target)
 
 
 @bp.route('/import/fuelly', methods=['POST'])
