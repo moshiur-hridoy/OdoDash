@@ -1,7 +1,8 @@
 """Deleting a record together with what hangs off it.
 
-The web pages and the API both delete through here, so neither leaves a
-receipt file or a station price behind. Callers check access first.
+The web pages, the API and the Telegram bot delete through here, so none of
+them leaves a receipt file or a station price behind. Callers check access
+first.
 """
 from flask import current_app
 
@@ -10,11 +11,12 @@ from app.models import FuelPriceHistory
 from app.services.uploads import remove_unused_upload
 
 
-def delete_fuel_log(log, user_id):
+def delete_fuel_log(log, user_id=None):
     """Delete a fuel log, its station price and its receipts, and commit.
 
-    ``user_id`` is whoever is deleting; it narrows the search for price rows
-    saved before they were linked to their log.
+    ``user_id`` is whoever is deleting. Give it to also look for that user's
+    price rows saved before they were linked to their log; leave it out for a
+    log too new to have one.
     """
     # Clean up matching fuel price history entries and keep each affected
     # station's usage counter in step with the chart view (#252): deleting a
@@ -23,7 +25,7 @@ def delete_fuel_log(log, user_id):
     # Prefer the exact FK link (#254); the legacy heuristic only considers
     # unlinked rows so it can never delete another log's price entry.
     entries = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).all()
-    if not entries and log.price_per_unit and log.date:
+    if not entries and user_id and log.price_per_unit and log.date:
         entries = FuelPriceHistory.query.filter(
             FuelPriceHistory.user_id == user_id,
             FuelPriceHistory.date == log.date,

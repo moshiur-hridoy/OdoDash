@@ -23,6 +23,7 @@ from flask_babel import force_locale, gettext as _
 from app import db
 from app.models import AppSettings, FuelLog, User
 from app.services.quick_log import create_fuel_log
+from app.services.record_deletion import delete_fuel_log
 from app.utils import utcnow
 
 logger = logging.getLogger(__name__)
@@ -177,8 +178,7 @@ def _undo(user):
     if not log:
         return _('Nothing to undo from the last 30 minutes.')
     vehicle_name = log.vehicle.name if log.vehicle else ''
-    db.session.delete(log)
-    db.session.commit()
+    delete_fuel_log(log)
     return _('Removed the last fill-up for %(vehicle)s.', vehicle=vehicle_name)
 
 
