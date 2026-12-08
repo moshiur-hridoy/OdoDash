@@ -26,6 +26,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 ### Fixed
 
 - Deleting a fill-up or expense through the API now removes its receipt files too, as deleting it on the web does. A deleted fill-up also takes its station price with it and lowers the station's "used" count. The Telegram bot's `/undo` does the same for a receipt or station you added to that fill-up. Files and prices already left behind by earlier deletes are not cleaned up.
+- Deleting or editing a fill-up no longer removes or takes over a station price that a live price sync saved for the same day at the same price. Fill-ups from before price rows were linked to them are still cleaned up when the price was saved along with the fill-up; one that was added by editing the fill-up later now stays, and can be deleted from the station's price history.
 - "Automatically create reminder when due" on maintenance items now creates a reminder, by date or by odometer. Before, the box was saved but nothing happened. **After upgrading, every item already inside its window gets a reminder on the next hourly check**, so you may see several at once.
 - The vehicle page marks maintenance as overdue or due soon by odometer too, not only by date.
 - Changing the vehicle while editing an expense, trip or charging session now moves it. Before, the form said it had saved but the entry stayed on the old vehicle.
