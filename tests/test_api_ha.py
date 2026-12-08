@@ -646,6 +646,15 @@ class TestHaToken:
         })
         assert resp.status_code == 201
 
+    def test_bad_fuel_data_gets_a_plain_message(self, client, ha_token_headers, ha_vehicle):
+        """The reply says what is wrong with the data, never the raw exception text."""
+        resp = client.post('/api/ha/fuel/add', headers=ha_token_headers, json={
+            'vehicle_id': ha_vehicle.id, 'date': 'not-a-date', 'odometer': 6000,
+            'volume': 30, 'price_per_unit': 1.5, 'total_cost': 45,
+        })
+        assert resp.status_code == 400
+        assert resp.get_json() == {'error': 'Invalid fuel log data'}
+
     def test_viewer_cannot_add_fuel(self, client, ha_user, ha_token_headers, ha_vehicle):
         ha_user.role = 'viewer'
         _db_ext.session.commit()

@@ -11,6 +11,7 @@ from app.utils import parse_decimal
 from app.models import (Vehicle, Expense, Attachment, MaintenanceSchedule, Reminder,
                         EXPENSE_CATEGORIES, MAINTENANCE_GROUPS, MAINTENANCE_PART_TYPES)
 from app.routes.reminders import complete_reminder
+from app.routes.log_helpers import move_to_posted_vehicle
 from app.security import get_safe_redirect_url
 from app.services.uploads import remove_unused_upload
 
@@ -377,6 +378,8 @@ def edit(expense_id):
                                    vehicles=vehicles,
                                    categories=EXPENSE_CATEGORIES,
                                    selected_vehicle_id=expense.vehicle_id)
+
+        move_to_posted_vehicle(expense, vehicles)
 
         # Handle attachment uploads (one or more)
         skipped = _save_attachments(expense, request.files.getlist('attachment'))

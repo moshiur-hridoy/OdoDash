@@ -1,0 +1,8 @@
+name: OdoDash CodeQL configuration
+
+# Third-party files that are copied into the repository are not our code, so
+# they are left out of the scan. Tests and the compiled stylesheet are too.
+paths-ignore:
+  - app/static/vendor
+  - app/static/css/app.css
+  - tests

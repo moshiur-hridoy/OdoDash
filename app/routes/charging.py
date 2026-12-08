@@ -7,6 +7,7 @@ from sqlalchemy.orm import joinedload
 from app import db
 from app.utils import parse_decimal, utcnow
 from app.models import Vehicle, ChargingSession, CHARGER_TYPES
+from app.routes.log_helpers import move_to_posted_vehicle
 
 bp = Blueprint('charging', __name__, url_prefix='/charging')
 
@@ -188,6 +189,12 @@ def edit(session_id):
         flash(_('Access denied'), 'error')
         return redirect(url_for('charging.index'))
 
+    # A session can sit on a vehicle that is no longer marked electric. Keep it
+    # on offer, or the picker would land on another one and saving would move
+    # the session there.
+    if session.vehicle not in ev_vehicles:
+        ev_vehicles.insert(0, session.vehicle)
+
     if request.method == 'POST':
         start_soc, err = parse_soc(request.form.get('start_soc'))
         if err is None:
@@ -222,6 +229,8 @@ def edit(session_id):
         # Calculate total cost if not provided
         if session.kwh_added and session.cost_per_kwh and not session.total_cost:
             session.total_cost = round(session.kwh_added * session.cost_per_kwh, 2)
+
+        move_to_posted_vehicle(session, ev_vehicles)
 
         db.session.commit()
         flash(_('Charging session updated successfully'), 'success')
