@@ -15,6 +15,7 @@ from app.services.maintenance_reminders import sync_schedule
 from app.routes.log_helpers import move_to_posted_vehicle
 from app.security import get_safe_redirect_url
 from app.services.uploads import remove_unused_upload
+from app.services.record_deletion import delete_expense
 
 bp = Blueprint('expenses', __name__, url_prefix='/expenses')
 
@@ -418,11 +419,7 @@ def delete(expense_id):
 
     vehicle_id = expense.vehicle_id
 
-    filenames = [attachment.filename for attachment in expense.attachments.all()]
-    db.session.delete(expense)
-    db.session.commit()
-    for filename in filenames:
-        remove_unused_upload(current_app.config['UPLOAD_FOLDER'], filename)
+    delete_expense(expense)
     flash(_('Expense deleted successfully'), 'success')
 
     # Redirect back to vehicle page if we came from there (#283)

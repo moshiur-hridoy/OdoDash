@@ -19,6 +19,7 @@ from app.security import (
 from flask_babel import gettext as _
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
+from app.services.record_deletion import delete_fuel_log
 from app.routes.log_helpers import (
     month_start as _month_start, group_by_month as _group_by_month,
     monthly_totals as _monthly_totals,
@@ -540,34 +541,7 @@ def delete(log_id):
         return redirect(url_for('fuel.index'))
 
     vehicle_id = log.vehicle_id
-
-    filenames = [attachment.filename for attachment in log.attachments.all()]
-
-    # Clean up matching fuel price history entries and keep each affected
-    # station's usage counter in step with the chart view (#252): deleting a
-    # log must decrement the overview "used N times" counter, not just drop the
-    # price-history row the chart reads from.
-    # Prefer the exact FK link (#254); the legacy heuristic only considers
-    # unlinked rows so it can never delete another log's price entry.
-    entries = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).all()
-    if not entries and log.price_per_unit and log.date:
-        entries = FuelPriceHistory.query.filter(
-            FuelPriceHistory.user_id == current_user.id,
-            FuelPriceHistory.date == log.date,
-            FuelPriceHistory.price_per_unit == log.price_per_unit,
-            FuelPriceHistory.fuel_log_id.is_(None)
-        ).all()
-    if entries:
-        for entry in entries:
-            station = entry.station
-            if station and station.times_used:
-                station.times_used = max(0, station.times_used - 1)
-            db.session.delete(entry)
-
-    db.session.delete(log)
-    db.session.commit()
-    for filename in filenames:
-        remove_unused_upload(current_app.config['UPLOAD_FOLDER'], filename)
+    delete_fuel_log(log, current_user.id)
     flash(_('Fuel log deleted successfully'), 'success')
     # Redirect back to vehicle page if we came from there (#283), using the
     # same `return_to` token the new and edit routes take (#312).
