@@ -1,8 +1,8 @@
 /* Hallmark · shape: Split Studio · genre: modern-minimal · theme: Dusk (deal 1/3, seed self-hosted-vehicle-tracker-fuel-37a0·b7e274d9·2026-12-08·r0) · job: try · draw: 276470
- * hero: Banner · nav: edge-aligned · footer: index columns · imagery: screenshots 11 (7 capture, 4 existing), library 1 · signature: the real screens in smoked glass, switching as you pick a job · dusk: ridge (a road under overcast; no road at dusk in the library, slot for the owner's)/periwinkle only, nothing on the page is waiting or owed/glass
+ * hero: Banner · nav: edge-aligned · footer: index columns · imagery: screenshots 11 (7 capture, 4 existing), library 1 · signature: the real screens in smoked glass, switching as you pick a job · dusk: ridge (a car and a bike above the clouds at sunset)/the app's sky blue only, nothing on the page is waiting or owed/glass
  * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · redesign: full · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: P, a calm page for a tool people tinker with; argued it as the road and the record rather than a neon dashboard */
-/* Hallmark · dropped #odo, #heroShot, .reveal, .card, .stats · the ticking odometer claimed kilometres nobody logged (46a), the tilt and spotlight were decoration; facts kept in type */
+/* Hallmark · dropped #odo, #heroShot, .reveal, .card, .stats · the tilt and spotlight were decoration; facts kept in type · the odometer lives on inside the vehicle capture, on demo data (46a) */
 /* Hallmark · hero-review: skipped, folded into the finish review · finish-review: subagent · 8 findings · 6 resolved, 1 partial (5: no app swatch is this page's colour), 1 unresolved (1: kept the road, the library has no road at dusk) */
 /* Hallmark · dismissed 49 · each feature tab holds its name and the one line Dusk opens under the chosen job; the name alone is nowrap */
 /* Hallmark · dismissed 29 · the blur is the nav's slate glass over the road photograph, the theme's product surface, no glow behind it */
@@ -38,7 +38,7 @@ body { font-size: 1.0625rem; }
 .skip:focus-visible { top: var(--space-md); }
 code { font-family: var(--font-mono); font-size: 0.9em; }
 
-/* Controls: one periwinkle pill, one ghost pill */
+/* Controls: one accent pill, one ghost pill */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: 1px solid transparent; border-radius: var(--radius-pill); font: 600 0.9375rem/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
 .btn:active { transform: translateY(1px); }
@@ -76,11 +76,11 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .nav.is-solid .nav__gh { background: color-mix(in oklab, var(--color-light) 4%, transparent); color: var(--color-ink); border-color: var(--hair-light-2); }
 .nav.is-solid .nav__gh:hover { background: color-mix(in oklab, var(--color-light) 9%, transparent); }
 
-/* ---------- Hero: Banner over the road ---------- */
-.hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(540px, 66svh, 680px); padding-block: calc(var(--nav-h) + var(--space-lg)) var(--space-3xl); color: var(--color-day-ink); }
+/* ---------- Hero: Banner over the ridge ---------- */
+.hero { position: relative; isolation: isolate; display: grid; align-items: start; min-height: max(620px, 40vw, min(48vw, calc(100svh - 150px))); padding-block: calc(var(--nav-h) + var(--space-lg)) 0; color: var(--color-day-ink); }
 .hero__photo { position: absolute; inset: 0; z-index: -2; margin: 0; }
-.hero__photo > img { object-position: 50% 42%; }
-.hero__scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent 84%, color-mix(in oklab, var(--color-paper) 60%, transparent) 94%, var(--color-paper)), radial-gradient(ellipse 66% 100% at 18% 48%, var(--fog-scrim) 0%, var(--fog-scrim) 46%, var(--fog-scrim-soft) 74%, transparent 96%); }
+.hero__photo > img { object-position: 60% 52%; }
+.hero__scrim { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, transparent 90%, color-mix(in oklab, var(--color-paper) 60%, transparent) 96%, var(--color-paper)), radial-gradient(ellipse 50% 62% at 14% 30%, color-mix(in oklab, var(--color-fog) 70%, transparent) 0%, var(--fog-scrim-soft) 55%, transparent 94%); }
 .hero__text { grid-column: 1 / -1; max-width: 54rem; }
 .hero h1 { max-width: 22ch; color: var(--color-day-ink); line-height: 1.02; }
 .hero .lead { color: var(--color-day-muted); max-width: 34ch; margin-top: var(--space-lg); }
@@ -88,14 +88,14 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .hero .btn--ghost { background: var(--day-ghost); color: var(--color-day-ink); border-color: var(--day-ring); }
 .hero .btn--ghost:hover { background: var(--day-ghost-hi); }
 .hero__note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-day-muted); }
-.hero__note code { color: var(--color-day-ink); }
 .js [data-reveal] { opacity: 0; transform: translateY(8px); transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; transition: none; } }
 
 /* ---------- Sections ---------- */
 .section { padding-block: var(--section-gap) 0; }
-.section--first { padding-block-start: var(--section-gap-s); }
+/* the tour follows the photograph closely, so the first screen shows there is more below */
+.section--first { padding-block-start: var(--space-lg); }
 .section--wide { padding-block-start: var(--section-gap-l); }
 .section--tight { padding-block-start: var(--section-gap-s); }
 .text-4 { grid-column: 1 / span 4; }
@@ -107,6 +107,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 
 /* Features: a tour as a list beside one pane */
 .tour { align-items: start; }
+.tour-track.is-pinned > .tour { position: sticky; }
 .tour__list { margin-top: var(--space-xl); border-top: 1px solid var(--color-rule); }
 .tour__tab { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: var(--space-sm); width: 100%; padding: var(--space-md) 0; border: 0; border-bottom: 1px solid var(--color-rule); background: none; color: var(--color-muted); text-align: start; cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
 .tour__tab::before { content: ""; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px var(--color-muted); }
@@ -148,6 +149,20 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .facts dd { margin: var(--space-2xs) 0 0; color: var(--color-muted); font-size: var(--text-sm); }
 .facts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
 .shot--wide { aspect-ratio: 1800 / 1116; }
+
+/* The odometer in the vehicle capture, redrawn on top of its own six cells.
+   Every length is in the capture's pixels: the 16/10 frame shows 1785.6 of
+   them across, so 1px of the capture is 0.056cqw. Re-measure these if the
+   capture is retaken. */
+@font-face { font-family: "OdoDash Mono"; font-weight: 100 800; font-display: swap; src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+.shot--live { container-type: inline-size; }
+.live-odo { display: none; }
+.shot--live:has(> img) > .live-odo.is-live { position: absolute; z-index: 2; left: 21.393cqw; top: 19.293cqw; display: flex; gap: 0.4732cqw; direction: ltr; font: 600 2.223cqw/1 "OdoDash Mono", var(--font-mono); filter: contrast(1.04) saturate(1.03); }
+.live-odo__digit { width: 2.744cqw; height: 3.696cqw; overflow: hidden; box-sizing: border-box; border: 0.056cqw solid rgb(33 37 44); border-radius: 0.448cqw; background: rgb(11 13 16); color: rgb(232 234 237); }
+.live-odo__digit.is-off { color: rgb(74 79 87); }
+.live-odo__digit:last-child { color: rgb(103 181 221); }
+.live-odo__strip { display: block; transition: transform 1.6s var(--ease-out); }
+.live-odo__strip > span { display: flex; align-items: center; justify-content: center; height: 3.584cqw; }
 
 /* Integrations: a ruled index */
 .index { width: 100%; border-collapse: collapse; }
@@ -210,12 +225,33 @@ pre .s { color: var(--color-ink); }
 .foot__about a.prose-link, .foot__credits a { display: inline; min-height: 0; text-decoration: underline; text-decoration-color: var(--color-rule); }
 .foot__credits { grid-column: 1 / -1; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); font-size: var(--text-xs); }
 
+/* Wide screens: the words sit in the sky, above the two vehicles. Below
+   this width they would cover the bike, so the photograph drops under them. */
+@media (min-width: 80rem) {
+  .hero { padding-top: calc(var(--nav-h) + var(--space-xs)); }
+  .hero__text { max-width: 36rem; }
+  .hero h1 { font-size: clamp(2.75rem, 3.4vw + 0.75rem, 4rem); }
+  .hero .lead { margin-top: var(--space-sm); }
+  .hero .actions { margin-top: var(--space-md); }
+  .hero__note { color: var(--color-day-ink); }
+}
+@media (max-width: 79.9375rem) {
+  .hero { min-height: 0; padding-bottom: calc(40vw + var(--space-md)); background: var(--color-fog); }
+  .hero__photo { top: auto; height: 48vw; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%); mask-image: linear-gradient(to bottom, transparent, #000 34%); }
+  .hero__photo > img { object-position: 50% 100%; }
+  .hero__scrim { background: linear-gradient(to bottom, transparent 94%, var(--color-paper)); }
+}
+/* Phones: crop a little of the sky's width away so both vehicles stay large */
+@media (max-width: 40rem) {
+  .hero { padding-bottom: calc(50vw + var(--space-md)); }
+  .hero__photo { height: 62vw; }
+  .hero__photo > img { object-position: 95% 100%; }
+}
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 60rem) {
   .grid { row-gap: var(--space-xl); }
   .text-4, .text-5, .text-6, .proof-8, .proof-7, .proof-6 { grid-column: 1 / -1; }
-  .hero { min-height: auto; padding-block: calc(var(--nav-h) + var(--space-2xl)) var(--space-4xl); }
-  .hero__scrim { background: linear-gradient(to bottom, var(--fog-scrim) 0%, var(--fog-scrim) 80%, color-mix(in oklab, var(--color-paper) 70%, transparent) 93%, var(--color-paper)); }
   .foot__about { grid-column: 1 / -1; }
   .foot__col, .foot__col:first-of-type { grid-column: span 4; }
   .nav__link--hide { display: none; }
