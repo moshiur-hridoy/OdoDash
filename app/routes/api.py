@@ -22,6 +22,7 @@ from app.models import (
 )
 from app.services.acar_import import AcarImportError, import_acar, parse_upload
 from app.services.backup_export import build_full_backup
+from app.services.record_deletion import delete_expense, delete_fuel_log
 from app.services.tessie import TessieService
 from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, extension_of
 from app.services.backup_restore import (
@@ -705,8 +706,7 @@ def api_delete_fuel_log(log_id):
     if log.vehicle not in user.get_all_vehicles():
         return jsonify({'error': 'Fuel log not found or access denied', 'code': 'not_found'}), 404
 
-    db.session.delete(log)
-    db.session.commit()
+    delete_fuel_log(log, user.id)
 
     return jsonify({'success': True, 'message': 'Fuel log deleted'})
 
@@ -886,8 +886,7 @@ def api_delete_expense(expense_id):
     if expense.vehicle not in user.get_all_vehicles():
         return jsonify({'error': 'Expense not found or access denied', 'code': 'not_found'}), 404
 
-    db.session.delete(expense)
-    db.session.commit()
+    delete_expense(expense)
 
     return jsonify({'success': True, 'message': 'Expense deleted'})
 
