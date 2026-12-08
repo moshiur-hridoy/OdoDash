@@ -4,7 +4,7 @@ from datetime import date, datetime
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-from flask_babel import gettext as _
+from flask_babel import gettext as _, lazy_gettext as _l
 from sqlalchemy import func
 from app import db
 from app.utils import parse_decimal
@@ -15,7 +15,9 @@ from app.services.maintenance_reminders import sync_schedule
 from app.routes.log_helpers import move_to_posted_vehicle
 from app.security import get_safe_redirect_url
 from app.services.uploads import remove_unused_upload
-from app.services.record_deletion import delete_expense
+from app.services.record_deletion import delete_expense, delete_expenses
+from app.services.bulk_changes import edit_expenses
+from app.routes import bulk as bulk_actions
 
 bp = Blueprint('expenses', __name__, url_prefix='/expenses')
 
@@ -138,6 +140,44 @@ def _next_month(value):
     return date(value.year + value.month // 12, value.month % 12 + 1, 1)
 
 
+def _filter_expenses(vehicle_ids, args):
+    """The list's filters applied: ``(query, what was selected)``."""
+    category = args.get('category') if args.get('category') in dict(EXPENSE_CATEGORIES) else None
+    year = args.get('year', type=int)
+    if year is not None and not 1 <= year <= 9998:
+        year = None
+    maintenance_group = args.get('maintenance_group') or None
+    maintenance_part = args.get('maintenance_part') or None
+    vendor = args.get('vendor') or None
+    # Maintenance filters only mean something inside the maintenance category;
+    # switching to another category drops them rather than matching nothing.
+    if category and category != 'maintenance':
+        maintenance_group = maintenance_part = None
+
+    query = Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids))
+    if category:
+        query = query.filter(Expense.category == category)
+    if year:
+        query = query.filter(Expense.date >= date(year, 1, 1), Expense.date < date(year + 1, 1, 1))
+    if maintenance_group:
+        query = query.filter(Expense.category == 'maintenance',
+                             Expense.maintenance_group == maintenance_group)
+    if maintenance_part:
+        query = query.filter(Expense.category == 'maintenance',
+                             Expense.maintenance_part == maintenance_part)
+    if vendor:
+        query = query.filter(Expense.vendor == vendor)
+    return query, {'category': category, 'year': year, 'vendor': vendor,
+                   'maintenance_group': maintenance_group, 'maintenance_part': maintenance_part}
+
+
+def _matching_expenses(vehicles, args):
+    """Every expense the list shows for these filters, across all its pages."""
+    wanted = args.get('vehicle', type=int)
+    ids = [v.id for v in vehicles if v.id == wanted] or [v.id for v in vehicles]
+    return _filter_expenses(ids, args)[0]
+
+
 @bp.route('/')
 @login_required
 def index():
@@ -148,33 +188,12 @@ def index():
     selected_vehicle = next((v for v in vehicles if v.id == request.args.get('vehicle', type=int)), None)
     vehicle_ids = [selected_vehicle.id] if selected_vehicle else [v.id for v in vehicles]
     category_labels = dict(EXPENSE_CATEGORIES)
-    category = request.args.get('category') if request.args.get('category') in category_labels else None
-    year = request.args.get('year', type=int)
-    maintenance_group = request.args.get('maintenance_group') or None
-    maintenance_part = request.args.get('maintenance_part') or None
-    # Maintenance filters only mean something inside the maintenance category;
-    # switching to another category drops them rather than matching nothing.
-    if category and category != 'maintenance':
-        maintenance_group = maintenance_part = None
-
     # Every figure on the page -- totals, months, categories, vendors --
     # reads from this one filtered query, so they always agree with the list.
-    expense_query = Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids))
-    if category:
-        expense_query = expense_query.filter(Expense.category == category)
-    if year:
-        expense_query = expense_query.filter(Expense.date >= date(year, 1, 1),
-                                             Expense.date < date(year + 1, 1, 1))
-    if maintenance_group:
-        expense_query = expense_query.filter(
-            Expense.category == 'maintenance',
-            Expense.maintenance_group == maintenance_group,
-        )
-    if maintenance_part:
-        expense_query = expense_query.filter(
-            Expense.category == 'maintenance',
-            Expense.maintenance_part == maintenance_part,
-        )
+    expense_query, selected = _filter_expenses(vehicle_ids, request.args)
+    category, year = selected['category'], selected['year']
+    maintenance_group = selected['maintenance_group']
+    maintenance_part = selected['maintenance_part']
 
     pagination = expense_query.order_by(Expense.date.desc(), Expense.id.desc()).paginate(
         page=request.args.get('page', 1, type=int), per_page=EXPENSES_PER_PAGE, error_out=False)
@@ -240,6 +259,8 @@ def index():
                            expense_attachments=_attachments_by_expense([e.id for e in expenses]),
                            expense_categories=EXPENSE_CATEGORIES,
                            selected_category=category,
+                           vendors=_known_vendors(vehicle_ids),
+                           selected_vendor=selected['vendor'],
                            years=years,
                            selected_year=year,
                            maintenance_groups=MAINTENANCE_GROUPS,
@@ -452,3 +473,63 @@ def delete_attachment(expense_id, attachment_id):
     remove_unused_upload(current_app.config['UPLOAD_FOLDER'], filename)
     flash(_('Attachment deleted'), 'success')
     return redirect(url_for('expenses.edit', expense_id=expense_id))
+
+
+# ---------------------------------------------------------------------------
+# Bulk actions (#42)
+# ---------------------------------------------------------------------------
+
+def _bulk_fields(expenses):
+    """What bulk edit may set on expenses, with what they hold now."""
+    ids = list({expense.vehicle_id for expense in expenses})
+    categories = dict(EXPENSE_CATEGORIES)
+    groups = dict(MAINTENANCE_GROUPS)
+    in_use = bulk_actions.values_in_use
+    maintenance = [e for e in expenses if e.category == 'maintenance']
+    only_maintenance = _('Applies to maintenance expenses only.')
+    return [
+        {'name': 'category', 'label': _('Category'), 'options': EXPENSE_CATEGORIES,
+         'current': in_use(expenses, lambda e: categories.get(e.category, e.category))},
+        {'name': 'vendor', 'label': _('Vendor'), 'options': None,
+         'suggestions': _known_vendors(ids), 'current': in_use(expenses, lambda e: e.vendor)},
+        {'name': 'maintenance_group', 'label': _('Maintenance Type'), 'options': MAINTENANCE_GROUPS,
+         'help': only_maintenance,
+         'current': in_use(maintenance, lambda e: groups.get(e.maintenance_group, e.maintenance_group))},
+        {'name': 'maintenance_part', 'label': _('Part Name'), 'options': None,
+         'help': only_maintenance,
+         'suggestions': [str(label) for _value, label in MAINTENANCE_PART_TYPES],
+         'current': in_use(maintenance, lambda e: e.maintenance_part)},
+    ]
+
+
+BULK = bulk_actions.Kind(
+    model=Expense,
+    list_endpoint='expenses.index',
+    list_title=_l('Expenses'),
+    apply_endpoint='expenses.bulk_apply',
+    attachment_column='expense_id',
+    matching=_matching_expenses,
+    title=lambda expense: expense.description,
+    cost=lambda expense: expense.cost or 0,
+    fields=_bulk_fields,
+    edit=edit_expenses,
+    delete=delete_expenses,
+    titles={'edit': _l('Edit expenses (%(count)s)'),
+            'move': _l('Move expenses (%(count)s)'),
+            'delete': _l('Delete expenses (%(count)s)')},
+    done={'edit': _l('Expenses updated: %(count)s'),
+          'move': _l('Expenses moved to %(vehicle)s: %(count)s'),
+          'delete': _l('Expenses deleted: %(count)s')},
+)
+
+
+@bp.route('/bulk', methods=['POST'])
+@login_required
+def bulk():
+    return bulk_actions.review(BULK)
+
+
+@bp.route('/bulk/apply', methods=['POST'])
+@login_required
+def bulk_apply():
+    return bulk_actions.apply(BULK)

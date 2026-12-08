@@ -6968,3 +6968,252 @@ msgstr "Termin przy %(reading)s %(unit)s"
 msgid "Remind Distance Before"
 msgstr "Przypomnij wcześniej (dystans)"
 
+#: app/routes/bulk.py:92
+msgid "Some of the selected records are not available. Please select them again."
+msgstr "Część zaznaczonych wpisów jest niedostępna. Zaznacz je ponownie."
+
+#: app/routes/bulk.py:94
+msgid "Select at least one record first."
+msgstr "Najpierw zaznacz co najmniej jeden wpis."
+
+#: app/routes/bulk.py:169
+msgid "Fill in at least one field to change."
+msgstr "Wypełnij co najmniej jedno pole do zmiany."
+
+#: app/routes/bulk.py:182 app/routes/bulk.py:185
+msgid "Choose a vehicle to move to."
+msgstr "Wybierz pojazd docelowy."
+
+#: app/routes/bulk.py:189
+msgid "Choose what to do with the odometer readings."
+msgstr "Wybierz, co zrobić ze stanami licznika."
+
+#: app/routes/expenses.py:489
+msgid "Applies to maintenance expenses only."
+msgstr "Dotyczy tylko wydatków na konserwację."
+
+#: app/routes/expenses.py:517
+#, python-format
+msgid "Edit expenses (%(count)s)"
+msgstr "Edytuj wydatki (%(count)s)"
+
+#: app/routes/expenses.py:518
+#, python-format
+msgid "Move expenses (%(count)s)"
+msgstr "Przenieś wydatki (%(count)s)"
+
+#: app/routes/expenses.py:519
+#, python-format
+msgid "Delete expenses (%(count)s)"
+msgstr "Usuń wydatki (%(count)s)"
+
+#: app/routes/expenses.py:520
+#, python-format
+msgid "Expenses updated: %(count)s"
+msgstr "Zaktualizowane wydatki: %(count)s"
+
+#: app/routes/expenses.py:521
+#, python-format
+msgid "Expenses moved to %(vehicle)s: %(count)s"
+msgstr "Wydatki przeniesione do %(vehicle)s: %(count)s"
+
+#: app/routes/expenses.py:522
+#, python-format
+msgid "Expenses deleted: %(count)s"
+msgstr "Usunięte wydatki: %(count)s"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "Yes"
+msgstr "Tak"
+
+#: app/routes/fuel.py:767 app/routes/fuel.py:774 app/routes/fuel.py:776
+msgid "No"
+msgstr "Nie"
+
+#: app/routes/fuel.py:792
+#, python-format
+msgid "Edit fuel logs (%(count)s)"
+msgstr "Edytuj tankowania (%(count)s)"
+
+#: app/routes/fuel.py:793
+#, python-format
+msgid "Move fuel logs (%(count)s)"
+msgstr "Przenieś tankowania (%(count)s)"
+
+#: app/routes/fuel.py:794
+#, python-format
+msgid "Delete fuel logs (%(count)s)"
+msgstr "Usuń tankowania (%(count)s)"
+
+#: app/routes/fuel.py:795
+#, python-format
+msgid "Fuel logs updated: %(count)s"
+msgstr "Zaktualizowane tankowania: %(count)s"
+
+#: app/routes/fuel.py:796
+#, python-format
+msgid "Fuel logs moved to %(vehicle)s: %(count)s"
+msgstr "Tankowania przeniesione do %(vehicle)s: %(count)s"
+
+#: app/routes/fuel.py:797
+#, python-format
+msgid "Fuel logs deleted: %(count)s"
+msgstr "Usunięte tankowania: %(count)s"
+
+#: app/templates/bulk/_select.html:9 app/templates/bulk/_select.html:40
+msgid "Select all on this page"
+msgstr "Zaznacz wszystko na tej stronie"
+
+#: app/templates/bulk/_select.html:13
+#, python-format
+msgid "Select %(name)s"
+msgstr "Zaznacz %(name)s"
+
+#: app/templates/bulk/_select.html:18
+msgid "Select rows"
+msgstr "Zaznacz wiersze"
+
+#: app/templates/bulk/_select.html:24
+msgid "Every record on this page is selected."
+msgstr "Wszystkie wpisy na tej stronie są zaznaczone."
+
+#: app/templates/bulk/_select.html:25
+#, python-format
+msgid "Select all %(total)s matching records"
+msgstr "Zaznacz wszystkie pasujące wpisy (%(total)s)"
+
+#: app/templates/bulk/_select.html:26
+#, python-format
+msgid "All %(total)s matching records are selected."
+msgstr "Wszystkie pasujące wpisy są zaznaczone (%(total)s)."
+
+#: app/templates/bulk/_select.html:39
+#, python-format
+msgid "Selected: %(count)s"
+msgstr "Zaznaczone: %(count)s"
+
+#: app/templates/bulk/_select.html:39
+msgid "Selected rows"
+msgstr "Zaznaczone wiersze"
+
+#: app/templates/bulk/_select.html:41
+msgid "Clear selection"
+msgstr "Wyczyść zaznaczenie"
+
+#: app/templates/bulk/_select.html:46 app/templates/bulk/review.html:55
+msgid "Move to vehicle"
+msgstr "Przenieś do pojazdu"
+
+#: app/templates/bulk/review.html:25
+#, python-format
+msgid "Added by other users: %(count)s"
+msgstr "Dodane przez innych użytkowników: %(count)s"
+
+#: app/templates/bulk/review.html:28
+msgid "Only the fields you fill in are changed. This cannot be undone."
+msgstr "Zmieniane są tylko wypełnione pola. Tej operacji nie można cofnąć."
+
+#: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
+msgid "Keep as is"
+msgstr "Pozostaw bez zmian"
+
+#: app/templates/bulk/review.html:43
+msgid "Current values"
+msgstr "Obecne wartości"
+
+#: app/templates/bulk/review.html:45 app/templates/bulk/review.html:119
+#, python-format
+msgid "+ %(count)s more"
+msgstr "+ jeszcze %(count)s"
+
+#: app/templates/bulk/review.html:52
+msgid "Receipts move with their records. This cannot be undone."
+msgstr "Paragony są przenoszone razem z wpisami. Tej operacji nie można cofnąć."
+
+#: app/templates/bulk/review.html:65
+msgid "Tracks engine hours; these records have distance readings"
+msgstr "Liczy motogodziny; te wpisy mają stany dystansu"
+
+#: app/templates/bulk/review.html:66
+msgid "Tracks distance; these records have engine hour readings"
+msgstr "Liczy dystans; te wpisy mają stany motogodzin"
+
+#: app/templates/bulk/review.html:75
+#, python-format
+msgid "Odometer readings (%(from)s → %(to)s)"
+msgstr "Stany licznika (%(from)s → %(to)s)"
+
+#: app/templates/bulk/review.html:79
+msgid "Convert them"
+msgstr "Przelicz je"
+
+#: app/templates/bulk/review.html:81 app/templates/bulk/review.html:89
+#: app/templates/bulk/review.html:93
+#, python-format
+msgid "Readings that do not fit this vehicle’s history: %(count)s"
+msgstr "Stany niepasujące do historii tego pojazdu: %(count)s"
+
+#: app/templates/bulk/review.html:87
+msgid "Keep the numbers"
+msgstr "Zachowaj liczby"
+
+#: app/templates/bulk/review.html:95
+#, python-format
+msgid "Fill-ups with a fuel this vehicle does not take: %(count)s"
+msgstr "Tankowania paliwem, którego ten pojazd nie używa: %(count)s"
+
+#: app/templates/bulk/review.html:102
+msgid "There is no other vehicle to move these to."
+msgstr "Nie ma innego pojazdu, do którego można je przenieść."
+
+#: app/templates/bulk/review.html:107
+msgid "This cannot be undone."
+msgstr "Tej operacji nie można cofnąć."
+
+#: app/templates/bulk/review.html:108
+#, python-format
+msgid "Receipt files deleted with them: %(count)s"
+msgstr "Pliki paragonów usuwane razem z nimi: %(count)s"
+
+#: app/templates/bulk/review.html:111
+msgid "Automatic backups are off."
+msgstr "Automatyczne kopie zapasowe są wyłączone."
+
+#: app/templates/bulk/review.html:111
+msgid "Download a backup first"
+msgstr "Najpierw pobierz kopię zapasową"
+
+#: app/templates/bulk/review.html:115
+msgid "Selected records"
+msgstr "Zaznaczone wpisy"
+
+#: app/templates/bulk/review.html:125
+#, python-format
+msgid "Update (%(count)s)"
+msgstr "Zaktualizuj (%(count)s)"
+
+#: app/templates/bulk/review.html:126
+#, python-format
+msgid "Move (%(count)s)"
+msgstr "Przenieś (%(count)s)"
+
+#: app/templates/bulk/review.html:127
+#, python-format
+msgid "Delete (%(count)s)"
+msgstr "Usuń (%(count)s)"
+
+#: app/templates/expenses/index.html:53
+msgid "All Vendors"
+msgstr "Wszyscy sprzedawcy"
+
+#: app/templates/fuel/index.html:41
+msgid "All Stations"
+msgstr "Wszystkie stacje"
+
+#: app/templates/fuel/index.html:69
+msgid "Fill-ups"
+msgstr "Tankowania"
+
+#: app/templates/fuel/index.html:216
+msgid "No fuel logs match these filters."
+msgstr "Żadne tankowanie nie pasuje do tych filtrów."

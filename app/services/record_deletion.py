@@ -16,6 +16,27 @@ def delete_fuel_log(log, user_id):
     ``user_id`` is whoever is deleting; it narrows the search for price rows
     saved before they were linked to their log.
     """
+    delete_fuel_logs([log], user_id)
+
+
+def delete_fuel_logs(logs, user_id):
+    """:func:`delete_fuel_log` for several logs, in one commit."""
+    for log in logs:
+        _delete_price_rows(log, user_id)
+    _delete_with_receipts(logs)
+
+
+def delete_expense(expense):
+    """Delete an expense and its receipts, and commit."""
+    delete_expenses([expense])
+
+
+def delete_expenses(expenses):
+    """:func:`delete_expense` for several expenses, in one commit."""
+    _delete_with_receipts(expenses)
+
+
+def _delete_price_rows(log, user_id):
     # Clean up matching fuel price history entries and keep each affected
     # station's usage counter in step with the chart view (#252): deleting a
     # log must decrement the overview "used N times" counter, not just drop the
@@ -36,17 +57,12 @@ def delete_fuel_log(log, user_id):
             station.times_used = max(0, station.times_used - 1)
         db.session.delete(entry)
 
-    _delete_with_receipts(log)
 
-
-def delete_expense(expense):
-    """Delete an expense and its receipts, and commit."""
-    _delete_with_receipts(expense)
-
-
-def _delete_with_receipts(record):
-    filenames = [attachment.filename for attachment in record.attachments.all()]
-    db.session.delete(record)
+def _delete_with_receipts(records):
+    filenames = []
+    for record in records:
+        filenames += [attachment.filename for attachment in record.attachments.all()]
+        db.session.delete(record)
     db.session.commit()
     # Only after the commit: a file goes once no record points at it.
     for filename in filenames:
