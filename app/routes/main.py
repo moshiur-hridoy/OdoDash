@@ -178,19 +178,23 @@ def dashboard():
 
     vehicle_rows = [_vehicle_row(v, soonest_due.get(v.id)) for v in vehicles]
 
-    # Recent activity: fuel, charging and expenses in one list, newest first.
+    # Recent activity: fuel, charging and expenses in one list, newest first,
+    # leaving out the features this user has switched off.
     recent_activity = []
     if vehicle_ids:
-        for log in FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).order_by(
-                FuelLog.date.desc(), FuelLog.odometer.desc()).limit(6):
+        fuel_logs = FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).order_by(
+            FuelLog.date.desc(), FuelLog.odometer.desc()).limit(6)
+        for log in fuel_logs if current_user.feature_enabled('fuel') else []:
             recent_activity.append({'kind': 'fuel', 'date': log.date, 'vehicle': log.vehicle,
                                     'odometer': log.odometer, 'amount': log.total_cost or 0, 'entry': log})
-        for charge in ChargingSession.query.filter(ChargingSession.vehicle_id.in_(vehicle_ids)).order_by(
-                ChargingSession.date.desc()).limit(6):
+        charges = ChargingSession.query.filter(ChargingSession.vehicle_id.in_(vehicle_ids)).order_by(
+            ChargingSession.date.desc()).limit(6)
+        for charge in charges if current_user.feature_enabled('charging') else []:
             recent_activity.append({'kind': 'charging', 'date': charge.date, 'vehicle': charge.vehicle,
                                     'odometer': charge.odometer, 'amount': charge.total_cost or 0, 'entry': charge})
-        for expense in Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids)).order_by(
-                Expense.date.desc()).limit(6):
+        expenses = Expense.query.filter(Expense.vehicle_id.in_(vehicle_ids)).order_by(
+            Expense.date.desc()).limit(6)
+        for expense in expenses if current_user.feature_enabled('expenses') else []:
             recent_activity.append({'kind': 'expense', 'date': expense.date, 'vehicle': expense.vehicle,
                                     'odometer': expense.odometer, 'amount': expense.cost or 0, 'entry': expense,
                                     'label': str(dict(EXPENSE_CATEGORIES).get(

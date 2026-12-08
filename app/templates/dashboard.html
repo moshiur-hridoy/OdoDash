@@ -200,6 +200,9 @@
     {% endcall %}
     {% endif %}
 
+    {#- With fuel off and nothing else logged, the empty state would talk
+        about fuel logs, so the card goes. -#}
+    {% if recent_activity or feature_enabled('fuel') %}
     {% call card(_('Recent activity'), flush=True) %}
         {% if recent_activity %}
         <div class="ds-table-wrap">
@@ -241,6 +244,7 @@
         {{ empty_state(_('Recent activity'), _('No fuel logs yet.'), 'inbox') }}
         {% endif %}
     {% endcall %}
+    {% endif %}
 
     {% if feature_enabled('expenses') or feature_enabled('notes') %}
     <div class="ds-row">

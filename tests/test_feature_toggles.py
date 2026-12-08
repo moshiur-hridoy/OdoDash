@@ -241,3 +241,30 @@ class TestEmptyActivityMessage:
         html = _vehicle_page(auth_client, sample_vehicle)
         assert 'No fuel logs yet.' not in html
         assert 'No activity recorded for this vehicle yet.' in html
+
+
+class TestDashboardRecentActivity:
+    def _log_one_of_each(self, vehicle, user):
+        owner = {'vehicle_id': vehicle.id, 'user_id': user.id, 'date': date(2024, 3, 1)}
+        db.session.add_all([
+            FuelLog(odometer=1000, volume=10, station='Fuel stop', **owner),
+            ChargingSession(kwh_added=20, location='Charge stop', **owner),
+            Expense(category='other', description='Expense stop', cost=5, **owner),
+        ])
+        db.session.commit()
+
+    def test_switched_off_features_leave_the_list(
+            self, auth_client, test_user, sample_vehicle):
+        self._log_one_of_each(sample_vehicle, test_user)
+        names = {'fuel': 'Fuel stop', 'charging': 'Charge stop', 'expenses': 'Expense stop'}
+        for off, name in names.items():
+            _switch_off(test_user, off)
+            assert name not in _dashboard(auth_client)
+            setattr(test_user, f'show_menu_{off}', True)
+            db.session.commit()
+
+    def test_card_goes_when_fuel_is_off_and_nothing_else_is_logged(
+            self, auth_client, test_user, sample_vehicle):
+        assert 'Recent activity' in _dashboard(auth_client)
+        _switch_off(test_user, 'fuel')
+        assert 'Recent activity' not in _dashboard(auth_client)
