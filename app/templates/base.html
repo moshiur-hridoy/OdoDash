@@ -586,7 +586,7 @@
             </nav>
 
             <div class="ds-side__footer">
-                {% if current_user.show_quick_entry and can_write('fuel') %}
+                {% if current_user.show_quick_entry and can_write('fuel') and feature_enabled('fuel') %}
                 <a href="{{ url_for('fuel.quick') }}" data-quick-fuel class="ds-btn ds-btn--primary ds-btn--block" title="{{ _('Quick Fuel Entry') }}">
                     {{ icon('plus', 16) }}<span>{{ _('Fuel') }}</span>
                 </a>

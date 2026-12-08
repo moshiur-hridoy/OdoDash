@@ -103,14 +103,14 @@ Home Assistant, calendar feed, DVLA and UK fuel prices. Ordered by value for
 the effort. Agree the scope of each item before building it.
 
 Targets set 2026-11-25 (milestones on GitHub): **0.53.0** was the small items and the ones the
-maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12-05); 0.55.0 shipped on 2026-12-06 with Chile prices, username change and starter reminders, and what was not started moved to **0.56.0**; items with no target are open for contributors
+maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12-05); 0.55.0 shipped on 2026-12-06 with Chile prices, username change and starter reminders, and what was not started moved to **0.56.0**; 0.56.0 shipped on 2026-12-08 with bulk actions, feature toggles, aCar import and maintenance reminders by odometer, and what was not started moved to **0.57.0**; items with no target are open for contributors
 (`help wanted`) or need a design first.
 
 - [x] **Scheduled auto-backup** (#29, 0.54.0). Daily or weekly full backups, one per
       account, the newest N kept in the data folder, listed in Settings. Still
       open for later: email them or send them to S3/Paperless (LubeLogger,
       MotoMate do this).
-- [ ] **Fuelio and Drivvo import** (#27, 0.56.0). The big import sources still
+- [ ] **Fuelio and Drivvo import** (#27, 0.57.0). The big import sources still
       missing (Drivvo shows "Soon" in Settings). Needs a real export file of
       each as a fixture first.
 - [ ] **LubeLogger import** (#65, no target; help wanted). Fuel, service, repair and
@@ -121,7 +121,7 @@ maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12
       discussion #62). Today only email, password, admin flag and role can be edited,
       so the default `admin` name stays. Needs a unique, case-insensitive check and
       the signed-in admin kept signed in after renaming themselves.
-- [ ] **More notification channels** (#28, 0.56.0): Discord, Gotify, Slack, Matrix next to
+- [ ] **More notification channels** (#28, 0.57.0): Discord, Gotify, Slack, Matrix next to
       email, ntfy, Pushover, webhook and Telegram.
 - [ ] **OIDC/SSO sign-in** (#48, no target; Authelia, Authentik, Keycloak) for homelab users.
       Larger item: needs its own plan (account matching by email, registration
@@ -129,11 +129,12 @@ maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12
 - [ ] **Receipt OCR** (#48, no target; local, optional) to prefill fuel and expense forms.
       Already named in the feature plan above.
 - [ ] **VIN decode** (#48, no target; NHTSA, optional) to fill make, model and year.
-- [ ] **Feature toggles** (#43, 0.56.0; Tracktor keeps five instance-wide toggles in its config table: fuel log, maintenance, compliance, reminders, overview, set from a Settings tab). Switch whole features (charging, trips, tires,
+- [x] **Feature toggles** (#43, 0.56.0; Tracktor keeps five instance-wide toggles in its config table: fuel log, maintenance, compliance, reminders, overview, set from a Settings tab). Switch whole features (charging, trips, tires,
       documents) off so unused sections disappear (Tracktor). Menu visibility
       exists; this would also hide the data entry points.
-- [ ] **Bulk actions** (#42, 0.56.0, after #29) on lists: duplicate, move to another vehicle, delete
-      several (LubeLogger).
+- [ ] **Bulk actions** (#42, after #29) on lists: duplicate, move to another vehicle, delete
+      several (LubeLogger). 0.56.0 shipped edit, move and delete on the fuel and expense lists;
+      duplicate and the other lists are still open.
 - [ ] **Custom fields** on records (#47, needs a design; LubeLogger).
 - [ ] **Sale history PDF** (#45, help wanted) for selling a vehicle: all records in one report
       (MASHINA).

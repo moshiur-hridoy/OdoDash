@@ -42,7 +42,7 @@
     </div>
 
     <div class="ds-list__actions">
-        {% if not reminder.is_completed and can_write('reminders') and can_write('expenses') %}
+        {% if not reminder.is_completed and can_write('reminders') and can_write('expenses') and feature_enabled('expenses') %}
         {#- Record what this reminder cost, and complete it (#296) -#}
         {{ button(_('Log expense'), href=url_for('expenses.new', reminder_id=reminder.id), variant='ghost', size='sm', icon_name='receipt', icon_only=true) }}
         {% endif %}
