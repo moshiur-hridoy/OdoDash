@@ -487,8 +487,12 @@ def _bulk_fields(expenses):
     in_use = bulk_actions.values_in_use
     maintenance = [e for e in expenses if e.category == 'maintenance']
     only_maintenance = _('Applies to maintenance expenses only.')
+    # An expense moved out of maintenance loses these (services/bulk_changes.py).
+    clears = any(e.maintenance_group or e.maintenance_part for e in maintenance) and {
+        'unless': 'maintenance',
+        'note': _('Maintenance type and part are removed from the maintenance records.')}
     return [
-        {'name': 'category', 'label': _('Category'), 'options': EXPENSE_CATEGORIES,
+        {'name': 'category', 'label': _('Category'), 'options': EXPENSE_CATEGORIES, 'clears': clears,
          'current': in_use(expenses, lambda e: categories.get(e.category, e.category))},
         {'name': 'vendor', 'label': _('Vendor'), 'options': None,
          'suggestions': _known_vendors(ids), 'current': in_use(expenses, lambda e: e.vendor)},

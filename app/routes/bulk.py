@@ -4,9 +4,10 @@ Not a blueprint of its own. ``fuel`` and ``expenses`` each register the two
 routes, so the write scopes in ``app.permissions`` cover them like any other
 write to that area.
 
-The first request only shows what is selected and what would happen. Nothing
-changes until the review page is submitted, and the whole action is refused if
-any selected record is not one the user can see.
+The first request only shows what is selected and what would happen, in a
+dialog over the list or, without JavaScript, on a page of its own. Nothing
+changes until that is submitted, and the whole action is refused if any
+selected record is not one the user can see.
 """
 from collections import Counter
 from dataclasses import dataclass
@@ -82,6 +83,21 @@ def _return_url(kind, drop=()):
     return urlunsplit(parts._replace(query=urlencode(query)))
 
 
+def _in_dialog():
+    return request.headers.get('X-Bulk-Dialog') == '1'
+
+
+def _leave(url):
+    """Back to the list.
+
+    The dialog is told where to go instead of being redirected: a redirect
+    followed in the background would use up the message meant for the list.
+    """
+    if _in_dialog():
+        return '', 204, {'X-Bulk-Redirect': url}
+    return redirect(url)
+
+
 def _start(kind):
     action = request.form.get('action')
     if action not in ACTIONS:
@@ -124,13 +140,15 @@ def _page(kind, action, vehicles, records, error=None):
         context['receipts'] = Attachment.query.filter(
             attachment_ids.in_([record.id for record in records])).count()
         context['backups_off'] = get_frequency() == 'off'
-    return render_template('bulk/review.html', **context), 422 if error else 200
+    context['dialog'] = _in_dialog()
+    template = 'bulk/_review.html' if context['dialog'] else 'bulk/review.html'
+    return render_template(template, **context), 422 if error else 200
 
 
 def review(kind):
     action, vehicles, records = _start(kind)
     if not records:
-        return redirect(_return_url(kind))
+        return _leave(_return_url(kind))
     return _page(kind, action, vehicles, records)
 
 
@@ -154,13 +172,13 @@ def _changes(fields):
 def apply(kind):
     action, vehicles, records = _start(kind)
     if not records:
-        return redirect(_return_url(kind))
+        return _leave(_return_url(kind))
     count = len(records)
 
     if action == 'delete':
         kind.delete(records)
         flash(kind.done[action] % {'count': count}, 'success')
-        return redirect(_return_url(kind, drop=('page',)))
+        return _leave(_return_url(kind, drop=('page',)))
 
     if action == 'edit':
         changes = _changes(kind.fields(records))
@@ -174,7 +192,7 @@ def apply(kind):
         drop = set(changes)
         if 'category' in drop:
             drop |= {'maintenance_group', 'maintenance_part'}
-        return redirect(_return_url(kind, drop=drop))
+        return _leave(_return_url(kind, drop=drop))
 
     target_id = request.form.get('vehicle_id', type=int)
     target = next((vehicle for vehicle in vehicles if vehicle.id == target_id), None)
@@ -190,4 +208,4 @@ def apply(kind):
     moved = move_records(records, target, convert=readings == 'convert')
     db.session.commit()
     flash(kind.done[action] % {'count': moved, 'vehicle': target.name}, 'success')
-    return redirect(_return_url(kind, drop=('page',)))
+    return _leave(_return_url(kind, drop=('page',)))

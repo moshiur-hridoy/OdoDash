@@ -7140,10 +7140,6 @@ msgstr "Áthelyezés másik járműre"
 msgid "Added by other users: %(count)s"
 msgstr "Más felhasználók által hozzáadva: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "Csak a kitöltött mezők változnak. Ez nem vonható vissza."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Maradjon változatlan"
@@ -7156,10 +7152,6 @@ msgstr "Jelenlegi értékek"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ még %(count)s"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "A bizonylatok a bejegyzésekkel együtt kerülnek át. Ez nem vonható vissza."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7250,3 +7242,74 @@ msgstr "Tankolások"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Egyetlen tankolás sem felel meg ezeknek a szűrőknek."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr ""
+"A karbantartás típusa és az alkatrész neve törlődik a karbantartási "
+"bejegyzésekből."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Csak a kitöltött mezők változnak."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Ezek üresek voltak. A csoportos szerkesztés nem tud mezőt kiüríteni, ezért "
+"egyenként kellene kiürítened őket."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Az értékek eltértek, és néhány üres volt. A visszaállításhoz állítsd be "
+"külön minden régi értéket, az üreseket pedig egyenként ürítsd ki."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr ""
+"A visszaállításhoz jelöld ki újra ezeket a bejegyzéseket, és állítsd be ezt:"
+" %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Az értékek eltértek. A visszaállításhoz jelöld ki külön minden csoportot, és"
+" állítsd be a régi értékét."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Maradjon változatlan (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Alkalmazza ezeket a módosításokat?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Nincs visszavonás gomb, és a régi értékek nem maradnak meg."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "A bizonylatok a bejegyzésekkel együtt kerülnek át."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Bejegyzések megjelenítése"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Vissza"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Igen, frissítés (%(count)s)"

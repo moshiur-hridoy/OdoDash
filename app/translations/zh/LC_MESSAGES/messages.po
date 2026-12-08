@@ -6880,10 +6880,6 @@ msgstr "移动到车辆"
 msgid "Added by other users: %(count)s"
 msgstr "由其他用户添加：%(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "仅修改您填写的字段。此操作无法撤销。"
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "保持不变"
@@ -6896,10 +6892,6 @@ msgstr "当前值"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "另有 %(count)s 项"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "收据随记录一起移动。此操作无法撤销。"
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -6988,3 +6980,64 @@ msgstr "加油次数"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "没有符合这些筛选条件的加油记录。"
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "保养记录中的保养类型和部件名称将被删除。"
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "仅修改您填写的字段。"
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr "原来是空的。批量编辑无法清空字段，只能逐条清空。"
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr "原值各不相同，部分为空。要改回去，请按原值分别设置，空的需逐条清空。"
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "要改回去，请重新选择这些记录并设为 %(value)s。"
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr "原值各不相同。要改回去，请按组分别选择并设回原值。"
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "保持不变（%(value)s）"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "应用这些更改？"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "没有撤销按钮，旧值也不会保存。"
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "收据随记录一起移动。"
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "显示记录"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "返回"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "是，更新 (%(count)s)"

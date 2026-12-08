@@ -7143,12 +7143,6 @@ msgstr "Naar voertuig verplaatsen"
 msgid "Added by other users: %(count)s"
 msgstr "Toegevoegd door andere gebruikers: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr ""
-"Alleen ingevulde velden worden gewijzigd. Dit kan niet ongedaan worden "
-"gemaakt."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Ongewijzigd laten"
@@ -7161,12 +7155,6 @@ msgstr "Huidige waarden"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s meer"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr ""
-"Bonnetjes verhuizen mee met hun items. Dit kan niet ongedaan worden "
-"gemaakt."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7255,3 +7243,73 @@ msgstr "Tankbeurten"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Geen tankbeurten komen overeen met deze filters."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr ""
+"Het onderhoudstype en het onderdeel worden uit de onderhoudsitems "
+"verwijderd."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Alleen ingevulde velden worden gewijzigd."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Deze waren leeg. Bulkbewerken kan een veld niet leegmaken, dus u zou ze één "
+"voor één moeten leegmaken."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"De waarden verschilden en sommige waren leeg. Wilt u terug, stel dan elke "
+"oude waarde apart in en maak de lege één voor één leeg."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "Wilt u terug, selecteer deze items dan opnieuw en stel %(value)s in."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"De waarden verschilden. Wilt u terug, selecteer dan elke groep apart en stel"
+" de oude waarde in."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Ongewijzigd laten (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Deze wijzigingen toepassen?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr ""
+"Er is geen knop voor ongedaan maken en de oude waarden worden niet bewaard."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Bonnetjes verhuizen mee met hun items."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Items tonen"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Terug"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Ja, bijwerken (%(count)s)"

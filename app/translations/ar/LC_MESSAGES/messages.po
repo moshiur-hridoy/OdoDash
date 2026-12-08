@@ -7019,10 +7019,6 @@ msgstr "نقل إلى مركبة"
 msgid "Added by other users: %(count)s"
 msgstr "أضافها مستخدمون آخرون: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "تتغير الحقول التي تملؤها فقط. لا يمكن التراجع عن هذا."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "إبقاء كما هو"
@@ -7035,10 +7031,6 @@ msgstr "القيم الحالية"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s أخرى"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "تنتقل الإيصالات مع سجلاتها. لا يمكن التراجع عن هذا."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7127,3 +7119,69 @@ msgstr "عمليات التعبئة"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "لا توجد سجلات وقود تطابق عوامل التصفية هذه."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "يُزال نوع الصيانة واسم القطعة من سجلات الصيانة."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "تتغير الحقول التي تملؤها فقط."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"كانت هذه الحقول فارغة. لا يمكن للتعديل الجماعي إفراغ حقل، لذا ستفرغها سجلاً "
+"تلو الآخر."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"كانت القيم مختلفة وبعضها فارغ. للرجوع، عيّن كل قيمة قديمة على حدة وأفرغ "
+"الفارغة سجلاً تلو الآخر."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "للرجوع، حدد هذه السجلات مرة أخرى وعيّن القيمة %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"كانت القيم مختلفة. للرجوع، حدد كل مجموعة على حدة وعيّن قيمتها القديمة."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "إبقاء كما هو (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "تطبيق هذه التغييرات؟"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "لا يوجد زر تراجع، ولا تُحفظ القيم القديمة."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "تنتقل الإيصالات مع سجلاتها."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "إظهار السجلات"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "رجوع"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "نعم، حدّث (%(count)s)"

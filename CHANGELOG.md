@@ -12,7 +12,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Added
 
-- Bulk actions on the Fuel and Expenses lists. Tick several records (or every record matching the filters) and edit them together, move them to another vehicle, or delete them. A review page shows what is selected before anything changes. Editing covers expense category, maintenance type, part name and vendor, and fill-up station, fuel type, full tank and missed fill-up. Moving warns about odometer readings and fuel types that do not fit the other vehicle, and asks whether to convert when it uses another distance unit. These actions cannot be undone.
+- Bulk actions on the Fuel and Expenses lists. Tick several records (or every record matching the filters) and edit them together, move them to another vehicle, or delete them. Each action opens over the list (a bottom sheet on phones) and shows what is selected before anything changes. Editing covers expense category, maintenance type, part name and vendor, and fill-up station, fuel type, full tank and missed fill-up. Moving warns about odometer readings and fuel types that do not fit the other vehicle, and asks whether to convert when it uses another distance unit. There is no undo button: before an edit is applied, the old and new values are listed with what it takes to go back.
 - Filters by station and year on the Fuel list, and by vendor on the Expenses list.
 - Maintenance items have a "Remind Distance Before" setting. A reminder raised by the odometer shows the reading it is due at and how far is left, and becomes overdue when you pass it, not when a date goes by.
 - Switching a feature off in Settings now hides it throughout the app, including

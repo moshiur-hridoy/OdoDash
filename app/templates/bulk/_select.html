@@ -48,5 +48,6 @@
         <button type="submit" name="action" value="delete" class="bulk-bar__btn bulk-bar__btn--danger" data-bulk-action>{{ icon('trash', 16) }}<span>{{ _('Delete') }}</span></button>
     </div>
 </form>
+<dialog class="ds ds-dialog bulk-dialog" data-bulk-dialog aria-labelledby="bulk-dialog-title"></dialog>
 <script src="{{ url_for('static', filename='js/bulk-select.js') }}" defer></script>
 {%- endmacro %}

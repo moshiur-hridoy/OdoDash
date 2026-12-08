@@ -7111,10 +7111,6 @@ msgstr "Flytta till fordon"
 msgid "Added by other users: %(count)s"
 msgstr "Tillagda av andra användare: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "Endast ifyllda fält ändras. Detta går inte att ångra."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Behåll oförändrat"
@@ -7127,10 +7123,6 @@ msgstr "Nuvarande värden"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s till"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "Kvitton följer med sina poster. Detta går inte att ångra."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7219,3 +7211,70 @@ msgstr "Tankningar"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Inga tankningar matchar dessa filter."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Underhållstyp och delnamn tas bort från underhållsposterna."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Endast ifyllda fält ändras."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Dessa var tomma. Massredigering kan inte tömma ett fält, så du får tömma dem"
+" en post i taget."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Värdena skilde sig och några var tomma. För att gå tillbaka, ange varje "
+"gammalt värde för sig och töm de tomma en post i taget."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "För att gå tillbaka, välj dessa poster igen och ange %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Värdena skilde sig. För att gå tillbaka, välj varje grupp för sig och ange "
+"dess gamla värde."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Behåll oförändrat (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Tillämpa de här ändringarna?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Det finns ingen ångra-knapp, och de gamla värdena sparas inte."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Kvitton följer med sina poster."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Visa poster"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Tillbaka"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Ja, uppdatera (%(count)s)"

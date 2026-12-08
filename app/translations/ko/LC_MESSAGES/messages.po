@@ -6904,10 +6904,6 @@ msgstr "차량으로 이동"
 msgid "Added by other users: %(count)s"
 msgstr "다른 사용자가 추가: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "입력한 항목만 변경됩니다. 되돌릴 수 없습니다."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "그대로 두기"
@@ -6920,10 +6916,6 @@ msgstr "현재 값"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s개 더"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "영수증은 기록과 함께 이동합니다. 되돌릴 수 없습니다."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7012,3 +7004,64 @@ msgstr "주유 횟수"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "이 필터에 맞는 주유 기록이 없습니다."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "정비 기록에서 정비 유형과 부품 이름이 삭제됩니다."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "입력한 항목만 변경됩니다."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr "비어 있던 항목입니다. 일괄 편집으로는 항목을 비울 수 없어 하나씩 지워야 합니다."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr "값이 서로 달랐고 일부는 비어 있었습니다. 되돌리려면 이전 값별로 따로 설정하고, 빈 항목은 하나씩 지우세요."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "되돌리려면 이 기록들을 다시 선택해 %(value)s(으)로 설정하세요."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr "값이 서로 달랐습니다. 되돌리려면 그룹별로 따로 선택해 이전 값을 설정하세요."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "그대로 두기 (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "이 변경 사항을 적용할까요?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "실행 취소 버튼이 없으며 이전 값은 저장되지 않습니다."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "영수증은 기록과 함께 이동합니다."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "기록 보기"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "뒤로"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "예, 업데이트 (%(count)s)"

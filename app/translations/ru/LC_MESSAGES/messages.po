@@ -7117,10 +7117,6 @@ msgstr "Перенести на другой автомобиль"
 msgid "Added by other users: %(count)s"
 msgstr "Добавлено другими пользователями: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "Меняются только заполненные поля. Это действие нельзя отменить."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Оставить как есть"
@@ -7133,10 +7129,6 @@ msgstr "Текущие значения"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ ещё %(count)s"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "Чеки переносятся вместе с записями. Это действие нельзя отменить."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7225,3 +7217,70 @@ msgstr "Заправки"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Под эти фильтры не подходит ни одна заправка."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Тип обслуживания и деталь будут удалены из записей об обслуживании."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Меняются только заполненные поля."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Эти поля были пустыми. Массовое редактирование не может очистить поле, "
+"поэтому очищать пришлось бы по одной записи."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Значения различались, а часть была пустой. Чтобы вернуть, задайте каждое "
+"старое значение отдельно, а пустые очистите по одной записи."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "Чтобы вернуть, снова выберите эти записи и задайте %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Значения различались. Чтобы вернуть, выберите каждую группу отдельно и "
+"задайте её прежнее значение."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Оставить как есть (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Применить эти изменения?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Кнопки отмены нет, а старые значения не сохраняются."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Чеки переносятся вместе с записями."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Показать записи"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Назад"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Да, обновить (%(count)s)"

@@ -7097,10 +7097,6 @@ msgstr "Flytt til kjøretøy"
 msgid "Added by other users: %(count)s"
 msgstr "Lagt til av andre brukere: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "Bare utfylte felt endres. Dette kan ikke angres."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Behold uendret"
@@ -7113,10 +7109,6 @@ msgstr "Nåværende verdier"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s flere"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "Kvitteringer følger med oppføringene. Dette kan ikke angres."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7205,3 +7197,72 @@ msgstr "Fyllinger"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Ingen fyllinger samsvarer med disse filtrene."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Vedlikeholdstype og delnavn fjernes fra vedlikeholdsoppføringene."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Bare utfylte felt endres."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Disse var tomme. Masseredigering kan ikke tømme et felt, så du må tømme dem "
+"én oppføring om gangen."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Verdiene var ulike, og noen var tomme. For å gå tilbake, sett hver gammel "
+"verdi for seg og tøm de tomme én oppføring om gangen."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr ""
+"For å gå tilbake, velg disse oppføringene igjen og sett verdien til "
+"%(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Verdiene var ulike. For å gå tilbake, velg hver gruppe for seg og sett den "
+"gamle verdien."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Behold uendret (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Bruke disse endringene?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Det finnes ingen angreknapp, og de gamle verdiene lagres ikke."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Kvitteringer følger med oppføringene."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Vis oppføringer"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Tilbake"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Ja, oppdater (%(count)s)"

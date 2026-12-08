@@ -338,3 +338,102 @@ class TestMove:
         body = _post(auth_client, 'fuel', 'move', [log], apply=False).get_data(as_text=True)
         assert 'do not fit this vehicle’s history: 1' in body
         assert 'a fuel this vehicle does not take: 1' in body
+
+
+class TestDialog:
+    """The same action, answered for the dialog over the list."""
+    HEADERS = {'X-Bulk-Dialog': '1'}
+
+    def _post(self, client, area, action, records, apply=False, **data):
+        url = f'/{area}/bulk/apply' if apply else f'/{area}/bulk'
+        data = {'action': action, 'ids': ','.join(str(r.id) for r in records), **data}
+        return client.post(url, data=data, headers=self.HEADERS)
+
+    def test_only_an_edit_asks_a_second_time(self, auth_client, sample_expense):
+        edit = self._post(auth_client, 'expenses', 'edit', [sample_expense]).get_data(as_text=True)
+        assert 'data-bulk-confirm hidden' in edit
+        assert 'data-bulk-final' in edit
+        assert 'There is no undo button' in edit
+        assert 'This cannot be undone.' not in edit
+        delete = self._post(auth_client, 'expenses', 'delete', [sample_expense]).get_data(as_text=True)
+        assert 'data-bulk-confirm' not in delete
+        # Without JavaScript the review page is itself the confirmation.
+        page = auth_client.post('/expenses/bulk', data={
+            'action': 'edit', 'ids': str(sample_expense.id)}).get_data(as_text=True)
+        assert 'data-bulk-confirm' not in page
+        assert 'data-bulk-final' not in page
+        assert 'This cannot be undone.' in page
+
+    def test_second_step_says_how_to_go_back(self, auth_client, test_user, sample_vehicle):
+        def station_field(*stations):
+            logs = [_log(sample_vehicle, test_user, station=name) for name in stations]
+            body = self._post(auth_client, 'fuel', 'edit', logs).get_data(as_text=True)
+            return body.split('id="bulk-station"')[1].split('>')[0]
+
+        one = station_field('Shell "A1"', 'Shell "A1"')
+        assert 'set it to Shell &#34;A1&#34;.' in one
+        assert 'data-same="Shell &#34;A1&#34;"' in one
+        mixed = station_field('Shell', 'Shell', 'BP')
+        assert 'data-from="Shell · 2, BP · 1"' in mixed
+        assert 'select each group separately' in mixed
+        assert 'data-same' not in mixed
+        assert 'These were empty.' in station_field(None, None)
+        assert 'some were empty' in station_field('Shell', None)
+
+    def test_leaving_maintenance_says_what_is_removed(
+            self, auth_client, test_user, sample_vehicle):
+        expense = _expense(sample_vehicle, test_user, category='maintenance',
+                           maintenance_part='Oil filter')
+        body = self._post(auth_client, 'expenses', 'edit', [expense]).get_data(as_text=True)
+        assert 'data-clears-unless="maintenance"' in body
+        other = _expense(sample_vehicle, test_user, category='insurance')
+        body = self._post(auth_client, 'expenses', 'edit', [other]).get_data(as_text=True)
+        assert 'data-clears-unless' not in body
+
+    @pytest.mark.parametrize('area', ['fuel', 'expenses'])
+    def test_lists_carry_the_dialog(self, auth_client, sample_fuel_log, sample_expense, area):
+        assert 'data-bulk-dialog' in auth_client.get(f'/{area}/').get_data(as_text=True)
+
+    @pytest.mark.parametrize('action', ['edit', 'move', 'delete'])
+    def test_only_the_form_comes_back(self, auth_client, sample_expense, action):
+        response = self._post(auth_client, 'expenses', action, [sample_expense])
+        body = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert '<html' not in body
+        assert 'id="bulk-dialog-title"' in body
+        assert '<details class="bulk-records">' in body
+
+    def test_without_the_dialog_it_is_a_page(self, auth_client, sample_expense):
+        body = _post(auth_client, 'expenses', 'edit', [sample_expense], apply=False).get_data(as_text=True)
+        assert '<html' in body and 'id="bulk-dialog-title"' not in body
+
+    def test_success_names_the_list_and_keeps_the_message(self, auth_client, sample_expense):
+        response = self._post(auth_client, 'expenses', 'edit', [sample_expense], apply=True,
+                              vendor='Quick Lube', next='/expenses/?category=maintenance')
+        assert response.status_code == 204
+        assert response.headers['X-Bulk-Redirect'] == '/expenses/?category=maintenance'
+        assert 'Expenses updated: 1' in auth_client.get('/expenses/').get_data(as_text=True)
+
+    def test_a_mistake_stays_in_the_dialog(self, auth_client, sample_expense):
+        response = self._post(auth_client, 'expenses', 'edit', [sample_expense], apply=True)
+        body = response.get_data(as_text=True)
+        assert response.status_code == 422
+        assert 'role="alert"' in body and '<html' not in body
+
+    def test_records_that_are_gone_send_back_to_the_list(self, auth_client):
+        response = auth_client.post('/fuel/bulk', data={'action': 'delete', 'ids': '999'},
+                                    headers=self.HEADERS)
+        assert response.status_code == 204
+        assert response.headers['X-Bulk-Redirect'] == '/fuel/'
+
+    def test_one_shared_value_goes_into_the_list(self, auth_client, test_user, sample_vehicle):
+        logs = [_log(sample_vehicle, test_user, station=name) for name in ('Padma', 'Padma')]
+        body = self._post(auth_client, 'fuel', 'edit', logs).get_data(as_text=True)
+        assert 'Keep as is (Petrol/Gasoline)' in body and 'Petrol/Gasoline · 2' not in body
+        # A typed name keeps its chip even when every record agrees.
+        assert 'Padma · 2' in body
+
+    def test_mixed_values_keep_their_chips(self, auth_client, test_user, sample_vehicle):
+        logs = [_log(sample_vehicle, test_user, is_full_tank=full) for full in (True, False)]
+        body = self._post(auth_client, 'fuel', 'edit', logs).get_data(as_text=True)
+        assert 'Yes · 1' in body and 'No · 1' in body

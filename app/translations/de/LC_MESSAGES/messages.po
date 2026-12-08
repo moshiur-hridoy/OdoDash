@@ -7046,27 +7046,28 @@ msgstr "Fällig bei %(reading)s %(unit)s"
 msgid "Remind Distance Before"
 msgstr "Strecke vorher erinnern"
 
-#: app/routes/bulk.py:92
-msgid "Some of the selected records are not available. Please select them again."
+#: app/routes/bulk.py:108
+msgid ""
+"Some of the selected records are not available. Please select them again."
 msgstr ""
-"Einige der ausgewählten Einträge sind nicht verfügbar. Bitte wähle sie "
+"Einige der ausgewählten Einträge sind nicht verfügbar. Bitte wählen Sie sie "
 "erneut aus."
 
-#: app/routes/bulk.py:94
+#: app/routes/bulk.py:110
 msgid "Select at least one record first."
-msgstr "Wähle zuerst mindestens einen Eintrag aus."
+msgstr "Wählen Sie zuerst mindestens einen Eintrag aus."
 
-#: app/routes/bulk.py:169
+#: app/routes/bulk.py:187
 msgid "Fill in at least one field to change."
-msgstr "Fülle mindestens ein Feld aus, das geändert werden soll."
+msgstr "Füllen Sie mindestens ein Feld aus, das geändert werden soll."
 
-#: app/routes/bulk.py:182 app/routes/bulk.py:185
+#: app/routes/bulk.py:200 app/routes/bulk.py:203
 msgid "Choose a vehicle to move to."
-msgstr "Wähle ein Zielfahrzeug."
+msgstr "Wählen Sie ein Zielfahrzeug."
 
-#: app/routes/bulk.py:189
+#: app/routes/bulk.py:207
 msgid "Choose what to do with the odometer readings."
-msgstr "Lege fest, was mit den Kilometerständen geschehen soll."
+msgstr "Legen Sie fest, was mit den Kilometerständen geschehen soll."
 
 #: app/routes/expenses.py:489
 msgid "Applies to maintenance expenses only."
@@ -7189,12 +7190,6 @@ msgstr "Auf anderes Fahrzeug verschieben"
 msgid "Added by other users: %(count)s"
 msgstr "Von anderen Benutzern erfasst: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr ""
-"Nur ausgefüllte Felder werden geändert. Das kann nicht rückgängig gemacht"
-" werden."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Unverändert lassen"
@@ -7207,12 +7202,6 @@ msgstr "Aktuelle Werte"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ %(count)s weitere"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr ""
-"Belege werden mit ihren Einträgen verschoben. Das kann nicht rückgängig "
-"gemacht werden."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7303,3 +7292,74 @@ msgstr "Tankfüllungen"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Keine Tankvorgänge passen zu diesen Filtern."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Wartungsart und Teilename werden aus den Wartungseinträgen entfernt."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Nur ausgefüllte Felder werden geändert."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Diese Felder waren leer. Die Massenbearbeitung kann kein Feld leeren, Sie "
+"müssten sie also einzeln leeren."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Die Werte waren verschieden und teils leer. Zum Zurücksetzen setzen Sie "
+"jeden alten Wert getrennt und leeren die leeren Einträge einzeln."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr ""
+"Zum Zurücksetzen wählen Sie diese Einträge erneut aus und setzen den Wert "
+"auf %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Die Werte waren verschieden. Zum Zurücksetzen wählen Sie jede Gruppe "
+"getrennt aus und setzen ihren alten Wert."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Unverändert lassen (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Diese Änderungen übernehmen?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr ""
+"Es gibt keinen Rückgängig-Knopf, und die alten Werte werden nicht "
+"gespeichert."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Belege werden mit ihren Einträgen verschoben."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Einträge anzeigen"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Zurück"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Ja, aktualisieren (%(count)s)"

@@ -1,131 +1,14 @@
-{#- What a bulk action is about to do (#42). Nothing has changed yet. -#}
+{#- A bulk action as a page of its own, for when the dialog cannot open (#42). -#}
 {% extends "base.html" %}
-{% from 'components/ui.html' import page_header, back_link, button, field %}
+{% from 'components/ui.html' import page_header, back_link %}
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-{%- set currency = current_user.currency -%}
 <div class="ds log-page bulk-review">
 
 {{ back_link(kind.list_title, back_url) }}
 {{ page_header(title) }}
 
-<form method="POST" action="{{ url_for(kind.apply_endpoint) }}" class="ds-card bulk-review__card" data-busy-submit>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="action" value="{{ action }}">
-    <input type="hidden" name="ids" value="{{ ids }}">
-    <input type="hidden" name="next" value="{{ back_url }}">
-
-    <div class="bulk-review__body">
-        <p class="ds-muted">
-            {{- vehicle_names|join(', ') }} · {{ first_date|format_date }}{% if last_date != first_date %} – {{ last_date|format_date }}{% endif %} · {{ total|money }} {{ currency -}}
-        </p>
-
-        {% if error %}<p class="bulk-note bulk-note--danger" role="alert">{{ error }}</p>{% endif %}
-        {% if by_others %}<p class="bulk-note bulk-note--warning">{{ _('Added by other users: %(count)s', count=by_others) }}</p>{% endif %}
-
-        {% if action == 'edit' %}
-        <p class="ds-muted">{{ _('Only the fields you fill in are changed. This cannot be undone.') }}</p>
-        {% for item in fields %}
-        {% set typed = request.form.get(item.name, '') %}
-        {% call field(item.label, 'bulk-' ~ item.name, help=item.help) %}
-            {% if item.options is none %}
-            <input type="text" id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control" maxlength="100"
-                   list="bulk-{{ item.name }}-list" autocomplete="off" value="{{ typed }}" placeholder="{{ _('Keep as is') }}">
-            <datalist id="bulk-{{ item.name }}-list">{% for value in item.suggestions %}<option value="{{ value }}"></option>{% endfor %}</datalist>
-            {% else %}
-            <select id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control">
-                <option value="">{{ _('Keep as is') }}</option>
-                {% for value, label in item.options %}<option value="{{ value }}"{% if typed == value|string %} selected{% endif %}>{{ label }}</option>{% endfor %}
-            </select>
-            {% endif %}
-            {% if item.current %}
-            <ul class="bulk-values" aria-label="{{ _('Current values') }}">
-                {% for label, number in item.current[:chips] %}<li>{{ label }} · {{ number }}</li>{% endfor %}
-                {% if item.current|length > chips %}<li>{{ _('+ %(count)s more', count=item.current|length - chips) }}</li>{% endif %}
-            </ul>
-            {% endif %}
-        {% endcall %}
-        {% endfor %}
-
-        {% elif action == 'move' %}
-        <p class="ds-muted">{{ _('Receipts move with their records. This cannot be undone.') }}</p>
-        {% if targets %}
-        <fieldset class="bulk-targets">
-            <legend class="ds-field__label">{{ _('Move to vehicle') }}</legend>
-            {% for option in targets %}
-            {% set vehicle = option.vehicle %}
-            {% set chosen = request.form.get('vehicle_id') == vehicle.id|string %}
-            <div class="bulk-target{% if option.blocked %} is-blocked{% endif %}">
-                <label class="bulk-choice">
-                    <input type="radio" name="vehicle_id" value="{{ vehicle.id }}"{% if option.blocked %} disabled{% elif chosen %} checked{% endif %}>
-                    <span>
-                        <span class="bulk-choice__title">{{ vehicle.name }}</span>
-                        <span class="bulk-choice__sub">
-                            {%- if option.blocked and vehicle.tracks_hours() %}{{ _('Tracks engine hours; these records have distance readings') }}
-                            {%- elif option.blocked %}{{ _('Tracks distance; these records have engine hour readings') }}
-                            {%- elif vehicle.tracks_hours() %}{{ _('Engine hours') }}
-                            {%- else %}{{ vehicle.get_reading_unit() }}{% endif -%}
-                        </span>
-                    </span>
-                </label>
-                {% if option.unit_from or option.misfits or option.wrong_fuel %}
-                <div class="bulk-target__detail">
-                    {% if option.unit_from %}
-                    <p class="ds-field__label">{{ _('Odometer readings (%(from)s → %(to)s)', from=option.unit_from, to=vehicle.get_reading_unit()) }}</p>
-                    <label class="bulk-choice">
-                        <input type="radio" name="readings_{{ vehicle.id }}" value="convert"{% if request.form.get('readings_' ~ vehicle.id) == 'convert' %} checked{% endif %}>
-                        <span>
-                            <span class="bulk-choice__title">{{ _('Convert them') }}</span>
-                            {% if option.example %}<span class="bulk-choice__sub">{{ option.example[0]|groupnum }} {{ option.unit_from }} → {{ option.example[1]|groupnum }} {{ vehicle.get_reading_unit() }}</span>{% endif %}
-                            {% if option.misfits_converted %}<span class="bulk-choice__warn">{{ _('Readings that do not fit this vehicle’s history: %(count)s', count=option.misfits_converted) }}</span>{% endif %}
-                        </span>
-                    </label>
-                    <label class="bulk-choice">
-                        <input type="radio" name="readings_{{ vehicle.id }}" value="keep"{% if request.form.get('readings_' ~ vehicle.id) == 'keep' %} checked{% endif %}>
-                        <span>
-                            <span class="bulk-choice__title">{{ _('Keep the numbers') }}</span>
-                            {% if option.example %}<span class="bulk-choice__sub">{{ option.example[0]|groupnum }} {{ option.unit_from }} → {{ option.example[0]|groupnum }} {{ vehicle.get_reading_unit() }}</span>{% endif %}
-                            {% if option.misfits %}<span class="bulk-choice__warn">{{ _('Readings that do not fit this vehicle’s history: %(count)s', count=option.misfits) }}</span>{% endif %}
-                        </span>
-                    </label>
-                    {% elif option.misfits %}
-                    <p class="bulk-note bulk-note--warning">{{ _('Readings that do not fit this vehicle’s history: %(count)s', count=option.misfits) }}</p>
-                    {% endif %}
-                    {% if option.wrong_fuel %}<p class="bulk-note bulk-note--warning">{{ _('Fill-ups with a fuel this vehicle does not take: %(count)s', count=option.wrong_fuel) }}</p>{% endif %}
-                </div>
-                {% endif %}
-            </div>
-            {% endfor %}
-        </fieldset>
-        {% else %}
-        <p class="bulk-note bulk-note--warning">{{ _('There is no other vehicle to move these to.') }}</p>
-        {% endif %}
-
-        {% else %}
-        <p class="bulk-note bulk-note--danger">
-            {{ _('This cannot be undone.') }}
-            {% if receipts %}{{ _('Receipt files deleted with them: %(count)s', count=receipts) }}{% endif %}
-        </p>
-        {% if backups_off %}
-        <p class="ds-muted">{{ _('Automatic backups are off.') }} <a href="{{ url_for('api.export_full_backup') }}">{{ _('Download a backup first') }}</a></p>
-        {% endif %}
-        {% endif %}
-
-        <ul class="bulk-preview" aria-label="{{ _('Selected records') }}">
-            {% for day, name, cost in preview %}
-            <li><span>{{ day|format_date }} · {{ name }}</span><span class="bulk-preview__cost">{{ cost|money }}</span></li>
-            {% endfor %}
-            {% if more %}<li class="ds-muted">{{ _('+ %(count)s more', count=more) }}</li>{% endif %}
-        </ul>
-    </div>
-
-    <div class="ds-dialog__actions">
-        {{ button(_('Cancel'), href=back_url, variant='ghost') }}
-        {% if action == 'edit' %}{{ button(_('Update (%(count)s)', count=count), type='submit', icon_name='check') }}
-        {% elif action == 'move' %}{% if targets %}{{ button(_('Move (%(count)s)', count=count), type='submit', icon_name='repeat') }}{% endif %}
-        {% else %}{{ button(_('Delete (%(count)s)', count=count), type='submit', variant='danger', icon_name='trash') }}{% endif %}
-    </div>
-</form>
+{% include 'bulk/_review.html' %}
 </div>
 {% endblock %}

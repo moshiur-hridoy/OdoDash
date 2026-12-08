@@ -7109,10 +7109,6 @@ msgstr "Przenieś do pojazdu"
 msgid "Added by other users: %(count)s"
 msgstr "Dodane przez innych użytkowników: %(count)s"
 
-#: app/templates/bulk/review.html:28
-msgid "Only the fields you fill in are changed. This cannot be undone."
-msgstr "Zmieniane są tylko wypełnione pola. Tej operacji nie można cofnąć."
-
 #: app/templates/bulk/review.html:34 app/templates/bulk/review.html:38
 msgid "Keep as is"
 msgstr "Pozostaw bez zmian"
@@ -7125,10 +7121,6 @@ msgstr "Obecne wartości"
 #, python-format
 msgid "+ %(count)s more"
 msgstr "+ jeszcze %(count)s"
-
-#: app/templates/bulk/review.html:52
-msgid "Receipts move with their records. This cannot be undone."
-msgstr "Paragony są przenoszone razem z wpisami. Tej operacji nie można cofnąć."
 
 #: app/templates/bulk/review.html:65
 msgid "Tracks engine hours; these records have distance readings"
@@ -7217,3 +7209,70 @@ msgstr "Tankowania"
 #: app/templates/fuel/index.html:216
 msgid "No fuel logs match these filters."
 msgstr "Żadne tankowanie nie pasuje do tych filtrów."
+
+#: app/routes/expenses.py:493
+msgid "Maintenance type and part are removed from the maintenance records."
+msgstr "Rodzaj serwisu i nazwa części zostaną usunięte z wpisów serwisowych."
+
+#: app/templates/bulk/_review.html:38
+msgid "Only the fields you fill in are changed."
+msgstr "Zmieniane są tylko wypełnione pola."
+
+#: app/templates/bulk/_review.html:54
+msgid ""
+"These were empty. Bulk edit cannot clear a field, so you would clear them "
+"one record at a time."
+msgstr ""
+"Te pola były puste. Edycja zbiorcza nie potrafi wyczyścić pola, więc trzeba "
+"by je czyścić po jednym wpisie."
+
+#: app/templates/bulk/_review.html:55
+msgid ""
+"These differed and some were empty. To go back, set each old value "
+"separately and clear the empty ones one record at a time."
+msgstr ""
+"Wartości były różne, a część pusta. Aby wrócić, ustaw każdą starą wartość "
+"osobno, a puste wyczyść po jednym wpisie."
+
+#: app/templates/bulk/_review.html:56
+#, python-format
+msgid "To go back, select these records again and set it to %(value)s."
+msgstr "Aby wrócić, zaznacz te wpisy ponownie i ustaw %(value)s."
+
+#: app/templates/bulk/_review.html:57
+msgid ""
+"These differed. To go back, select each group separately and set its old "
+"value."
+msgstr ""
+"Wartości były różne. Aby wrócić, zaznacz każdą grupę osobno i ustaw jej "
+"starą wartość."
+
+#: app/templates/bulk/_review.html:70
+#, python-format
+msgid "Keep as is (%(value)s)"
+msgstr "Pozostaw bez zmian (%(value)s)"
+
+#: app/templates/bulk/_review.html:86
+msgid "Apply these changes?"
+msgstr "Zastosować te zmiany?"
+
+#: app/templates/bulk/_review.html:86
+msgid "There is no undo button, and the old values are not saved."
+msgstr "Nie ma przycisku cofania, a stare wartości nie są zapisywane."
+
+#: app/templates/bulk/_review.html:92
+msgid "Receipts move with their records."
+msgstr "Paragony są przenoszone razem z wpisami."
+
+#: app/templates/bulk/_review.html:153
+msgid "Show records"
+msgstr "Pokaż wpisy"
+
+#: app/templates/bulk/_review.html:166
+msgid "Back"
+msgstr "Wstecz"
+
+#: app/templates/bulk/_review.html:168
+#, python-format
+msgid "Yes, update (%(count)s)"
+msgstr "Tak, zaktualizuj (%(count)s)"
