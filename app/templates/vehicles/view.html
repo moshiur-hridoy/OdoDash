@@ -13,8 +13,8 @@
 {% set unit = vehicle.get_reading_unit() %}
 {% set reading = vehicle.get_last_odometer(vehicle.get_effective_odometer_unit()) %}
 {% set consumption_unit = vehicle.get_consumption_unit() or current_user.consumption_unit %}
-{% set fuel_first = vehicle.uses_fuel() and not vehicle.uses_tessie_odometer() and can_write('fuel') %}
-{% set charging_first = not fuel_first and vehicle.uses_charging() and can_write('charging') %}
+{% set fuel_first = vehicle.uses_fuel() and not vehicle.uses_tessie_odometer() and can_write('fuel') and feature_enabled('fuel') %}
+{% set charging_first = not fuel_first and vehicle.uses_charging() and can_write('charging') and feature_enabled('charging') %}
 
 {# Main image first, then the rest of the gallery (#147) #}
 {% set carousel = [] %}
@@ -100,14 +100,14 @@
             for its unit, the way a dashboard gauge does. -#}
         {% set scales = {'L/100km': 20, 'mpg': 80, 'mpg_us': 80, 'km/L': 60, 'L / h': 30} %}
         {% set gauges = [] %}
-        {% if vehicle.uses_fuel() %}
+        {% if vehicle.uses_fuel() and feature_enabled('fuel') %}
             {% for entry in stats.consumption_by_fuel %}
                 {% set _g = gauges.append({'value': entry.value, 'reason': entry.reason, 'unit': consumption_unit, 'scale': scales.get(consumption_unit),
                     'trend': entry.trend, 'recent_label': _('Last %(num)d fill-ups', num=3),
                     'label': _('Avg. Consumption') ~ ((' · ' ~ (entry.fuel_type|fuel_type_label)) if stats.consumption_by_fuel|length > 1 else '')}) %}
             {% endfor %}
         {% endif %}
-        {% if vehicle.uses_charging() %}
+        {% if vehicle.uses_charging() and feature_enabled('charging') %}
             {% set _g = gauges.append({'value': stats.avg_charging_consumption, 'reason': 'charging', 'unit': 'kWh / 100 ' ~ unit, 'scale': 30,
                 'trend': stats.charging_trend, 'recent_label': _('Last %(num)d charges', num=3), 'label': _('Avg. Charging')}) %}
         {% endif %}
@@ -162,14 +162,14 @@
                 <dd class="vp-readouts__big">{% if stats.net_cost_per_distance is not none %}{{ stats.net_cost_per_distance|money }}<span>{{ currency }}</span>{% else %}&mdash;{% endif %}</dd>
             </div>
             {% endif %}
-            {% if vehicle.uses_fuel() and recent_logs %}
+            {% if vehicle.uses_fuel() and recent_logs and feature_enabled('fuel') %}
             {% set last = recent_logs[0] %}
             <div>
                 <dt class="vp-label">{{ _('Last fill') }}</dt>
                 <dd>{{ last.date|format_date('short') }} · {{ "%.1f"|format(last.volume or 0) }} {{ current_user.volume_unit }}{% if last.is_full_tank %} · {{ _('Full tank') }}{% endif %}</dd>
             </div>
             {% endif %}
-            {% if last_charge %}
+            {% if last_charge and feature_enabled('charging') %}
             <div>
                 <dt class="vp-label">{{ _('Last charge') }}</dt>
                 <dd>{{ last_charge.date|format_date('short') }}{% if last_charge.kwh_added %} · {{ "%.1f"|format(last_charge.kwh_added) }} kWh{% endif %}{% if last_charge.end_soc is not none %} · {{ last_charge.end_soc }}%{% endif %}</dd>
@@ -210,19 +210,21 @@
 
 {# ---- Totals ----------------------------------------------------------- #}
 <dl class="ds-card vp-totals">
-    {% if vehicle.uses_fuel() %}
+    {% if vehicle.uses_fuel() and feature_enabled('fuel') %}
     <div><dt class="vp-label">{{ _('Total Fuel Cost') }}</dt><dd>{{ stats.total_fuel_cost|money }}<span>{{ currency }}</span></dd></div>
     {% endif %}
-    {% if vehicle.uses_charging() %}
+    {% if vehicle.uses_charging() and feature_enabled('charging') %}
     <div><dt class="vp-label">{{ _('Total Charging Cost') }}</dt><dd>{{ stats.total_charging_cost|money }}<span>{{ currency }}</span></dd></div>
     {% endif %}
+    {% if feature_enabled('expenses') %}
     <div><dt class="vp-label">{{ _('Other Expenses') }}</dt><dd>{{ stats.total_expense_cost|money }}<span>{{ currency }}</span></dd></div>
-    {% if stats.total_allowance and stats.total_allowance > 0 %}
+    {% endif %}
+    {% if stats.total_allowance and stats.total_allowance > 0 and feature_enabled('allowance') %}
     <div><dt class="vp-label">{{ _('Mileage Allowance') }}</dt><dd class="vp-totals__credit">-{{ stats.total_allowance|money }}<span>{{ currency }}</span></dd></div>
     <div><dt class="vp-label">{{ _('Net Cost') }}</dt><dd>{{ stats.net_cost|money }}<span>{{ currency }}</span></dd></div>
     {% endif %}
     <div><dt class="vp-label">{% if vehicle.tracks_hours() %}{{ _('Total Hours') }}{% else %}{{ _('Total Distance') }}{% endif %}</dt><dd>{{ stats.total_distance|groupnum }}<span>{{ unit }}</span></dd></div>
-    {% if vehicle.uses_fuel() and stats.total_fuel_volume %}
+    {% if vehicle.uses_fuel() and stats.total_fuel_volume and feature_enabled('fuel') %}
     <div><dt class="vp-label">{{ _('Fuel Used') }}</dt><dd>{{ stats.total_fuel_volume|groupnum }}<span>{{ current_user.volume_unit }}</span></dd></div>
     <div>
         <dt class="vp-label">{{ _('CO₂ Emissions') }}</dt>
@@ -238,21 +240,23 @@
 {# ---- Quick actions: create on the left, shortcuts on the right --------- #}
 <nav class="vp-quick" aria-label="{{ _('Actions') }}">
     <div>
-        {% if vehicle.uses_charging() and can_write('charging') and not charging_first %}
+        {% if vehicle.uses_charging() and can_write('charging') and not charging_first and feature_enabled('charging') %}
         {{ button(_('Add Charging'), href=url_for('charging.new', vehicle_id=vehicle.id), variant='secondary', icon_name='bolt') }}
         {% endif %}
-        {% if can_write('trips') %}
+        {% if can_write('trips') and feature_enabled('trips') %}
         {{ button(_('Log Trip'), href=url_for('trips.new', vehicle_id=vehicle.id), variant='secondary', icon_name='map') }}
         {% endif %}
-        {% if can_write('expenses') %}
+        {% if can_write('expenses') and feature_enabled('expenses') %}
         {{ button(_('Add Expense'), href=url_for('expenses.new', vehicle_id=vehicle.id, return_to='vehicle'), variant='secondary', icon_name='money') }}
         {% endif %}
-        {% if can_write('reminders') %}
+        {% if can_write('reminders') and feature_enabled('reminders') %}
         {{ button(_('Add Reminder'), href=url_for('reminders.new', vehicle_id=vehicle.id), variant='secondary', icon_name='bell') }}
         {% endif %}
     </div>
     <div>
+        {% if feature_enabled('maintenance') %}
         {{ button(_('Maintenance History'), href=url_for('maintenance.history', vehicle_id=vehicle.id), variant='ghost', icon_name='wrench') }}
+        {% endif %}
         {{ button(_('Parts'), href=url_for('vehicles.parts', vehicle_id=vehicle.id), variant='ghost', icon_name='settings') }}
         {{ button(_('Timeline'), href=url_for('main.timeline', vehicle_id=vehicle.id), variant='ghost', icon_name='clock') }}
     </div>
@@ -260,7 +264,9 @@
 
 {# ---- Spending and what is coming up ----------------------------------- #}
 {% set has_spending = month_totals|map(attribute=1)|select|list|length > 0 %}
-{% if has_spending or maintenance_schedules or reminders %}
+{% set visible_maintenance = maintenance_schedules if feature_enabled('maintenance') else [] %}
+{% set visible_reminders = reminders if feature_enabled('reminders') else [] %}
+{% if has_spending or visible_maintenance or visible_reminders %}
 <div class="ds-row">
     {% if has_spending %}
     {% call card(_('Monthly Spending'), class='ds-grow-2 vp-spend') %}
@@ -279,17 +285,17 @@
     {% endcall %}
     {% endif %}
 
-    {% if maintenance_schedules or reminders %}
+    {% if visible_maintenance or visible_reminders %}
     {% call card(class='ds-grow-1') %}
     <div class="vp-alerts">
-        {% if maintenance_schedules %}
+        {% if visible_maintenance %}
         <section class="vp-alerts__group">
             <header>
                 <h2>{{ _('Upcoming Maintenance') }}</h2>
                 <a class="ds-card__action" href="{{ url_for('maintenance.index') }}?vehicle_id={{ vehicle.id }}">{{ _('View all') }}</a>
             </header>
             <ul class="vp-alert-list">
-                {% for schedule in maintenance_schedules[:5] %}
+                {% for schedule in visible_maintenance[:5] %}
                 {% set is_overdue = schedule.next_due_date and schedule.next_due_date < today %}
                 {% set is_due_soon = schedule.next_due_date and not is_overdue and (schedule.next_due_date - today).days <= 30 %}
                 <li class="vp-alert{% if is_overdue %} vp-alert--danger{% elif is_due_soon %} vp-alert--warning{% endif %}">
@@ -315,14 +321,14 @@
         </section>
         {% endif %}
 
-        {% if reminders %}
+        {% if visible_reminders %}
         <section class="vp-alerts__group">
             <header>
                 <h2>{{ _('Upcoming Reminders') }}</h2>
                 <a class="ds-card__action" href="{{ url_for('reminders.index') }}?vehicle={{ vehicle.id }}">{{ _('View all') }}</a>
             </header>
             <ul class="vp-alert-list">
-                {% for reminder in reminders[:5] %}
+                {% for reminder in visible_reminders[:5] %}
                 {% set days = reminder.days_until_due() %}
                 <li class="vp-alert{% if reminder.is_overdue() %} vp-alert--danger{% elif reminder.is_upcoming(7) %} vp-alert--warning{% endif %}">
                     <span class="vp-alert__dot" aria-hidden="true"></span>
@@ -347,8 +353,8 @@
                 </li>
                 {% endfor %}
             </ul>
-            {% if reminders|length > 5 %}
-            <a class="ds-card__action" style="display: inline-block; margin-top: 10px" href="{{ url_for('reminders.index') }}?vehicle={{ vehicle.id }}">{{ _('View all') }} ({{ reminders|length }})</a>
+            {% if visible_reminders|length > 5 %}
+            <a class="ds-card__action" style="display: inline-block; margin-top: 10px" href="{{ url_for('reminders.index') }}?vehicle={{ vehicle.id }}">{{ _('View all') }} ({{ visible_reminders|length }})</a>
             {% endif %}
         </section>
         {% endif %}
@@ -392,7 +398,7 @@
     <div class="ds-card__header">
         <h2 class="ds-card__title">{{ _('Tessie Status') }} {{ badge(_('Live'), 'success') }}</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
-            <button type="button" onclick="importTessieCharges({{ vehicle.id }})" id="tessie-import-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ _('Import Charges') }}</button>
+            {% if feature_enabled('charging') %}<button type="button" onclick="importTessieCharges({{ vehicle.id }})" id="tessie-import-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ _('Import Charges') }}</button>{% endif %}
             <button type="button" onclick="refreshTessieStatus({{ vehicle.id }})" id="tessie-refresh-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ icon('repeat', 16) }}{{ _('Refresh') }}</button>
         </div>
     </div>
@@ -421,9 +427,9 @@
 {% endif %}
 
 {# ---- Trends: consumption, fuel price, expenses by category ------------ #}
-{% if vehicle.uses_fuel() or expenses_by_category %}
+{% if (vehicle.uses_fuel() and feature_enabled('fuel')) or (expenses_by_category and feature_enabled('expenses')) %}
 <div class="ds-row">
-    {% if vehicle.uses_fuel() %}
+    {% if vehicle.uses_fuel() and feature_enabled('fuel') %}
     <section class="ds-card ds-grow-even">
         <div class="ds-card__header">
             <h2 class="ds-card__title" style="width: 100%"><button type="button" class="vp-card-toggle" onclick="toggleChart('consumption')" aria-controls="consumption-chart-body">{{ _('Fuel Consumption Trend') }}<span id="consumption-chart-chevron">{{ icon('chevron-down', 18) }}</span></button></h2>
@@ -441,7 +447,7 @@
         </div>
     </section>
     {% endif %}
-    {% if expenses_by_category %}
+    {% if expenses_by_category and feature_enabled('expenses') %}
     <section class="ds-card ds-grow-even">
         <div class="ds-card__header">
             <h2 class="ds-card__title" style="width: 100%"><button type="button" class="vp-card-toggle" onclick="toggleChart('expenses')" aria-controls="expenses-chart-body">{{ _('Expenses by Category') }}<span id="expenses-chart-chevron">{{ icon('chevron-down', 18) }}</span></button></h2>
@@ -455,7 +461,15 @@
 {% endif %}
 
 {# ---- One log: fuel, charging and expenses, newest first ---------------- #}
-{% set kinds = activity|map(attribute='kind')|unique|list %}
+{#- Rows of a switched-off feature stay out, so the tabs, counts and empty #}
+{#- state below follow without further conditions. -#}
+{% set visible_activity = [] %}
+{% for _row in activity %}
+{% if (_row.kind == 'fuel' and feature_enabled('fuel')) or (_row.kind == 'charging' and feature_enabled('charging')) or (_row.kind not in ['fuel', 'charging'] and feature_enabled('expenses')) %}
+{% set _unused = visible_activity.append(_row) %}
+{% endif %}
+{% endfor %}
+{% set kinds = visible_activity|map(attribute='kind')|unique|list %}
 <section class="ds-card ds-card--flush vp-log">
     <div class="ds-card__header">
         <h2 class="ds-card__title">{{ _('Recent activity') }}</h2>
@@ -469,7 +483,7 @@
         {% endif %}
     </div>
     <div class="ds-card__body">
-        {% if activity %}
+        {% if visible_activity %}
         <div class="ds-table-wrap">
             <table class="ds-table ds-table--stack">
                 <thead>
@@ -483,7 +497,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for row in activity %}
+                    {% for row in visible_activity %}
                     {% set e = row.entry %}
                     {#- "All" shows the ten newest; a kind on its own shows its ten. -#}
                     <tr data-log-kind="{{ row.kind }}"{% if loop.index > 10 %} data-log-extra hidden{% endif %}>
@@ -559,12 +573,17 @@
             </table>
         </div>
         {% else %}
+        {#- With fuel switched off "No fuel logs yet." would be wrong: say there is no activity. -#}
+        {% if feature_enabled('fuel') %}
         {{ empty_state(_('No fuel logs yet.'), None, 'fuel', _('Add Fuel Log') if fuel_first else None, url_for('fuel.new', vehicle_id=vehicle.id, return_to='vehicle')) }}
+        {% else %}
+        {{ empty_state(_('No activity recorded for this vehicle yet.'), None, 'clock') }}
+        {% endif %}
         {% endif %}
         <p class="vp-log__foot">
-            {% if vehicle.uses_fuel() %}<span><a href="{{ url_for('fuel.index') }}">{{ _('Fuel Logs') }}</a> <span class="ds-muted">· {{ stats.fuel_logs_count }}</span></span>{% endif %}
-            {% if vehicle.uses_charging() %}<span><a href="{{ url_for('charging.index', vehicle=vehicle.id) }}">{{ _('Charging') }}</a> <span class="ds-muted">· {{ stats.charging_sessions_count }}</span></span>{% endif %}
-            <span><a href="{{ url_for('expenses.index') }}">{{ _('Expenses') }}</a> <span class="ds-muted">· {{ stats.expenses_count }}</span></span>
+            {% if vehicle.uses_fuel() and feature_enabled('fuel') %}<span><a href="{{ url_for('fuel.index') }}">{{ _('Fuel Logs') }}</a> <span class="ds-muted">· {{ stats.fuel_logs_count }}</span></span>{% endif %}
+            {% if vehicle.uses_charging() and feature_enabled('charging') %}<span><a href="{{ url_for('charging.index', vehicle=vehicle.id) }}">{{ _('Charging') }}</a> <span class="ds-muted">· {{ stats.charging_sessions_count }}</span></span>{% endif %}
+            {% if feature_enabled('expenses') %}<span><a href="{{ url_for('expenses.index') }}">{{ _('Expenses') }}</a> <span class="ds-muted">· {{ stats.expenses_count }}</span></span>{% endif %}
             <span><a href="{{ url_for('main.timeline', vehicle_id=vehicle.id) }}">{{ _('Timeline') }}</a></span>
         </p>
     </div>
