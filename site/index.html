@@ -61,7 +61,7 @@
   ]
 }
 </script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a9b4f5'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='%23171a2b' stroke-width='5' stroke-dasharray='70 31' transform='rotate(135 32 34)'/%3E%3Cpath d='M32 34l9-9' stroke='%23171a2b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ccircle cx='32' cy='34' r='16' fill='none' stroke='%23171a2b' stroke-width='5' stroke-dasharray='70 31' transform='rotate(135 32 34)'/%3E%3Cpath d='M32 34l9-9' stroke='%23171a2b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -91,10 +91,10 @@
 </header>
 
 <main id="main">
-  <!-- Hero: the road, the head on its pale sky -->
+  <!-- Hero: a car and a bike above the clouds, the head on its pale sky -->
   <section class="hero" id="hero" aria-labelledby="hero-title">
-    <figure class="hero__photo" data-slot="hero" data-alt="Your own road: a photograph of the route you drive or ride, ideally at dusk, with pale sky on the left">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg/1920px-Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg/960px-Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg/1280px-Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg/1920px-Utah_State_Route_24%2C_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg 1920w" sizes="100vw" width="3199" height="2125" alt="An empty highway curving between pale cliffs under an overcast sky" fetchpriority="high">
+    <figure class="hero__photo" data-slot="hero" data-alt="A motorcycle and a car parked on a ridge above a sea of clouds at sunset">
+      <img src="./shots/hero.webp" srcset="./shots/hero-960.webp 960w, ./shots/hero.webp 1808w" sizes="(max-width: 40rem) 130vw, 100vw" width="1808" height="870" alt="A motorcycle and a car parked on a ridge above a sea of clouds at sunset" fetchpriority="high">
     </figure>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="container">
@@ -105,13 +105,14 @@
           <a class="btn btn--primary" href="https://demo.ododash.dev/" target="_blank" rel="noopener">Try the live demo</a>
           <a class="btn btn--ghost" href="#install">Deploy in one command</a>
         </div>
-        <p class="hero__note" data-reveal style="--i: 1">Free and MIT-licensed. No sign-up: the demo login, <code>demo</code> / <code>demo</code>, is pre-filled and resets every night.</p>
+        <p class="hero__note" data-reveal style="--i: 1">Free, MIT-licensed. No sign-up:<br>the demo login is pre-filled.</p>
       </div>
     </div>
   </section>
 
   <!-- Features: a tour as a list beside one pane (the lead row) -->
   <section class="section section--first" id="features" aria-labelledby="features-title">
+    <div class="tour-track">
     <div class="container grid tour">
       <div class="text-4">
         <h2 id="features-title">Everything your garage needs</h2>
@@ -161,6 +162,7 @@
         <p class="caption">Captured from the live demo’s sample garage.</p>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- Light and dark -->
@@ -192,7 +194,7 @@
         <h2 id="accent-title">Pick a colour, and everything follows</h2>
         <p class="lead">Buttons, charts and highlights take your accent, and text stays readable on any of them. Try one here.</p>
         <div class="swatches" id="swatches" role="group" aria-label="Accent colour">
-          <button class="swatch" type="button" style="--c: var(--swatch-sky)" data-c="sky" aria-label="Sky" aria-pressed="false"></button>
+          <button class="swatch" type="button" style="--c: var(--swatch-sky)" data-c="sky" aria-label="Sky" aria-pressed="true"></button>
           <button class="swatch" type="button" style="--c: var(--swatch-violet)" data-c="violet" aria-label="Violet" aria-pressed="false"></button>
           <button class="swatch" type="button" style="--c: var(--swatch-emerald)" data-c="emerald" aria-label="Emerald" aria-pressed="false"></button>
           <button class="swatch" type="button" style="--c: var(--swatch-orange)" data-c="orange" aria-label="Orange" aria-pressed="false"></button>
@@ -230,8 +232,9 @@
       </div>
       <div class="proof-7">
         <div class="glass">
-          <figure class="shot" data-slot="vehicle" data-kind="product" data-alt="One vehicle's page">
-            <img src="https://raw.githubusercontent.com/moshiur-hridoy/OdoDash/ododash-release/screenshots/vehicle-page.png" alt="A vehicle page with an odometer, consumption gauge, cost per km, upcoming maintenance and quick actions" loading="lazy" width="1800" height="1117">
+          <figure class="shot shot--live" data-slot="vehicle" data-kind="product" data-alt="One vehicle's page">
+            <img src="./shots/vehicle.webp" alt="A vehicle page with an odometer, consumption gauge, cost per km, upcoming maintenance and quick actions" loading="lazy" width="1800" height="1116">
+            <span class="live-odo" id="liveOdo" aria-hidden="true" data-keep></span>
           </figure>
         </div>
       </div>
@@ -367,7 +370,7 @@
         <li><a href="https://www.moshiurhridoy.com/ododash" target="_blank" rel="noopener">The case study</a></li>
       </ul>
     </nav>
-    <p class="foot__credits" data-credits>Photographs: <a href="https://commons.wikimedia.org/wiki/File:Utah_State_Route_24,_Near_Mile_92_view_in_Direction_North-West_110814_2.jpg">DXR</a> (CC BY-SA 3.0, Wikimedia Commons).</p>
+    <p class="foot__credits" data-credits>Photograph: <a href="https://unsplash.com/photos/grey-suv-beside-sea-of-cloud-JYl_VbBdobw">Casey Horner on Unsplash</a>, with the motorcycle added by AI.</p>
   </div>
 </footer>
 
@@ -394,7 +397,7 @@ document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && 
   }
 
   /* Tab lists: features tour and install methods, arrow keys move */
-  function tablist(list, onSelect) {
+  function tablist(list, onSelect, onPick) {
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     function select(tab, focus) {
       tabs.forEach(function (t) {
@@ -405,20 +408,110 @@ document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && 
       });
       if (focus) tab.focus();
     }
+    function pick(tab, focus) {
+      select(tab, focus);
+      if (onPick) onPick(tabs.indexOf(tab));
+    }
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { select(t, false); });
+      t.addEventListener('click', function () { pick(t, false); });
       t.addEventListener('keydown', function (e) {
         var k = e.key, n = null;
         if (k === 'ArrowDown' || k === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
         if (k === 'ArrowUp' || k === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
         if (k === 'Home') n = tabs[0];
         if (k === 'End') n = tabs[tabs.length - 1];
-        if (n) { e.preventDefault(); select(n, true); }
+        if (n) { e.preventDefault(); pick(n, true); }
       });
     });
+    return { tabs: tabs, select: select };
   }
-  tablist(document.querySelector('.tour__list'), function (panel, on) { panel.classList.toggle('is-active', on); });
+  var tour = tablist(document.querySelector('.tour__list'), function (panel, on) { panel.classList.toggle('is-active', on); }, scrollToStep);
   tablist(document.querySelector('.terminal__head'), function (panel, on) { panel.hidden = !on; });
+
+  /* Features tour: on a wide screen it holds still while scrolling steps
+     through the four jobs, then lets go. Narrow or short screens, and
+     reduced motion, keep the plain click-through tabs. */
+  var track = document.querySelector('.tour-track');
+  var frame = track.querySelector('.tour');
+  var wide = window.matchMedia('(min-width: 60.0625rem)');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var pinned = false, stickTop = 0, step = 0, current = 0, queued = false;
+
+  function layoutTour() {
+    var navH = nav.offsetHeight, h = frame.offsetHeight;
+    pinned = wide.matches && !still.matches && h + navH + 32 <= window.innerHeight;
+    track.classList.toggle('is-pinned', pinned);
+    if (!pinned) { track.style.height = ''; return; }
+    stickTop = Math.round(navH + (window.innerHeight - navH - h) / 2);
+    step = Math.max(320, Math.round(window.innerHeight * 0.5));
+    frame.style.top = stickTop + 'px';
+    track.style.height = h + step * tour.tabs.length + 'px';
+    track.querySelectorAll('img[loading="lazy"]').forEach(function (img) { img.loading = 'eager'; });
+    followScroll();
+  }
+  function followScroll() {
+    queued = false;
+    if (!pinned) return;
+    var i = Math.floor((stickTop - track.getBoundingClientRect().top) / step);
+    i = Math.max(0, Math.min(tour.tabs.length - 1, i));
+    if (i !== current) { current = i; tour.select(tour.tabs[i], false); }
+  }
+  /* A click or arrow key moves the page to that job's stretch of scroll,
+     so the next scroll carries on from it. */
+  function scrollToStep(i) {
+    current = i;
+    if (!pinned) return;
+    var top = window.scrollY + track.getBoundingClientRect().top - stickTop;
+    window.scrollTo({ top: top + step * (i + 0.5), behavior: 'instant' });
+  }
+  window.addEventListener('scroll', function () {
+    if (!queued) { queued = true; requestAnimationFrame(followScroll); }
+  }, { passive: true });
+  window.addEventListener('resize', layoutTour);
+  window.addEventListener('load', layoutTour);
+  if (document.fonts) document.fonts.ready.then(layoutTour);
+  layoutTour();
+
+  /* Vehicle page: the odometer in the capture comes alive. It rolls up to
+     the captured reading when first seen, then turns over a kilometre at a
+     time. Without it (no script, reduced motion) the capture reads the same. */
+  var odo = document.getElementById('liveOdo');
+  if (odo && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var reading = 54600, wheels = [], timer = null, rolled = false;
+    for (var w = 0; w < 6; w++) {
+      var cell = document.createElement('span'), strip = document.createElement('span');
+      cell.className = 'live-odo__digit';
+      strip.className = 'live-odo__strip';
+      /* the extra 0 after 9 lets a wheel roll on forwards, then reset unseen */
+      '01234567890'.split('').forEach(function (n) {
+        var c = document.createElement('span'); c.textContent = n; strip.appendChild(c);
+      });
+      strip.addEventListener('transitionend', function (e) {
+        var s = e.currentTarget;
+        if (s.dataset.wrapped) { s.style.transition = 'none'; s.style.transform = 'translateY(0)'; }
+      });
+      cell.appendChild(strip); odo.appendChild(cell); wheels.push(strip);
+    }
+    var showReading = function (v) {
+      var text = String(v).padStart(6, '0'), lead = text.length - String(v).length;
+      wheels.forEach(function (s, i) {
+        var ch = text[i], wrap = ch === '0' && s.dataset.d === '9';
+        s.style.transition = '';
+        s.style.transform = 'translateY(' + (wrap ? 10 : +ch) * -100 / 11 + '%)';
+        s.dataset.d = ch;
+        s.dataset.wrapped = wrap ? '1' : '';
+        s.parentNode.classList.toggle('is-off', i < lead);
+      });
+    };
+    showReading(0);
+    odo.classList.add('is-live');
+    new IntersectionObserver(function (entries) {
+      clearInterval(timer);
+      if (!entries[0].isIntersecting) return;
+      if (!rolled) { rolled = true; showReading(reading); }
+      timer = setInterval(function () { if (!document.hidden) showReading(++reading); }, 2400);
+    }, { threshold: 0.4 }).observe(odo.parentNode);
+  }
 
   /* Compare slider */
   var compare = document.getElementById('compare');
