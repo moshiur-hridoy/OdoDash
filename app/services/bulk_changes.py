@@ -8,6 +8,7 @@ from app import db
 from app.models import (
     FuelPriceHistory, FuelStation, _distance_in, fuel_family, resolve_price_fuel_type,
 )
+from app.services.record_deletion import unlinked_price_rows
 
 
 def edit_expenses(expenses, changes):
@@ -65,6 +66,13 @@ def _sync_price_row(log, station, user_id):
     it is, which is also what the single edit form does.
     """
     entry = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).first()
+    if not entry and log.price_per_unit and log.date:
+        # A row from before prices were linked to their log: adopt it, so the
+        # old station does not keep it while the new one gets a second.
+        legacy = unlinked_price_rows(log, user_id, log.date, log.price_per_unit)
+        if legacy:
+            entry = legacy[0]
+            entry.fuel_log_id = log.id
     fuel_type = resolve_price_fuel_type(log.fuel_type, log.vehicle.fuel_type)
     if entry:
         entry.fuel_type = fuel_type

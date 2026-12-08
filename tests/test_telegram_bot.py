@@ -4,7 +4,8 @@ from datetime import timedelta
 import pytest
 
 from app import db
-from app.models import AppSettings, FuelLog, User
+from app.models import (AppSettings, Attachment, FuelLog, FuelPriceHistory,
+                        FuelStation, User)
 from app.services import telegram_bot
 from app.utils import utcnow
 
@@ -100,6 +101,49 @@ class TestLogging:
         reply = _reply('/undo')
         assert FuelLog.query.count() == 0
         assert sample_vehicle.name in reply
+
+    def test_undo_removes_what_was_added_to_the_entry(
+            self, app, linked_user, sample_vehicle, tmp_path):
+        app.config['UPLOAD_FOLDER'] = str(tmp_path)
+        _reply('40L 4800tk 45230km')
+        log = FuelLog.query.one()
+        # A receipt and a station added on the web before undoing.
+        receipt = tmp_path / 'receipt.pdf'
+        receipt.write_bytes(b'receipt')
+        station = FuelStation(user_id=linked_user.id, name='Corner', times_used=1)
+        db.session.add(station)
+        db.session.flush()
+        db.session.add_all([
+            Attachment(filename=receipt.name, original_filename='receipt.pdf',
+                       fuel_log_id=log.id),
+            FuelPriceHistory(station_id=station.id, user_id=linked_user.id,
+                             fuel_log_id=log.id, date=log.date, fuel_type='petrol',
+                             price_per_unit=log.price_per_unit),
+        ])
+        db.session.commit()
+
+        _reply('/undo')
+
+        assert not receipt.exists()
+        assert FuelPriceHistory.query.count() == 0
+        assert station.times_used == 0
+
+    def test_undo_leaves_an_unlinked_station_price_alone(
+            self, app, linked_user, sample_vehicle):
+        _reply('40L 4800tk 45230km')
+        log = FuelLog.query.one()
+        station = FuelStation(user_id=linked_user.id, name='Corner', times_used=1)
+        db.session.add(station)
+        db.session.flush()
+        db.session.add(FuelPriceHistory(
+            station_id=station.id, user_id=linked_user.id, date=log.date,
+            fuel_type='petrol', price_per_unit=log.price_per_unit))
+        db.session.commit()
+
+        _reply('/undo')
+
+        assert FuelPriceHistory.query.count() == 1
+        assert station.times_used == 1
 
     def test_undo_leaves_web_entries_alone(self, app, linked_user, sample_vehicle):
         db.session.add(FuelLog(vehicle_id=sample_vehicle.id, user_id=linked_user.id,

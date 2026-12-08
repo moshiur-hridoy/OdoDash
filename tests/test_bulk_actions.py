@@ -263,6 +263,28 @@ class TestEditFuel:
         assert FuelPriceHistory.query.count() == 2
         assert (old.times_used, new.times_used) == (0, 2)
 
+    def test_station_moves_a_price_row_from_before_the_link(self, auth_client, test_user,
+                                                            sample_vehicle):
+        old = FuelStation(user_id=test_user.id, name='padma stn', times_used=2)
+        new = FuelStation(user_id=test_user.id, name='Padma', times_used=0)
+        db.session.add_all([old, new])
+        log = _log(sample_vehicle, test_user, station='padma stn', price_per_unit=1.5)
+        own = FuelPriceHistory(station=old, user_id=test_user.id, date=log.date,
+                               fuel_type='petrol', price_per_unit=1.5,
+                               created_at=log.created_at)
+        synced = FuelPriceHistory(station=old, user_id=test_user.id, date=log.date,
+                                  fuel_type='petrol', price_per_unit=1.5,
+                                  created_at=log.created_at + timedelta(hours=1))
+        db.session.add_all([own, synced])
+        db.session.commit()
+
+        _post(auth_client, 'fuel', 'edit', [log], station='Padma')
+
+        assert (own.station_id, own.fuel_log_id) == (new.id, log.id)
+        assert (synced.station_id, synced.fuel_log_id) == (old.id, None)
+        assert FuelPriceHistory.query.count() == 2
+        assert (old.times_used, new.times_used) == (1, 1)
+
 
 class TestMove:
     def test_moves_between_vehicles_in_one_unit(self, auth_client, test_user, sample_vehicle):

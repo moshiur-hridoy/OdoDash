@@ -19,7 +19,7 @@ from app.security import (
 from flask_babel import gettext as _, lazy_gettext as _l
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
-from app.services.record_deletion import delete_fuel_log, delete_fuel_logs
+from app.services.record_deletion import delete_fuel_log, delete_fuel_logs, unlinked_price_rows
 from app.services.bulk_changes import edit_fuel_logs
 from app.routes import bulk as bulk_actions
 from app.routes.log_helpers import (
@@ -483,19 +483,15 @@ def edit(log_id):
         # and bump the station's `times_used` counter.
         station_id = request.form.get('station_id', type=int)
         # Prefer the exact FK link (#254); fall back to the legacy heuristic
-        # only for rows created before fuel_log_id existed. Restricting the
-        # heuristic to unlinked rows stops it from grabbing a different log's
-        # entry that happens to share the same date and price.
+        # only for rows created before fuel_log_id existed. It takes only an
+        # unlinked row saved with this log, so it cannot grab another log's
+        # entry or a synced price that shares the same date and price.
         existing_entry = FuelPriceHistory.query.filter_by(fuel_log_id=log.id).first()
         if not existing_entry and old_price and old_date:
-            existing_entry = FuelPriceHistory.query.filter_by(
-                user_id=current_user.id,
-                date=old_date,
-                price_per_unit=old_price,
-                fuel_log_id=None,
-            ).first()
-            if existing_entry:
+            legacy = unlinked_price_rows(log, current_user.id, old_date, old_price)
+            if legacy:
                 # Adopt the legacy row so future edits match exactly.
+                existing_entry = legacy[0]
                 existing_entry.fuel_log_id = log.id
 
         if existing_entry:
