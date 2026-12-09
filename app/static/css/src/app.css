@@ -974,7 +974,7 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .log-tax { padding: 12px 16px; }
 
   .ds-log .ds-table--stack tbody { border-bottom: 0; }
-  .ds-log .ds-table--stack tr { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+  .ds-log .ds-table--stack tr { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
   .ds-log .ds-table--stack td.ds-log__wide { display: none; }
   .ds-log .ds-table--stack td[data-cell="title"] { grid-row: 1 / span 2; }
   .ds-log .ds-table--stack td[data-cell="value"] { grid-row: 1; font-family: var(--ds-font-mono); }
@@ -1184,7 +1184,12 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
 .ds-table .bulk-check { width: 18px; padding-inline-end: 0; }
 .bulk-check input { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--ds-accent); cursor: pointer; }
 .ds-log .ds-table tbody tr.is-selected { background: var(--ds-accent-soft); }
+/* The tick column and the bar belong to select mode, entered with the "Bulk
+   edit" button, on every screen size. Without JavaScript the `js` class is
+   never set, so the ticks stay always there and the form still works. */
 .bulk-start { display: none; }
+.bulk-ready .bulk-start { display: inline-flex; }
+.js [data-bulk]:not(.is-selecting) .bulk-check { display: none; }
 .bulk-banner { padding: 9px 16px; text-align: center; font-size: var(--ds-text-sm); background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
 .bulk-banner[hidden] { display: none; }
 .bulk-banner button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
@@ -1221,9 +1226,6 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .bulk-bar__btn { min-height: var(--ds-touch-target); }
 }
 @media (max-width: 640px) {
-  .bulk-ready .bulk-start { display: inline-flex; }
-  .bulk--js .ds-table--stack td.bulk-check,
-  .js [data-bulk]:not(.bulk--js) .ds-table--stack td.bulk-check { display: none; }
   .bulk--js.is-selecting .ds-log .ds-table--stack tr:not(.ds-log__month):not(.exp-detail) { grid-template-columns: auto minmax(0, 1fr) auto; }
   .bulk--js.is-selecting .ds-table--stack td.bulk-check { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: center; }
   .bulk--js.is-selecting .ds-log .ds-table--stack td[data-cell="title"] { grid-column: 2; }

@@ -54,6 +54,11 @@
         selecting = on;
         root.classList.toggle('is-selecting', on);
         document.body.classList.toggle('bulk-selecting', on);
+        starters.forEach(function (button) {
+            var label = button.querySelector('span');
+            if (label) label.textContent = button.getAttribute(on ? 'data-label-done' : 'data-label-start') || label.textContent;
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
     }
 
     root.addEventListener('change', function (event) {
@@ -85,6 +90,11 @@
 
     starters.forEach(function (button) {
         button.addEventListener('click', function () {
+            // The same button leaves select mode, dropping the ticks.
+            if (selecting) {
+                setSelecting(false);
+                return tickPage(false);
+            }
             setSelecting(true);
             sync();
         });

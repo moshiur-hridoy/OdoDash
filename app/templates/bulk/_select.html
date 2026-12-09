@@ -13,9 +13,9 @@
 <td class="bulk-check"><input type="checkbox" name="ids" value="{{ id }}" form="bulk-form" data-bulk-item aria-label="{{ _('Select %(name)s', name=name) }}"></td>
 {%- endmacro %}
 
-{#- Phones hide the checkboxes until this is pressed. -#}
+{#- The checkboxes stay out of sight until this is pressed; it then reads "Done". -#}
 {%- macro start_button() -%}
-<span class="bulk-start">{{ button(_('Select rows'), variant='secondary', attrs={'data-bulk-start': ''}) }}</span>
+<span class="bulk-start">{{ button(_('Bulk edit'), variant='secondary', icon_name='edit', attrs={'data-bulk-start': '', 'data-label-start': _('Bulk edit'), 'data-label-done': _('Done'), 'aria-pressed': 'false'}) }}</span>
 {%- endmacro %}
 
 {#- Offered once every row on the page is ticked and the list has more. -#}
