@@ -32,6 +32,29 @@ def urlopen(req, timeout=10, allow_lan=False):
     return build_opener(_CheckedRedirects(allow_lan)).open(req, timeout=timeout)
 
 
+# Discord refuses a message over 2000 characters.
+CHAT_TEXT_LIMIT = 2000
+
+
+def _with_chat_text(payload):
+    """``payload`` plus the text fields chat webhooks read (#28).
+
+    Discord reads only ``content`` and rejects anything else as an empty message.
+    Slack, Mattermost and Rocket.Chat read ``text``; its bold is not Discord's,
+    so it stays plain. Other receivers see two extra keys and ignore them. A
+    payload that already carries either key is left as the caller wrote it.
+    """
+    if 'title' not in payload and 'message' not in payload:
+        return payload
+    title = payload.get('title') or ''
+    message = payload.get('message') or ''
+    return {
+        'content': f"**{title}**\n{message}".strip()[:CHAT_TEXT_LIMIT],
+        'text': f"{title}\n{message}".strip()[:CHAT_TEXT_LIMIT],
+        **payload,
+    }
+
+
 class NotificationService:
     """Service for sending notifications through various channels."""
 
@@ -99,7 +122,7 @@ class NotificationService:
             return False, error
 
         try:
-            data = json.dumps(payload).encode('utf-8')
+            data = json.dumps(_with_chat_text(payload)).encode('utf-8')
             req = Request(webhook_url, data=data, headers={
                 'Content-Type': 'application/json',
                 'User-Agent': 'OdoDash/1.0'

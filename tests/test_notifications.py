@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from urllib.error import URLError
 
+import json
 import pytest
 
 from app.services.notifications import NotificationService, _CheckedRedirects
@@ -99,6 +100,44 @@ class TestSendWebhook:
                 'https://hooks.example.com/x', {'a': 1})
         assert success is True
         mock_open.assert_called_once()
+
+
+class TestWebhookChatText:
+    """Discord and Slack webhooks read content / text, not title / message (#28)."""
+
+    @staticmethod
+    def _sent(payload):
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=[(2, 1, 6, '', ('93.184.216.34', 0))]), \
+                patch('app.services.notifications.urlopen') as mock_open:
+            mock_open.return_value.__enter__.return_value = object()
+            success, error = NotificationService.send_webhook('https://hooks.example.com/x', payload)
+        assert success is True, error
+        return json.loads(mock_open.call_args.args[0].data)
+
+    def test_discord_gets_content_and_slack_gets_text(self, app):
+        sent = self._sent({'title': 'MOT due', 'message': 'Civic is due in 7 days'})
+
+        assert sent['content'] == '**MOT due**\nCivic is due in 7 days'
+        assert sent['text'] == 'MOT due\nCivic is due in 7 days'
+
+    def test_the_existing_fields_are_still_sent(self, app):
+        sent = self._sent({'title': 'T', 'message': 'M', 'user_email': 'a@b.c', 'test': True})
+
+        assert (sent['title'], sent['message'], sent['user_email'], sent['test']) == ('T', 'M', 'a@b.c', True)
+
+    def test_a_key_the_caller_set_is_kept(self, app):
+        sent = self._sent({'title': 'T', 'message': 'M', 'content': 'mine'})
+
+        assert sent['content'] == 'mine'
+
+    def test_a_long_message_stays_within_discords_limit(self, app):
+        sent = self._sent({'title': 'T', 'message': 'x' * 5000})
+
+        assert len(sent['content']) == 2000 and len(sent['text']) == 2000
+
+    def test_a_payload_with_no_text_is_sent_as_it_is(self, app):
+        assert self._sent({'a': 1}) == {'a': 1}
 
 
 class TestOutboundChecks:
