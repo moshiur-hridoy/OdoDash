@@ -7,6 +7,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import URLError, HTTPError
 from app.models import AppSettings
 from app.security import check_outbound_url
+from app.services.errors import describe_error
 from app.utils import utcnow
 
 
@@ -107,7 +108,7 @@ class NotificationService:
 
             return True, None
         except Exception as e:
-            return False, str(e)
+            return False, describe_error(e, 'The mail server')
 
     @staticmethod
     def send_webhook(webhook_url, payload):
@@ -129,12 +130,8 @@ class NotificationService:
             })
             with urlopen(req, timeout=10) as response:
                 return True, None
-        except HTTPError as e:
-            return False, f"HTTP {e.code}: {e.reason}"
-        except URLError as e:
-            return False, f"URL Error: {e.reason}"
         except Exception as e:
-            return False, str(e)
+            return False, describe_error(e, 'The webhook')
 
     @staticmethod
     def send_ntfy(topic, title, message, priority='default', token=None):
@@ -170,12 +167,8 @@ class NotificationService:
             # A self-hosted ntfy server is usually on the home network.
             with urlopen(req, timeout=10, allow_lan=True) as response:
                 return True, None
-        except HTTPError as e:
-            return False, f"HTTP {e.code}: {e.reason}"
-        except URLError as e:
-            return False, f"URL Error: {e.reason}"
         except Exception as e:
-            return False, str(e)
+            return False, describe_error(e, 'The ntfy server')
 
     @staticmethod
     def send_pushover(user_key, title, message, priority=0):
@@ -203,12 +196,8 @@ class NotificationService:
             )
             with urlopen(req, timeout=10) as response:
                 return True, None
-        except HTTPError as e:
-            return False, f"HTTP {e.code}: {e.reason}"
-        except URLError as e:
-            return False, f"URL Error: {e.reason}"
         except Exception as e:
-            return False, str(e)
+            return False, describe_error(e, 'Pushover')
 
     @staticmethod
     def send_notification(user, title, message, reminder=None):
@@ -286,6 +275,7 @@ class NotificationService:
                                   text=f"{title}\n\n{message}")
             return True, None
         except telegram_bot.TelegramError as e:
+            # Written in telegram_bot: Telegram's own description or a fixed phrase.
             return False, str(e)
 
     @staticmethod
@@ -312,4 +302,4 @@ class NotificationService:
             server.quit()
             return True, "SMTP connection successful"
         except Exception as e:
-            return False, str(e)
+            return False, describe_error(e, 'The mail server')

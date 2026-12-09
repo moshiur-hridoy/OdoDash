@@ -12,6 +12,7 @@ API Documentation: https://developer-portal.driver-vehicle-licensing.api.gov.uk/
 import requests
 from datetime import datetime
 from app.models import AppSettings
+from app.services.errors import describe_error
 
 
 class DVLAService:
@@ -96,7 +97,7 @@ class DVLAService:
         except requests.exceptions.Timeout:
             return False, "DVLA API request timed out"
         except requests.exceptions.RequestException as e:
-            return False, f"DVLA API connection error: {str(e)}"
+            return False, describe_error(e, 'The DVLA service')
 
     @classmethod
     def _parse_response(cls, data):
@@ -205,4 +206,4 @@ class DVLAService:
         except requests.exceptions.Timeout:
             return False, "Request timed out"
         except requests.exceptions.RequestException as e:
-            return False, f"Connection error: {str(e)}"
+            return False, describe_error(e, 'The DVLA service')

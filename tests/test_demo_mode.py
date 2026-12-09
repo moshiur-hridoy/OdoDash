@@ -106,3 +106,19 @@ def test_off_by_default(app):
 
 def db_user_exists(username):
     return User.query.filter_by(username=username).first() is not None
+
+
+def test_a_refusal_does_not_follow_a_foreign_referer(demo_client):
+    response = demo_client.post('/backups/schedule', data={'backup_enabled': 'true'},
+                                headers={'Referer': 'https://evil.example/landing'})
+
+    assert response.status_code == 302
+    assert 'evil.example' not in response.location
+
+
+def test_a_refusal_goes_back_to_a_page_on_this_site(demo_client):
+    response = demo_client.post('/backups/schedule', data={'backup_enabled': 'true'},
+                                headers={'Referer': 'http://localhost/fuel/'})
+
+    assert response.status_code == 302
+    assert response.location == 'http://localhost/fuel/'

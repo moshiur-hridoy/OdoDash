@@ -767,7 +767,10 @@
             if (confirmMessage && !window.confirm(confirmMessage)) return;
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = btn.getAttribute('data-post-url');
+            // Only ever post to this site: the attribute is read back from the page.
+            const target = new URL(btn.getAttribute('data-post-url'), window.location.href);
+            if (target.origin !== window.location.origin) return;
+            form.action = target.href;
             const tokenInput = document.createElement('input');
             tokenInput.type = 'hidden';
             tokenInput.name = 'csrf_token';
