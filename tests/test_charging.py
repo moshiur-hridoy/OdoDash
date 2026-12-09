@@ -289,3 +289,42 @@ class TestChargingDelete:
         resp = auth_client.post(f'/charging/{session_id}/delete', follow_redirects=True)
         assert resp.status_code == 200
         assert db.session.get(ChargingSession, session_id) is None
+
+
+class TestChargingStationPicker:
+    """#78 — the charging form offers saved stations like the fuel form does."""
+
+    def _station(self, test_user, **kw):
+        from app.models import FuelStation
+        station = FuelStation(user_id=test_user.id, **kw)
+        db.session.add(station)
+        db.session.commit()
+        return station
+
+    def test_new_form_lists_saved_stations(self, auth_client, test_user, ev_vehicle):
+        self._station(test_user, name='Ionity Hub', brand='Ionity', is_favorite=True)
+        html = auth_client.get('/charging/new').get_data(as_text=True)
+        assert 'id="station_choice"' in html
+        assert 'data-name="Ionity Hub (Ionity)"' in html
+
+    def test_new_form_without_stations_keeps_plain_location(self, auth_client, ev_vehicle):
+        html = auth_client.get('/charging/new').get_data(as_text=True)
+        assert 'id="station_choice"' not in html
+        assert 'name="location"' in html
+
+    def test_edit_preselects_matching_station(self, auth_client, test_user, sample_session):
+        self._station(test_user, name='Ionity Hub', brand='Ionity')
+        sample_session.location = 'Ionity Hub (Ionity)'
+        db.session.commit()
+        html = auth_client.get(f'/charging/{sample_session.id}/edit').get_data(as_text=True)
+        assert 'data-name="Ionity Hub (Ionity)" selected' in html
+
+    def test_picked_station_is_saved_as_location_text(self, auth_client, ev_vehicle):
+        resp = auth_client.post('/charging/new', data={
+            'vehicle_id': ev_vehicle.id,
+            'date': '2024-03-02',
+            'kwh_added': '30',
+            'location': 'Ionity Hub (Ionity)',
+        })
+        assert resp.status_code == 302
+        assert ChargingSession.query.one().location == 'Ionity Hub (Ionity)'
