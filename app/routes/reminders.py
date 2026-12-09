@@ -114,10 +114,11 @@ def new(vehicle_id=None):
 
         return redirect(url_for('reminders.index'))
 
-    # Pre-select vehicle if provided
+    # Pre-select the requested vehicle, else the user's default (#77)
     selected_vehicle = None
-    if vehicle_id:
-        selected_vehicle = db.session.get(Vehicle, vehicle_id)
+    preferred_id = vehicle_id or current_user.default_vehicle_id
+    if preferred_id:
+        selected_vehicle = db.session.get(Vehicle, preferred_id)
         if selected_vehicle not in vehicles:
             selected_vehicle = None
 

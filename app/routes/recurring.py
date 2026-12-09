@@ -130,7 +130,8 @@ def new():
                          vehicles=vehicles,
                          categories=EXPENSE_CATEGORIES,
                          known_vendors=_known_vendors([v.id for v in vehicles]),
-                         selected_vehicle=request.args.get('vehicle'), today=date.today())
+                         selected_vehicle=request.args.get('vehicle') or current_user.default_vehicle_id,
+                         today=date.today())
 
 
 @bp.route('/<int:recurring_id>/edit', methods=['GET', 'POST'])

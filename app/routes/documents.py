@@ -114,7 +114,7 @@ def new():
             flash(_('Invalid file type'), 'error')
             return redirect(request.url)
 
-    selected_vehicle = request.args.get('vehicle_id')
+    selected_vehicle = request.args.get('vehicle_id') or current_user.default_vehicle_id
     return render_template('documents/form.html',
                            document=None,
                            vehicles=vehicles,

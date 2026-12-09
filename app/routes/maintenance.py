@@ -201,8 +201,8 @@ def new():
         flash(_('Maintenance schedule "%(name)s" created') % {'name': schedule.name}, 'success')
         return redirect(url_for('maintenance.index'))
 
-    # Pre-select vehicle if passed in URL
-    selected_vehicle = request.args.get('vehicle_id')
+    # Pre-select the requested vehicle, else the user's default (#77)
+    selected_vehicle = request.args.get('vehicle_id') or current_user.default_vehicle_id
 
     return render_template('maintenance/form.html',
                            schedule=None,

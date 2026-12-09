@@ -167,8 +167,8 @@ def new():
         flash(_('Charging session logged successfully'), 'success')
         return redirect(url_for('charging.index'))
 
-    # Pre-select vehicle if provided
-    selected_vehicle_id = request.args.get('vehicle_id', type=int)
+    # Pre-select the requested vehicle, else the user's default (#77)
+    selected_vehicle_id = request.args.get('vehicle_id', type=int) or current_user.default_vehicle_id
 
     return render_template('charging/form.html',
                            session=None,
