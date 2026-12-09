@@ -129,12 +129,12 @@
                     <span class="ds-log__day">{{ expense.date|dateformat('d') }}</span>
                     <span class="ds-log__dow">{{ expense.date|dateformat('EEE') }}</span>
                 </td>
-                <td data-cell="title">
+                <td data-cell="title" class="exp-title">
                     <div class="exp-item">
                         <span class="exp-item__icon" aria-hidden="true">{{ icon(category_icons.get(expense.category, 'dots'), 16) }}</span>
                         <div class="exp-item__text">
                             <span class="ds-log__title">
-                                {{- expense.description -}}
+                                <span class="exp-item__name" title="{{ expense.description }}">{{ expense.description }}</span>
                                 {%- if expense.category == 'maintenance' and expense.maintenance_group %} {{ badge(group_labels.get(expense.maintenance_group, expense.maintenance_group), 'accent') }}
                                 {%- elif expense.category == 'maintenance' %} {{ badge(_('Uncategorized')) }}{% endif -%}
                                 {%- if attachments %} <span class="exp-clip" title="{{ _('Receipts:') }} {{ attachments|length }}">{{ icon('paperclip', 14) }}{{ attachments|length }}</span>{% endif -%}

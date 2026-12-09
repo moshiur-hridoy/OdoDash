@@ -998,6 +998,15 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   border-radius: 9px; background: var(--ds-surface-sunken); color: var(--ds-text-muted);
 }
 .exp-item__text { min-width: 0; }
+/* The name takes one line and is cut with an ellipsis, so the group badge and
+   receipt count after it always stay in view. */
+.exp-item .ds-log__title { flex-wrap: nowrap; }
+.exp-item__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-item .ds-log__title > :not(.exp-item__name) { flex: none; }
+/* In an auto-layout table a cell only clips once something caps its width. */
+@media (min-width: 641px) {
+  .ds-log .ds-table td.exp-title { width: 100%; max-width: 0; }
+}
 .exp-clip { display: inline-flex; align-items: center; gap: 2px; font-family: var(--ds-font-mono); font-size: 11px; color: var(--ds-text-muted); }
 .exp-toggle svg { transition: transform var(--ds-duration-fast) ease; }
 .exp-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
