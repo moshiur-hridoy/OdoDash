@@ -52,6 +52,40 @@ Use this if you have no server of your own.
 
 To pick up a new release, use **Manual Deploy → Deploy latest reference** (or **Clear build cache & deploy**) so Render pulls the newest `latest` image.
 
+## Hosting it on Azure Container Apps
+
+This is how the public demo at `demo.ododash.dev` runs. It stays small and needs no reset job.
+
+1. Create a Container App from `ghcr.io/moshiur-hridoy/ododash:<version>`, external ingress to port `5050`, 0.5 vCPU / 1 GiB.
+2. Environment variables: `DEMO_MODE=1`, `DATABASE_URL=sqlite:////app/data/may.db`, and `SECRET_KEY` as a secret. Attach no volume.
+3. Set `--min-replicas 0 --max-replicas 1`. After about five idle minutes the container stops; the next visitor starts a fresh one with fresh sample data (first load takes 10 to 30 s). That is the reset.
+4. To update, pin a **version tag** (`...:0.56.0`), not `:latest`: on the Express environment `:latest` kept serving the old image.
+
+**Custom domain on an Express environment.** Express environments do not support custom domains (`ExpressCustomDomainsNotSupported`). A free Cloudflare Worker in front of the app is enough. Keep the domain's DNS record proxied (orange cloud), then add a Worker with a route like `demo.example.com/*`:
+
+```js
+const ORIGIN = "<your-app>.<env>.<region>.azurecontainerapps.io";
+
+export default {
+  async fetch(request) {
+    const incoming = new URL(request.url);
+    const target = new URL(incoming.pathname + incoming.search, "https://" + ORIGIN);
+
+    const proxied = new Request(target, request);
+    proxied.headers.set("X-Forwarded-Host", incoming.hostname);
+
+    const res = await fetch(proxied, { redirect: "manual" });
+    const out = new Response(res.body, res);
+
+    const loc = out.headers.get("Location");
+    if (loc) out.headers.set("Location", loc.replace(ORIGIN, incoming.hostname));
+    return out;
+  },
+};
+```
+
+Cloudflare's Origin Rule host-header rewrite does not work for this on the Free plan (Enterprise only), which is why a Worker is used. Delete the route to stop proxying.
+
 ## Troubleshooting: the demo login is rejected
 
 The demo account is created only when the database is **empty**. If any user already exists, seeding is skipped and `demo` / `demo` will not work. Check these in order:
