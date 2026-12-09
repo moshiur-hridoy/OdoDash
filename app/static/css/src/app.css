@@ -1044,10 +1044,11 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .exp-detail__list { margin-left: 0; }
   .exp-breakdown { padding: 16px; }
   .exp-wide { display: none; }
-  .exp-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-  .exp-filters .ds-field { max-width: none; }
-  .exp-filters--vehicle > .ds-field:first-child { grid-column: 1 / -1; }
-  .exp-filters .ds-filters__actions { grid-column: 1 / -1; }
+  /* Two to a row, but a lone field (a list with one year has no Year select)
+     grows to fill its row instead of sitting in half of it. */
+  .exp-filters { gap: 10px 12px; }
+  .exp-filters .ds-field { flex: 1 1 calc(50% - 6px); max-width: none; }
+  .exp-filters--vehicle > .ds-field:first-child, .exp-filters .ds-filters__actions { flex-basis: 100%; }
   .log-summary--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .log-summary--compact > div { padding: 12px; }
   .log-summary--compact dd { font-size: 15px; }
@@ -1193,6 +1194,10 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   background: var(--ds-bar-bg); color: var(--ds-bar-text); box-shadow: var(--ds-shadow-popover);
 }
 .bulk-bar[hidden] { display: none; }
+/* bulk-select.js is deferred. Until it has run, keep its bar from flashing in
+   (and, on a phone, the tick column it is about to hide). Without JavaScript
+   the `js` class is never set, so the checkboxes and bar stay always there. */
+.js [data-bulk]:not(.bulk--js) .bulk-bar { display: none; }
 .bulk-bar__head, .bulk-bar__actions { display: flex; align-items: center; gap: 8px; }
 .bulk-bar__actions { flex-wrap: wrap; }
 .bulk-bar__count { font-size: var(--ds-text-base); font-weight: 600; white-space: nowrap; }
@@ -1217,7 +1222,8 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
 }
 @media (max-width: 640px) {
   .bulk-ready .bulk-start { display: inline-flex; }
-  .bulk--js .ds-table--stack td.bulk-check { display: none; }
+  .bulk--js .ds-table--stack td.bulk-check,
+  .js [data-bulk]:not(.bulk--js) .ds-table--stack td.bulk-check { display: none; }
   .bulk--js.is-selecting .ds-log .ds-table--stack tr:not(.ds-log__month):not(.exp-detail) { grid-template-columns: auto minmax(0, 1fr) auto; }
   .bulk--js.is-selecting .ds-table--stack td.bulk-check { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: center; }
   .bulk--js.is-selecting .ds-log .ds-table--stack td[data-cell="title"] { grid-column: 2; }

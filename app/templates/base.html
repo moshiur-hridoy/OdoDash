@@ -25,6 +25,10 @@
                 document.documentElement.classList.remove('dark');
             }
 
+            // Lets the CSS hold back what a deferred script will take over, so
+            // it does not flash in before the script has run.
+            document.documentElement.classList.add('js');
+
             if (serverPref !== null) {
                 localStorage.setItem('may-theme', serverPref ? 'dark' : 'light');
             }
