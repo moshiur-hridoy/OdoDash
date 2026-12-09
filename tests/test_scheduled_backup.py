@@ -1,5 +1,6 @@
 """Scheduled backups (#29): when copies are written, which are kept, and who
 can reach them."""
+import re
 import io
 import json
 import os
@@ -187,25 +188,42 @@ class TestRun:
 class TestScheduleRoute:
     def test_an_admin_sets_the_schedule(self, admin_client):
         response = admin_client.post('/backups/schedule', data={
-            'backup_frequency': 'weekly', 'backup_keep': '4'})
+            'backup_enabled': 'true', 'backup_frequency': 'weekly', 'backup_keep': '4'})
 
         assert response.status_code == 302
         assert response.location.endswith('#integrations')
         assert scheduled_backup.get_frequency() == 'weekly'
         assert scheduled_backup.get_keep() == 4
 
+    def test_switching_it_off_keeps_the_number_of_copies(self, admin_client):
+        admin_client.post('/backups/schedule', data={
+            'backup_enabled': 'true', 'backup_frequency': 'daily', 'backup_keep': '4'})
+
+        # The options are hidden while the switch is off, so the form sends none.
+        admin_client.post('/backups/schedule', data={})
+
+        assert scheduled_backup.get_frequency() == 'off'
+        assert scheduled_backup.get_keep() == 4
+
+    def test_off_is_not_a_frequency_to_pick(self, admin_client):
+        admin_client.post('/backups/schedule', data={
+            'backup_enabled': 'true', 'backup_frequency': 'off', 'backup_keep': '4'})
+
+        assert scheduled_backup.get_frequency() == 'off'
+        assert scheduled_backup.get_keep() == 7
+
     @pytest.mark.parametrize('frequency, keep', [
         ('hourly', '4'), ('daily', '0'), ('daily', '31'), ('daily', ''), ('daily', 'x')])
     def test_a_bad_schedule_is_refused(self, admin_client, frequency, keep):
         admin_client.post('/backups/schedule', data={
-            'backup_frequency': frequency, 'backup_keep': keep})
+            'backup_enabled': 'true', 'backup_frequency': frequency, 'backup_keep': keep})
 
         assert scheduled_backup.get_frequency() == 'off'
         assert scheduled_backup.get_keep() == 7
 
     def test_other_accounts_cannot_set_it(self, auth_client):
         auth_client.post('/backups/schedule', data={
-            'backup_frequency': 'daily', 'backup_keep': '4'})
+            'backup_enabled': 'true', 'backup_frequency': 'daily', 'backup_keep': '4'})
 
         assert scheduled_backup.get_frequency() == 'off'
 
@@ -297,3 +315,23 @@ class TestSettingsPage:
 
         assert 'name="backup_frequency"' in page
         assert 'Scheduled backups are off.' in page
+
+    def test_the_switch_reflects_the_schedule(self, admin_client):
+        def switch(page):
+            return re.search(r'<input[^>]*name="backup_enabled"[^>]*>', page).group(0)
+
+        assert 'checked' not in switch(admin_client.get('/auth/settings').get_data(as_text=True))
+
+        admin_client.post('/backups/schedule', data={
+            'backup_enabled': 'true', 'backup_frequency': 'daily', 'backup_keep': '4'})
+        page = admin_client.get('/auth/settings').get_data(as_text=True)
+
+        assert 'checked' in switch(page)
+        assert '<option value="daily" selected>' in page
+        assert 'value="off"' not in page.split('id="backup_frequency"')[1].split('</select>')[0]
+
+    def test_other_accounts_get_no_switch(self, auth_client):
+        page = auth_client.get('/auth/settings').get_data(as_text=True)
+
+        assert 'name="backup_enabled"' not in page
+        assert 'does not protect against a failed disk' in page

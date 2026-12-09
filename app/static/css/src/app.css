@@ -1414,6 +1414,16 @@ html:has(.bulk-dialog[open]) { overflow: hidden; }
 .settings-card__head { padding: 20px 24px 0; }
 .settings-card__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-text-base); font-weight: 600; }
 .settings-card__hint { margin: 4px 0 0; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }
+/* A control (a switch) right of the title; it stays on the title's line on a phone. */
+.settings-card__head--control { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.settings-card__headtext { flex: 1 1 auto; min-width: 0; }
+.settings-card__control { flex: none; padding-top: 2px; }
+/* Scheduled backups: the schedule options show only while the switch is on. */
+.backup-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+@supports selector(:has(*)) {
+  .backup-options { display: none; }
+  .settings-card:has(#backup_enabled:checked) .backup-options { display: flex; }
+}
 .settings-card__body { display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px; }
 .settings-card__body > .settings-row + .settings-row { border-top: 1px solid var(--ds-border-soft); }
 .settings-card--danger { border-color: color-mix(in srgb, var(--ds-danger) 35%, var(--ds-border)); }
