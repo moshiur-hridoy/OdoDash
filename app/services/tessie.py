@@ -12,6 +12,7 @@ API Documentation: https://developer.tessie.com/
 import requests
 from datetime import datetime
 from app.models import AppSettings
+from app.services.errors import describe_error
 from app.utils import utcfromtimestamp, utcnow
 
 
@@ -70,7 +71,7 @@ class TessieService:
         except requests.exceptions.Timeout:
             return False, "Tessie API request timed out"
         except requests.exceptions.RequestException as e:
-            return False, f"Tessie API connection error: {str(e)}"
+            return False, describe_error(e, 'The Tessie service')
 
     @classmethod
     def _parse_response(cls, data):
@@ -136,7 +137,7 @@ class TessieService:
         except requests.exceptions.Timeout:
             return False, "Request timed out"
         except requests.exceptions.RequestException as e:
-            return False, f"Connection error: {str(e)}"
+            return False, describe_error(e, 'The Tessie service')
 
     @classmethod
     def get_vehicles(cls):
@@ -178,7 +179,7 @@ class TessieService:
                 return False, f"API error: {response.status_code}"
 
         except requests.exceptions.RequestException as e:
-            return False, f"Connection error: {str(e)}"
+            return False, describe_error(e, 'The Tessie service')
 
     @classmethod
     def get_charges(cls, vin, from_timestamp=None, to_timestamp=None, limit=100):
@@ -236,7 +237,7 @@ class TessieService:
         except requests.exceptions.Timeout:
             return False, "Request timed out"
         except requests.exceptions.RequestException as e:
-            return False, f"Connection error: {str(e)}"
+            return False, describe_error(e, 'The Tessie service')
 
     @classmethod
     def _parse_charge(cls, data):

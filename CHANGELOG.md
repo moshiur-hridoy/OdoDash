@@ -10,6 +10,32 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-10
+
+### Added
+
+- Discord and Slack notifications (#28). Choose Webhook as the notification method and paste the Discord or Slack webhook address. The message now carries the `content` and `text` fields those services read, built from the title and message, so it no longer arrives as an empty message. Every field the webhook already sent is still there. Discord's 2000 character limit is respected.
+- Gotify notifications (#28). Pick Gotify under Settings → Notifications, then enter your server address and an application token. The token is kept out of the address, never shown again after saving (leave the box blank to keep it, or tick Remove the saved token), and is only sent over `https://`, except to a server on your home network, which may use `http://`. **Run the database migration on upgrade**: it adds two columns to users, which the container does by itself on startup.
+- The Location box on the charging form offers your saved stations, favourites and most used first, the way the fuel form does (#78). Any typed name still works.
+- Scheduled Backups has an on/off switch in its header. Frequency and Copies to keep appear only while it is on. A failed-disk warning is now a callout instead of a loose line.
+- Fuel and Expenses lists show their tick boxes only after you press **Bulk edit**. The button reads **Done** while you are selecting, and pressing it again leaves selection mode.
+
+### Changed
+
+- Notification and integration errors (email, ntfy, Pushover, webhook, DVLA, Tessie, reminders) now show a short reason instead of the raw error text, and the full detail goes to the server log. Before, the text could name a host, a port or a request address.
+
+### Fixed
+
+- The default vehicle from Settings is now pre-selected on the Charging, Maintenance, Documents, Reminders and Recurring add forms. They used to pick the first vehicle alphabetically (#77).
+- A long expense description no longer pushes the group badge and receipt count onto a second line. The name is cut with an ellipsis (the full text is in the tooltip) and the badges stay in view.
+- The bulk action bar, and on phones the tick column, no longer flash on screen for a moment when the page loads.
+- On phones, a single filter on the Fuel or Expenses list now fills its row, and log rows line up their title with the amount.
+
+### Security
+
+- A failed Telegram request no longer shows the bot token. It says "Could not reach Telegram" and logs the detail on the server.
+- The demo-mode refusal only returns to a page on this site, and buttons that post to an address only post to this site. This closes the open CodeQL alerts for error text, redirects and DOM text.
+
 ## [0.56.0] - 2026-12-08
 
 ### Added

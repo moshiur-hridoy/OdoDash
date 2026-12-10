@@ -1,24 +1,34 @@
 {#- Scheduled backups (#29): the admin's schedule, and the signed-in account's
-    own copies. Included from the Import / Export section. -#}
-{% from 'auth/settings/_ui.html' import card %}
-{% from 'components/ui.html' import button %}
-{% call card(_('Scheduled Backups'), _('Full backups made automatically and kept on this server'), id='scheduled-backups') %}
+    own copies. Included from the Import / Export section. The switch sits in the
+    card header and belongs to the form below it through form="backup-schedule";
+    its options show only while it is on (.backup-options in app.css). -#}
+{% from 'auth/settings/_ui.html' import card, switch %}
+{% from 'components/ui.html' import button, attention %}
+{%- set backup_on = backup_frequency in ('daily', 'weekly') -%}
+{%- set backup_switch -%}
+{%- if current_user.is_admin -%}
+{{ switch('backup_enabled', backup_on, _('Scheduled Backups'), id='backup_enabled', value='true', attrs={'form': 'backup-schedule'}) }}
+{%- endif -%}
+{%- endset -%}
+{% call card(_('Scheduled Backups'), _('Full backups made automatically and kept on this server'), id='scheduled-backups', control=backup_switch if current_user.is_admin else None) %}
     {% if current_user.is_admin %}
-    <form method="POST" action="{{ url_for('backups.schedule') }}" class="settings-form" data-busy-submit>
+    <form method="POST" action="{{ url_for('backups.schedule') }}" id="backup-schedule" class="settings-form" data-busy-submit>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="form-grid">
-            <div class="ds-field">
-                <label class="ds-field__label" for="backup_frequency">{{ _('Frequency') }}</label>
-                <select name="backup_frequency" id="backup_frequency" class="ds-control">
-                    {% for value, label in [('off', _('Off')), ('daily', _('Daily')), ('weekly', _('Weekly'))] %}<option value="{{ value }}"{% if backup_frequency == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
+        <div class="backup-options">
+            <div class="form-grid">
+                <div class="ds-field">
+                    <label class="ds-field__label" for="backup_frequency">{{ _('Frequency') }}</label>
+                    <select name="backup_frequency" id="backup_frequency" class="ds-control">
+                        {% for value, label in [('daily', _('Daily')), ('weekly', _('Weekly'))] %}<option value="{{ value }}"{% if (backup_frequency if backup_on else 'weekly') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="ds-field">
+                    <label class="ds-field__label" for="backup_keep">{{ _('Copies to keep') }}</label>
+                    <input type="number" name="backup_keep" id="backup_keep" class="ds-control" min="1" max="{{ backup_max_keep }}" step="1" required value="{{ backup_keep }}">
+                </div>
             </div>
-            <div class="ds-field">
-                <label class="ds-field__label" for="backup_keep">{{ _('Copies to keep') }}</label>
-                <input type="number" name="backup_keep" id="backup_keep" class="ds-control" min="1" max="{{ backup_max_keep }}" step="1" required value="{{ backup_keep }}">
-            </div>
+            <p class="form-hint">{{ _('Applies to every account. Each copy includes all uploaded files, so keeping more copies uses more disk space.') }}</p>
         </div>
-        <p class="form-hint">{{ _('Applies to every account. Each copy includes all uploaded files, so keeping more copies uses more disk space.') }}</p>
         <div class="settings-actions">{{ button(_('Save Schedule'), type='submit', icon_name='check') }}</div>
     </form>
     {% endif %}
@@ -42,5 +52,7 @@
         {%- else %}{{ _('Your account has no vehicles or fuel stations of its own to back up.') }}{% endif -%}
     </p>
     {% endfor %}
-    <p class="form-hint">{{ _('A copy on this server does not protect against a failed disk. Download one now and then and keep it somewhere else.') }}</p>
+    <ul class="ds-attention-list">
+        {{ attention(_('A copy on this server does not protect against a failed disk. Download one now and then and keep it somewhere else.'), tone='warning') }}
+    </ul>
 {% endcall %}

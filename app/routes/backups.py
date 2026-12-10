@@ -18,10 +18,19 @@ def _back_to_settings():
 @login_required
 @admin_required
 def schedule():
-    """Set how often backups run and how many are kept (admin only)."""
+    """Switch scheduled backups on or off, and set how often and how many (admin only).
+
+    The switch is `backup_enabled`. Off stores the frequency as "off" and leaves
+    the number of copies as it was, since the form does not offer it then.
+    """
+    if request.form.get('backup_enabled') != 'true':
+        AppSettings.set(scheduled_backup.SETTING_FREQUENCY, 'off')
+        flash(_('Backup schedule saved'), 'success')
+        return _back_to_settings()
+
     frequency = request.form.get('backup_frequency')
     keep = request.form.get('backup_keep', type=int)
-    if (frequency not in scheduled_backup.FREQUENCIES
+    if (frequency not in scheduled_backup.INTERVALS
             or keep is None or not 1 <= keep <= scheduled_backup.MAX_KEEP):
         flash(_('Choose how often to back up, and keep between 1 and %(max)d copies.')
               % {'max': scheduled_backup.MAX_KEEP}, 'error')

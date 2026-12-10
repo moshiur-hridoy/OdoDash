@@ -156,6 +156,25 @@ def _always_blocked_address(ip):
     return ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast
 
 
+def is_lan_url(url):
+    """True when ``url`` points at a private (home network) address.
+
+    Used to decide whether a secret may travel over plain HTTP: on the home
+    network it stays inside the house, anywhere else it must be https.
+    """
+    try:
+        hostname = urlparse(url).hostname
+    except ValueError:
+        return False
+    if not hostname:
+        return False
+    try:
+        ip = ipaddress.ip_address(hostname)
+    except ValueError:
+        return _resolves_to_blocked_address(hostname)
+    return _is_blocked_address(ip) and not _always_blocked_address(ip)
+
+
 def check_outbound_url(url, allow_lan=False):
     """Decide whether the server may send a notification to ``url``.
 

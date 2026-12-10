@@ -1,17 +1,21 @@
 {#- Building blocks for the settings sections.
 
-    card(title, hint)        a titled card; the call block is its body
+    card(title, hint)        a titled card; the call block is its body. `control`
+                             (a {% set %} block, e.g. a switch) sits right of the title
     row(title, hint, for_id) one setting: text on the left, its control (the call
                              block) on the right; wraps under the text on phones
     switch(name, ...)        an on/off toggle with the row title as its name
     foot()                   the card's action bar (Save buttons) -#}
 {% from 'components/ui.html' import badge %}
 
-{%- macro card(title, hint=None, id=None, tone=None, admin=False, flush=False) -%}
+{%- macro card(title, hint=None, id=None, tone=None, admin=False, flush=False, control=None) -%}
 <section class="ds-card settings-card{% if tone %} settings-card--{{ tone }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
-    <header class="settings-card__head">
+    <header class="settings-card__head{% if control %} settings-card__head--control{% endif %}">
+        {%- if control %}<div class="settings-card__headtext">{% endif %}
         <h2 class="settings-card__title">{{ title }}{% if admin %} {{ badge(_('Admin'), 'accent') }}{% endif %}</h2>
         {% if hint %}<p class="settings-card__hint">{{ hint }}</p>{% endif %}
+        {%- if control %}</div>
+        <div class="settings-card__control">{{ control }}</div>{% endif %}
     </header>
     <div class="settings-card__body{% if flush %} settings-card__body--flush{% endif %}">{{ caller() }}</div>
 </section>

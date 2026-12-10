@@ -17,7 +17,7 @@ OdoDash tracks fuel, expenses, reminders and maintenance across your whole fleet
 - **Active maintenance:** upstream bugs and useful PRs are merged here quickly.
 
 <p align="center">
-  <a href="https://demo.ododash.dev/"><b>Try the live demo</b></a> (login <code>demo</code> / <code>demo</code>, resets nightly) · <a href="https://ododash.dev/">Website</a> · <a href="https://www.moshiurhridoy.com/ododash">Case study</a>
+  <a href="https://demo.ododash.dev/"><b>Try the live demo</b></a> (login <code>demo</code> / <code>demo</code>, resets when idle, so the first load can take ~20 s) · <a href="https://ododash.dev/">Website</a> · <a href="https://www.moshiurhridoy.com/ododash">Case study</a>
 </p>
 
 <p align="center"><sub>Designed and maintained by <a href="https://www.moshiurhridoy.com">Moshiur Hridoy</a></sub></p>

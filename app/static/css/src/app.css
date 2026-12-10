@@ -974,7 +974,7 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .log-tax { padding: 12px 16px; }
 
   .ds-log .ds-table--stack tbody { border-bottom: 0; }
-  .ds-log .ds-table--stack tr { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+  .ds-log .ds-table--stack tr { grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
   .ds-log .ds-table--stack td.ds-log__wide { display: none; }
   .ds-log .ds-table--stack td[data-cell="title"] { grid-row: 1 / span 2; }
   .ds-log .ds-table--stack td[data-cell="value"] { grid-row: 1; font-family: var(--ds-font-mono); }
@@ -998,6 +998,15 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   border-radius: 9px; background: var(--ds-surface-sunken); color: var(--ds-text-muted);
 }
 .exp-item__text { min-width: 0; }
+/* The name takes one line and is cut with an ellipsis, so the group badge and
+   receipt count after it always stay in view. */
+.exp-item .ds-log__title { flex-wrap: nowrap; }
+.exp-item__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exp-item .ds-log__title > :not(.exp-item__name) { flex: none; }
+/* In an auto-layout table a cell only clips once something caps its width. */
+@media (min-width: 641px) {
+  .ds-log .ds-table td.exp-title { width: 100%; max-width: 0; }
+}
 .exp-clip { display: inline-flex; align-items: center; gap: 2px; font-family: var(--ds-font-mono); font-size: 11px; color: var(--ds-text-muted); }
 .exp-toggle svg { transition: transform var(--ds-duration-fast) ease; }
 .exp-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -1044,10 +1053,11 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .exp-detail__list { margin-left: 0; }
   .exp-breakdown { padding: 16px; }
   .exp-wide { display: none; }
-  .exp-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-  .exp-filters .ds-field { max-width: none; }
-  .exp-filters--vehicle > .ds-field:first-child { grid-column: 1 / -1; }
-  .exp-filters .ds-filters__actions { grid-column: 1 / -1; }
+  /* Two to a row, but a lone field (a list with one year has no Year select)
+     grows to fill its row instead of sitting in half of it. */
+  .exp-filters { gap: 10px 12px; }
+  .exp-filters .ds-field { flex: 1 1 calc(50% - 6px); max-width: none; }
+  .exp-filters--vehicle > .ds-field:first-child, .exp-filters .ds-filters__actions { flex-basis: 100%; }
   .log-summary--compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .log-summary--compact > div { padding: 12px; }
   .log-summary--compact dd { font-size: 15px; }
@@ -1183,7 +1193,12 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
 .ds-table .bulk-check { width: 18px; padding-inline-end: 0; }
 .bulk-check input { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--ds-accent); cursor: pointer; }
 .ds-log .ds-table tbody tr.is-selected { background: var(--ds-accent-soft); }
+/* The tick column and the bar belong to select mode, entered with the "Bulk
+   edit" button, on every screen size. Without JavaScript the `js` class is
+   never set, so the ticks stay always there and the form still works. */
 .bulk-start { display: none; }
+.bulk-ready .bulk-start { display: inline-flex; }
+.js [data-bulk]:not(.is-selecting) .bulk-check { display: none; }
 .bulk-banner { padding: 9px 16px; text-align: center; font-size: var(--ds-text-sm); background: var(--ds-accent-soft); color: var(--ds-accent-ink); }
 .bulk-banner[hidden] { display: none; }
 .bulk-banner button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
@@ -1193,6 +1208,10 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   background: var(--ds-bar-bg); color: var(--ds-bar-text); box-shadow: var(--ds-shadow-popover);
 }
 .bulk-bar[hidden] { display: none; }
+/* bulk-select.js is deferred. Until it has run, keep its bar from flashing in
+   (and, on a phone, the tick column it is about to hide). Without JavaScript
+   the `js` class is never set, so the checkboxes and bar stay always there. */
+.js [data-bulk]:not(.bulk--js) .bulk-bar { display: none; }
 .bulk-bar__head, .bulk-bar__actions { display: flex; align-items: center; gap: 8px; }
 .bulk-bar__actions { flex-wrap: wrap; }
 .bulk-bar__count { font-size: var(--ds-text-base); font-weight: 600; white-space: nowrap; }
@@ -1216,8 +1235,6 @@ fieldset.ds-field > legend { padding: 0; margin-bottom: 6px; }
   .bulk-bar__btn { min-height: var(--ds-touch-target); }
 }
 @media (max-width: 640px) {
-  .bulk-ready .bulk-start { display: inline-flex; }
-  .bulk--js .ds-table--stack td.bulk-check { display: none; }
   .bulk--js.is-selecting .ds-log .ds-table--stack tr:not(.ds-log__month):not(.exp-detail) { grid-template-columns: auto minmax(0, 1fr) auto; }
   .bulk--js.is-selecting .ds-table--stack td.bulk-check { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: center; }
   .bulk--js.is-selecting .ds-log .ds-table--stack td[data-cell="title"] { grid-column: 2; }
@@ -1397,6 +1414,16 @@ html:has(.bulk-dialog[open]) { overflow: hidden; }
 .settings-card__head { padding: 20px 24px 0; }
 .settings-card__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: var(--ds-text-base); font-weight: 600; }
 .settings-card__hint { margin: 4px 0 0; font-size: var(--ds-text-sm); color: var(--ds-text-muted); }
+/* A control (a switch) right of the title; it stays on the title's line on a phone. */
+.settings-card__head--control { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.settings-card__headtext { flex: 1 1 auto; min-width: 0; }
+.settings-card__control { flex: none; padding-top: 2px; }
+/* Scheduled backups: the schedule options show only while the switch is on. */
+.backup-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+@supports selector(:has(*)) {
+  .backup-options { display: none; }
+  .settings-card:has(#backup_enabled:checked) .backup-options { display: flex; }
+}
 .settings-card__body { display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px; }
 .settings-card__body > .settings-row + .settings-row { border-top: 1px solid var(--ds-border-soft); }
 .settings-card--danger { border-color: color-mix(in srgb, var(--ds-danger) 35%, var(--ds-border)); }

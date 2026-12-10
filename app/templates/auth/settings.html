@@ -233,7 +233,7 @@
         setStatus('test-notification-result', T.sending);
         var data = new FormData();
         data.append('notification_method', methodValue.value);
-        ['ntfy_topic', 'ntfy_token', 'pushover_user_key', 'webhook_url'].forEach(function (id) { if (field(id)) data.append(id, field(id)); });
+        ['ntfy_topic', 'ntfy_token', 'pushover_user_key', 'gotify_url', 'gotify_token', 'webhook_url'].forEach(function (id) { if (field(id)) data.append(id, field(id)); });
         post('/api/notifications/test', data).then(function (r) { return r.json(); }).then(function (d) {
             setStatus('test-notification-result', d.success ? T.testSent : (d.error || T.failed), d.success ? 'ok' : 'error');
         }).catch(function () { setStatus('test-notification-result', T.failed, 'error'); });

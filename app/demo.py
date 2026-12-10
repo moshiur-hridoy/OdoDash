@@ -85,7 +85,9 @@ def _refuse():
     if request.path.startswith('/api/') or request.accept_mimetypes.best == 'application/json':
         return jsonify({'error': DISABLED_MESSAGE, 'code': 'demo_mode'}), 403
     flash(DISABLED_MESSAGE, 'warning')
-    return redirect(request.referrer or url_for('main.dashboard'))
+    # The Referer comes from whoever linked here, so only follow it within this site.
+    from app.security import get_safe_redirect_url
+    return redirect(get_safe_redirect_url(request.referrer))
 
 
 def _changes_credentials():

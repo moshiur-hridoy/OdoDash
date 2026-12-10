@@ -113,7 +113,8 @@ def process_due_reminders():
                 logger.warning(f"Failed to send notification for reminder #{reminder.id}: {error}")
         except Exception as e:
             stats['failed'] += 1
-            stats['errors'].append(f"Reminder #{reminder.id}: {str(e)}")
+            # The route returns these, so no exception text; the log has it.
+            stats['errors'].append(f"Reminder #{reminder.id}: could not be processed")
             logger.error(f"Error processing reminder #{reminder.id}: {e}")
 
     return stats

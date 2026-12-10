@@ -67,7 +67,9 @@ def api_call(token, method, http_timeout=10, **params):
                                  json=params, timeout=http_timeout)
         data = response.json()
     except (requests.RequestException, ValueError) as exc:
-        raise TelegramError(str(exc)) from exc
+        # The library's text names the request URL, which holds the bot token.
+        logger.warning('Telegram %s failed: %s', method, type(exc).__name__)
+        raise TelegramError('Could not reach Telegram') from exc
     if not data.get('ok'):
         raise TelegramError(data.get('description') or f'HTTP {response.status_code}')
     return data.get('result')
