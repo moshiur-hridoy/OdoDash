@@ -168,6 +168,12 @@ def test_notification():
         if not user_key:
             return jsonify({'success': False, 'error': 'Please enter your Pushover user key'})
         success, error = NotificationService.send_pushover(user_key, title, message)
+    elif method == 'gotify':
+        server_url = request.form.get('gotify_url', '').strip()
+        if not server_url:
+            return jsonify({'success': False, 'error': 'Please enter your Gotify server address'})
+        token = request.form.get('gotify_token') or current_user.gotify_token or None
+        success, error = NotificationService.send_gotify(server_url, token, title, message)
     elif method == 'telegram':
         success, error = NotificationService.send_telegram(
             current_user.telegram_chat_id, title, message)

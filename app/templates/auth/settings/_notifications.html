@@ -9,6 +9,7 @@
     ('email', _('Email'), 'document', smtp_configured),
     ('ntfy', _('ntfy (Push Notifications)'), 'bell', true),
     ('pushover', _('Pushover'), 'send', pushover_configured),
+    ('gotify', _('Gotify'), 'bell', true),
     ('telegram', _('Telegram'), 'send', telegram_available),
     ('webhook', _('Webhook (HTTP POST)'), 'link', true),
 ] -%}
@@ -82,6 +83,24 @@
                 <input type="text" name="pushover_user_key" id="pushover_user_key" class="ds-control ds-mono" value="{{ current_user.pushover_user_key or '' }}"
                        placeholder="uQiRzpo4DXghDmr9QzzfQu27cmVRsG">
                 <p class="form-hint">{{ _('Find your User Key on your Pushover dashboard.') }}</p>
+            </div>
+        </div>
+        <div id="notification-gotify" class="notification-field settings-stack" hidden>
+            <p class="settings-row__hint"><a class="api-link" href="https://gotify.net" target="_blank" rel="noopener">Gotify</a> {{ _('is a self-hosted push notification server. Enter its address and an application token.') }}</p>
+            <div class="ds-field">
+                <label class="ds-field__label" for="gotify_url">{{ _('Gotify Server Address') }}</label>
+                <input type="url" name="gotify_url" id="gotify_url" class="ds-control" inputmode="url" value="{{ current_user.gotify_url or '' }}"
+                       placeholder="https://gotify.example.com">
+                <p class="form-hint">{{ _('A server on your home network may use http://. Anywhere else it must be https://.') }}</p>
+            </div>
+            <div class="ds-field">
+                <label class="ds-field__label" for="gotify_token">{{ _('Gotify Application Token') }}</label>
+                <input type="password" name="gotify_token" id="gotify_token" class="ds-control" autocomplete="off"
+                       placeholder="{% if current_user.gotify_token %}{{ _('Token saved — enter a new one to replace it') }}{% else %}A...{% endif %}">
+                <p class="form-hint">{{ _('Create an application in Gotify to get its token. Leave blank to keep the saved token.') }}</p>
+                {% if current_user.gotify_token %}
+                <label class="ds-switch"><input type="checkbox" name="clear_gotify_token" id="clear_gotify_token"> {{ _('Remove the saved token') }}</label>
+                {% endif %}
             </div>
         </div>
         <div id="notification-telegram" class="notification-field" hidden>

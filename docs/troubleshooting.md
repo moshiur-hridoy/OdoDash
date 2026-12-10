@@ -24,6 +24,7 @@
 - **Email**: Verify SMTP settings and credentials in admin settings
 - **ntfy**: Check your topic name is correct
 - **Pushover**: Ensure admin has configured the app token
+- **Gotify**: Check the server address and that the token belongs to an application, not a client. A server that is not on your home network needs `https://`
 - **Webhook**: Verify the URL is accessible and accepts POST requests
 
 ## PDF Generation

@@ -6,7 +6,7 @@ from email.mime.multipart import MIMEMultipart
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.error import URLError, HTTPError
 from app.models import AppSettings
-from app.security import check_outbound_url
+from app.security import check_outbound_url, is_lan_url
 from app.services.errors import describe_error
 from app.utils import utcnow
 
@@ -200,6 +200,35 @@ class NotificationService:
             return False, describe_error(e, 'Pushover')
 
     @staticmethod
+    def send_gotify(server_url, token, title, message, priority=5):
+        """Send a notification through a Gotify server (#28).
+
+        Gotify always needs an application token, so a server on the public
+        internet must be reached over https. A server on the home network may
+        use plain http, which is how most installs start.
+        """
+        if not server_url:
+            return False, "Gotify server address not configured"
+        if not token:
+            return False, "Gotify application token not configured"
+        if server_url.startswith('http://') and not is_lan_url(server_url):
+            return False, "Refusing to send the Gotify token over plain HTTP - use an https:// server address"
+
+        try:
+            data = json.dumps({'title': title, 'message': message, 'priority': priority}).encode('utf-8')
+            # The token goes in a header, not the address, so it stays out of logs.
+            req = Request(server_url.rstrip('/') + '/message', data=data, headers={
+                'Content-Type': 'application/json',
+                'X-Gotify-Key': token,
+                'User-Agent': 'OdoDash/1.0',
+            })
+            # A self-hosted Gotify server is usually on the home network.
+            with urlopen(req, timeout=10, allow_lan=True) as response:
+                return True, None
+        except Exception as e:
+            return False, describe_error(e, 'The Gotify server')
+
+    @staticmethod
     def send_notification(user, title, message, reminder=None):
         """
         Send a notification to a user using their preferred method.
@@ -252,6 +281,9 @@ class NotificationService:
 
         elif method == 'pushover':
             return NotificationService.send_pushover(user.pushover_user_key, title, message)
+
+        elif method == 'gotify':
+            return NotificationService.send_gotify(user.gotify_url, user.gotify_token, title, message)
 
         elif method == 'telegram':
             return NotificationService.send_telegram(user.telegram_chat_id, title, message)

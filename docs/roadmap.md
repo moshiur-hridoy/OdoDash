@@ -121,8 +121,9 @@ maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12
       discussion #62). Today only email, password, admin flag and role can be edited,
       so the default `admin` name stays. Needs a unique, case-insensitive check and
       the signed-in admin kept signed in after renaming themselves.
-- [ ] **More notification channels** (#28, 0.57.0): Discord, Gotify, Slack, Matrix next to
-      email, ntfy, Pushover, webhook and Telegram.
+- [ ] **More notification channels** (#28, 0.57.0): Discord, Slack (through the webhook) and
+      Gotify are done on dev; Matrix is still open. They sit next to email, ntfy,
+      Pushover, webhook and Telegram.
 - [ ] **OIDC/SSO sign-in** (#48, no target; Authelia, Authentik, Keycloak) for homelab users.
       Larger item: needs its own plan (account matching by email, registration
       mode, API keys stay local).

@@ -445,6 +445,11 @@ def notifications():
     elif request.form.get('ntfy_token', '').strip():
         current_user.ntfy_token = request.form.get('ntfy_token').strip()
     current_user.pushover_user_key = request.form.get('pushover_user_key') or None
+    current_user.gotify_url = request.form.get('gotify_url', '').strip() or None
+    if request.form.get('clear_gotify_token') == 'on':
+        current_user.gotify_token = None
+    elif request.form.get('gotify_token', '').strip():
+        current_user.gotify_token = request.form.get('gotify_token').strip()
     db.session.commit()
     flash(_('Notification preferences updated'), 'success')
     return redirect(url_for('auth.settings') + '#notifications')
