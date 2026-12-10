@@ -124,6 +124,11 @@ maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12
 - [ ] **More notification channels** (#28, 0.58.0): Discord, Slack (through the webhook) and
       Gotify shipped in 0.57.0; Matrix is still open. They sit next to email, ntfy,
       Pushover, webhook and Telegram.
+- [ ] **Station services and a vehicle-based filter** (#78, 0.58.0). Mark what each
+      station offers (petrol, diesel, EV) and show only matching stations for the
+      selected vehicle in the fuel and charging forms. The saved-station dropdown on
+      the charging form shipped in 0.57.0. Charger speed, plug types and OpenChargeMap
+      data come later.
 - [ ] **OIDC/SSO sign-in** (#48, no target; Authelia, Authentik, Keycloak) for homelab users.
       Larger item: needs its own plan (account matching by email, registration
       mode, API keys stay local).
