@@ -10,6 +10,8 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-10
+
 ### Added
 
 - Discord and Slack notifications (#28). Choose Webhook as the notification method and paste the Discord or Slack webhook address. The message now carries the `content` and `text` fields those services read, built from the title and message, so it no longer arrives as an empty message. Every field the webhook already sent is still there. Discord's 2000 character limit is respected.
