@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Fixed
+
+- The Trips list excludes archived vehicles from its filters, trip rows and statistics (#81).
+
 ## [0.57.0] - 2026-12-10
 
 ### Added
