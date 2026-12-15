@@ -170,13 +170,14 @@ def _history(vehicle, test_user, price):
 
 
 def test_unit_price_far_from_usual_is_flagged(app, test_user, sample_vehicle):
-    """Issue #80: "@50" meant a $50 total, and was saved as $50 per gallon."""
+    """An explicitly stated unit price can still be saved with a warning."""
     _fuel_in(test_user, 'us_gal')
     for _ in range(3):
         _history(sample_vehicle, test_user, 2.8)
 
-    result = create_fuel_log(test_user, '17.826L @50 odo 157528 full')
+    result = create_fuel_log(test_user, '17.826L @50/gal odo 157528 full')
 
+    assert result.log.price_per_unit == 50
     assert 'unusual_price' in result.warnings
     assert result.usual_price == pytest.approx(2.8)
 

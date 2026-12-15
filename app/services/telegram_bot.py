@@ -177,6 +177,9 @@ def _error_text(result):
         return _('Which vehicle? Send the message again with one of: %(names)s', names=names)
     if result.error == 'no_vehicle':
         return _('There is no vehicle on your account to log this against.')
+    if result.error == 'ambiguous_price':
+        return _('Nothing was saved. Resend with a currency for the total (e.g. $50) '
+                 'or a unit for the price (e.g. @3.50/gal or @1.50/L).')
     if result.error == 'out_of_range':
         return _('One of those numbers is too large. Nothing was saved.')
     return _('I could not find a volume or a cost in that message.') + '\n\n' + _help_text()

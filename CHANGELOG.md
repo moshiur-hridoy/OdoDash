@@ -13,6 +13,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 ### Fixed
 
 - The Trips list excludes archived vehicles from its filters, trip rows and statistics (#81).
+- Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. It waits for a total with its currency or a price with its unit before saving (#80).
 
 ## [0.57.0] - 2026-12-10
 

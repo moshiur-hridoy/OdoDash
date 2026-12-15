@@ -282,7 +282,9 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
     # rather than store it as if it were already in the account's unit.
     account_unit = _account_unit(user)
     typed_volume_unit = _message_unit(draft.volume_unit, account_unit)
-    if volume is not None and typed_volume_unit and typed_volume_unit != account_unit:
+    volume_converted = (volume is not None and typed_volume_unit is not None
+                        and typed_volume_unit != account_unit)
+    if volume_converted:
         volume = round(volume * _litres_per(typed_volume_unit) / _litres_per(account_unit), 3)
     typed_price_unit = _message_unit(draft.price_unit, account_unit)
     if price is not None and typed_price_unit and typed_price_unit != account_unit:
@@ -309,7 +311,16 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
         result.warnings.append('ignored_numbers')
     if price:
         usual = _typical_price(vehicle)
-        if usual and not (usual / UNUSUAL_PRICE_FACTOR <= price <= usual * UNUSUAL_PRICE_FACTOR):
+        unusual = usual is not None and not (
+            usual / UNUSUAL_PRICE_FACTOR <= price <= usual * UNUSUAL_PRICE_FACTOR)
+        # A bare @amount needs clarification if the message uses a different
+        # volume unit, or if interpreting it as a unit price is an outlier.
+        if (source == 'telegram' and volume and draft.total_cost is None
+                and draft.price_per_unit is not None and draft.price_unit is None
+                and (volume_converted or unusual)):
+            result.error = 'ambiguous_price'
+            return result
+        if unusual:
             result.warnings.append('unusual_price')
             result.usual_price = usual
 

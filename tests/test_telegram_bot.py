@@ -247,15 +247,32 @@ class TestIssue80:
                                    volume=10, total_cost=28, price_per_unit=2.8))
         db.session.commit()
 
-    def test_reply_converts_the_volume_and_questions_the_price(self, app, linked_user, sample_vehicle):
-        self._us_account(linked_user, sample_vehicle)
+    def test_mixed_units_need_an_explicit_price_or_total(self, app, linked_user, sample_vehicle):
+        linked_user.volume_unit = 'us_gal'
+        linked_user.currency = 'USD'
+        db.session.commit()
 
         reply = _reply('17.826L @50 odo 157528 full')
 
-        assert '17.83' not in reply
-        assert '4.71 gal' in reply
-        assert 'us_gal' not in reply
-        assert '/undo' in reply and 'usually pays about 2.8' in reply
+        assert FuelLog.query.count() == 0
+        assert 'Nothing was saved' in reply
+        assert '$50' in reply and '@3.50/gal' in reply
+
+        reply = _reply('17.826L $50 odo 157528 full')
+
+        log = FuelLog.query.one()
+        assert log.total_cost == 50
+        assert log.volume == pytest.approx(4.709)
+        assert log.price_per_unit == pytest.approx(50 / log.volume, abs=0.001)
+        assert log.odometer == 157528
+        assert '4.71 gal' in reply and '50 USD' in reply
+
+    def test_unusual_bare_price_needs_clarification_even_in_account_units(
+            self, app, linked_user, sample_vehicle):
+        self._us_account(linked_user, sample_vehicle)
+
+        assert 'Nothing was saved' in _reply('12.5 gal @50 45230mi')
+        assert FuelLog.query.count() == 3
 
     def test_reply_for_a_normal_gallon_fill_is_quiet(self, app, linked_user, sample_vehicle):
         self._us_account(linked_user, sample_vehicle)
