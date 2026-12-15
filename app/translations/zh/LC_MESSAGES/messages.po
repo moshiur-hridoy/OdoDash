@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 06:40+0600\n"
+"POT-Creation-Date: 2026-12-12 22:00+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: zh <LL@li.org>\n"
@@ -1801,7 +1801,7 @@ msgstr "加油站"
 msgid "Price History"
 msgstr "价格历史"
 
-#: app/services/telegram_bot.py:130
+#: app/services/telegram_bot.py:134
 msgid ""
 "Send a fill-up as one line, for example:\n"
 "40L 4800tk 45230km\n"
@@ -1815,90 +1815,100 @@ msgstr ""
 "\n"
 "如果有多辆车，请加上车辆名称。/undo 删除最后一条记录，/unlink 断开此聊天。"
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "full tank"
 msgstr "加满"
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "partial fill"
 msgstr "部分加油"
 
-#: app/services/telegram_bot.py:148
+#: app/services/telegram_bot.py:153
 #, python-format
 msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "已为 %(vehicle)s 保存：%(details)s"
 
-#: app/services/telegram_bot.py:151
+#: app/services/telegram_bot.py:156
 msgid ""
 "No odometer reading, so this fill-up will not count towards consumption."
 msgstr "没有里程读数，因此这次加油不会计入油耗。"
 
-#: app/services/telegram_bot.py:153
+#: app/services/telegram_bot.py:158
 msgid ""
 "The odometer is lower than the last reading for this vehicle. Check it, or "
 "/undo."
 msgstr "里程低于该车辆上一次的读数。请检查，或使用 /undo。"
 
-#: app/services/telegram_bot.py:155
+#: app/services/telegram_bot.py:162
+#, python-format
+msgid ""
+"That is %(price)s per %(unit)s, but this vehicle usually pays about "
+"%(usual)s. If %(price)s was meant as the total, /undo and send it with its "
+"currency, like $50."
+msgstr ""
+"这是每%(unit)s %(price)s，但该车辆通常约为 %(usual)s。如果 %(price)s 是总价，请用 /undo "
+"撤销，并带上货币重新发送，例如 $50。"
+
+#: app/services/telegram_bot.py:167
 msgid "Some numbers were not understood and were left out."
 msgstr "部分数字无法识别，已忽略。"
 
-#: app/services/telegram_bot.py:156
+#: app/services/telegram_bot.py:168
 msgid "/undo to remove it."
 msgstr "使用 /undo 删除。"
 
-#: app/services/telegram_bot.py:162
+#: app/services/telegram_bot.py:174
 msgid "Your account cannot add fuel logs."
 msgstr "您的账户无法添加加油记录。"
 
-#: app/services/telegram_bot.py:165
+#: app/services/telegram_bot.py:177
 #, python-format
 msgid "Which vehicle? Send the message again with one of: %(names)s"
 msgstr "哪辆车？请带上以下之一重新发送：%(names)s"
 
-#: app/services/telegram_bot.py:167
+#: app/services/telegram_bot.py:179
 msgid "There is no vehicle on your account to log this against."
 msgstr "您的账户中没有可记录的车辆。"
 
-#: app/services/telegram_bot.py:169
+#: app/services/telegram_bot.py:181
 msgid "One of those numbers is too large. Nothing was saved."
 msgstr "其中一个数字过大。未保存任何内容。"
 
-#: app/services/telegram_bot.py:170
+#: app/services/telegram_bot.py:182
 msgid "I could not find a volume or a cost in that message."
 msgstr "在该消息中找不到加油量或金额。"
 
-#: app/services/telegram_bot.py:181
+#: app/services/telegram_bot.py:193
 msgid "Nothing to undo from the last 30 minutes."
 msgstr "过去 30 分钟内没有可撤销的记录。"
 
-#: app/services/telegram_bot.py:184
+#: app/services/telegram_bot.py:196
 #, python-format
 msgid "Removed the last fill-up for %(vehicle)s."
 msgstr "已删除 %(vehicle)s 的最后一次加油。"
 
-#: app/services/telegram_bot.py:212
+#: app/services/telegram_bot.py:224
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
 msgstr "该代码无效或已过期。请在 OdoDash 的设置中获取新代码。"
 
-#: app/services/telegram_bot.py:215
+#: app/services/telegram_bot.py:227
 #, python-format
 msgid "Linked to %(username)s."
 msgstr "已关联到 %(username)s。"
 
-#: app/services/telegram_bot.py:221
+#: app/services/telegram_bot.py:233
 msgid ""
 "This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
 " choose Connect Telegram, and send the code it shows here."
 msgstr "此聊天尚未关联 OdoDash 账户。请在 OdoDash 中打开设置，选择连接 Telegram，然后将显示的代码发送到这里。"
 
-#: app/services/telegram_bot.py:232
+#: app/services/telegram_bot.py:244
 msgid "This chat is no longer linked. You can link it again from Settings."
 msgstr "此聊天已不再关联。您可以在设置中重新关联。"
 
-#: app/services/telegram_bot.py:234
+#: app/services/telegram_bot.py:246
 msgid ""
 "Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
 "45230km"

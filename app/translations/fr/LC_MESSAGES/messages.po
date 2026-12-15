@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 06:40+0600\n"
+"POT-Creation-Date: 2026-12-12 22:00+0600\n"
 "PO-Revision-Date: 2026-03-14 20:56+0000\n"
 "Last-Translator: ewilly\n"
 "Language-Team: fr <LL@li.org>\n"
@@ -1864,7 +1864,7 @@ msgstr "Stations-service"
 msgid "Price History"
 msgstr "Historique des prix"
 
-#: app/services/telegram_bot.py:130
+#: app/services/telegram_bot.py:134
 msgid ""
 "Send a fill-up as one line, for example:\n"
 "40L 4800tk 45230km\n"
@@ -1878,26 +1878,26 @@ msgstr ""
 "\n"
 "Ajoutez le nom du véhicule si vous en avez plusieurs. /undo supprime la dernière saisie, /unlink déconnecte cette discussion."
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "full tank"
 msgstr "plein complet"
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "partial fill"
 msgstr "plein partiel"
 
-#: app/services/telegram_bot.py:148
+#: app/services/telegram_bot.py:153
 #, python-format
 msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "Enregistré pour %(vehicle)s : %(details)s"
 
-#: app/services/telegram_bot.py:151
+#: app/services/telegram_bot.py:156
 msgid ""
 "No odometer reading, so this fill-up will not count towards consumption."
 msgstr ""
 "Pas de relevé kilométrique : ce plein ne comptera pas dans la consommation."
 
-#: app/services/telegram_bot.py:153
+#: app/services/telegram_bot.py:158
 msgid ""
 "The odometer is lower than the last reading for this vehicle. Check it, or "
 "/undo."
@@ -1905,45 +1905,56 @@ msgstr ""
 "Le kilométrage est inférieur au dernier relevé de ce véhicule. Vérifiez-le, "
 "ou /undo."
 
-#: app/services/telegram_bot.py:155
+#: app/services/telegram_bot.py:162
+#, python-format
+msgid ""
+"That is %(price)s per %(unit)s, but this vehicle usually pays about "
+"%(usual)s. If %(price)s was meant as the total, /undo and send it with its "
+"currency, like $50."
+msgstr ""
+"Cela fait %(price)s par %(unit)s, mais ce véhicule paie habituellement "
+"environ %(usual)s. Si %(price)s était le total, utilisez /undo et renvoyez-"
+"le avec sa devise, par exemple $50."
+
+#: app/services/telegram_bot.py:167
 msgid "Some numbers were not understood and were left out."
 msgstr "Certains nombres n'ont pas été compris et ont été ignorés."
 
-#: app/services/telegram_bot.py:156
+#: app/services/telegram_bot.py:168
 msgid "/undo to remove it."
 msgstr "/undo pour le supprimer."
 
-#: app/services/telegram_bot.py:162
+#: app/services/telegram_bot.py:174
 msgid "Your account cannot add fuel logs."
 msgstr "Votre compte ne peut pas ajouter de pleins."
 
-#: app/services/telegram_bot.py:165
+#: app/services/telegram_bot.py:177
 #, python-format
 msgid "Which vehicle? Send the message again with one of: %(names)s"
 msgstr "Quel véhicule ? Renvoyez le message avec l'un de : %(names)s"
 
-#: app/services/telegram_bot.py:167
+#: app/services/telegram_bot.py:179
 msgid "There is no vehicle on your account to log this against."
 msgstr "Votre compte n'a aucun véhicule auquel rattacher cette saisie."
 
-#: app/services/telegram_bot.py:169
+#: app/services/telegram_bot.py:181
 msgid "One of those numbers is too large. Nothing was saved."
 msgstr "L'un de ces nombres est trop grand. Rien n'a été enregistré."
 
-#: app/services/telegram_bot.py:170
+#: app/services/telegram_bot.py:182
 msgid "I could not find a volume or a cost in that message."
 msgstr "Je n'ai trouvé ni volume ni montant dans ce message."
 
-#: app/services/telegram_bot.py:181
+#: app/services/telegram_bot.py:193
 msgid "Nothing to undo from the last 30 minutes."
 msgstr "Rien à annuler dans les 30 dernières minutes."
 
-#: app/services/telegram_bot.py:184
+#: app/services/telegram_bot.py:196
 #, python-format
 msgid "Removed the last fill-up for %(vehicle)s."
 msgstr "Dernier plein supprimé pour %(vehicle)s."
 
-#: app/services/telegram_bot.py:212
+#: app/services/telegram_bot.py:224
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
@@ -1951,12 +1962,12 @@ msgstr ""
 "Ce code n'est pas valide ou a expiré. Obtenez-en un nouveau dans Paramètres "
 "sur OdoDash."
 
-#: app/services/telegram_bot.py:215
+#: app/services/telegram_bot.py:227
 #, python-format
 msgid "Linked to %(username)s."
 msgstr "Lié à %(username)s."
 
-#: app/services/telegram_bot.py:221
+#: app/services/telegram_bot.py:233
 msgid ""
 "This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
 " choose Connect Telegram, and send the code it shows here."
@@ -1965,13 +1976,13 @@ msgstr ""
 "Paramètres dans OdoDash, choisissez Connecter Telegram et envoyez ici le "
 "code affiché."
 
-#: app/services/telegram_bot.py:232
+#: app/services/telegram_bot.py:244
 msgid "This chat is no longer linked. You can link it again from Settings."
 msgstr ""
 "Cette discussion n'est plus liée. Vous pouvez la lier à nouveau depuis "
 "Paramètres."
 
-#: app/services/telegram_bot.py:234
+#: app/services/telegram_bot.py:246
 msgid ""
 "Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
 "45230km"

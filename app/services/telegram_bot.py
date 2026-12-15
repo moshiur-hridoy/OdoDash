@@ -125,6 +125,10 @@ def _number(value):
     return f'{value:,.2f}'.rstrip('0').rstrip('.') if value % 1 else f'{value:,.0f}'
 
 
+# The stored unit codes are not what people write: "us_gal" reads as "gal".
+_UNIT_LABELS = {'us_gal': 'gal', 'gal': 'gal'}
+
+
 def _help_text():
     return _(
         'Send a fill-up as one line, for example:\n'
@@ -139,7 +143,8 @@ def _saved_text(result, user):
     log = result.log
     parts = []
     if log.volume is not None:
-        parts.append(f'{_number(log.volume)} {user.volume_unit or "L"}')
+        unit = user.volume_unit or 'L'
+        parts.append(f'{_number(log.volume)} {_UNIT_LABELS.get(unit, unit)}')
     if log.total_cost is not None:
         parts.append(f'{_number(log.total_cost)} {user.currency or ""}'.strip())
     if log.odometer_confirmed:
@@ -151,6 +156,13 @@ def _saved_text(result, user):
         lines.append(_('No odometer reading, so this fill-up will not count towards consumption.'))
     if 'odometer_below_last' in result.warnings:
         lines.append(_('The odometer is lower than the last reading for this vehicle. Check it, or /undo.'))
+    if 'unusual_price' in result.warnings:
+        unit = user.volume_unit or 'L'
+        lines.append(_(
+            'That is %(price)s per %(unit)s, but this vehicle usually pays about %(usual)s. '
+            'If %(price)s was meant as the total, /undo and send it with its currency, like $50.',
+            price=_number(log.price_per_unit), unit=_UNIT_LABELS.get(unit, unit),
+            usual=_number(result.usual_price)))
     if 'ignored_numbers' in result.warnings:
         lines.append(_('Some numbers were not understood and were left out.'))
     lines.append(_('/undo to remove it.'))

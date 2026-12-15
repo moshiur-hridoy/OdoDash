@@ -106,3 +106,88 @@ def test_default_vehicle_wins_when_unnamed(app, test_user, sample_vehicle):
     db.session.commit()
     vehicle, choices = choose_vehicle(test_user, '40L 4800tk')
     assert vehicle == civic and choices == []
+
+
+@pytest.mark.parametrize('text, volume, unit, cost, price, price_unit', [
+    ('12.5 gal $45.20 45230mi', 12.5, 'gal', 45.20, None, None),
+    ('12.5gal $3.65/gal 45230 mi', 12.5, 'gal', None, 3.65, 'gal'),
+    ('$45.20 12.5 gallons', 12.5, 'gal', 45.20, None, None),
+    ('12.5 gal 3.65/gal', 12.5, 'gal', None, 3.65, 'gal'),
+    ('€1.85/L 40L', 40, 'L', None, 1.85, 'L'),
+    ('17.826L @50', 17.826, 'L', None, 50, None),
+])
+def test_parse_gallons_and_unit_prices(text, volume, unit, cost, price, price_unit):
+    draft = parse_fuel_message(text)
+    assert draft.volume == pytest.approx(volume)
+    assert draft.volume_unit == unit
+    assert draft.total_cost == (pytest.approx(cost) if cost is not None else None)
+    assert draft.price_per_unit == (pytest.approx(price) if price is not None else None)
+    assert draft.price_unit == price_unit
+
+
+def _fuel_in(test_user, unit, currency='USD'):
+    test_user.volume_unit = unit
+    test_user.currency = currency
+    db.session.commit()
+
+
+def test_litres_are_converted_for_a_gallon_account(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'us_gal')
+    result = create_fuel_log(test_user, '37.85L $40 45230mi')
+
+    assert result.log.volume == pytest.approx(10.0, abs=0.01)
+    assert result.log.total_cost == pytest.approx(40)
+    assert result.log.price_per_unit == pytest.approx(4.0, abs=0.01)
+
+
+def test_gallons_are_converted_for_a_litre_account(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'L', 'GBP')
+    result = create_fuel_log(test_user, '10gal @1.50/gal')
+
+    assert result.log.volume == pytest.approx(37.854, abs=0.001)
+    assert result.log.price_per_unit == pytest.approx(1.5 / 3.78541, abs=0.001)
+
+
+def test_bare_gal_keeps_the_accounts_gallon(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'gal')
+    result = create_fuel_log(test_user, '10 gal $45')
+    assert result.log.volume == pytest.approx(10)
+
+
+def test_unitless_price_means_the_accounts_unit(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'us_gal')
+    result = create_fuel_log(test_user, '10 gal @3.5')
+    assert result.log.price_per_unit == pytest.approx(3.5)
+    assert result.log.total_cost == pytest.approx(35)
+
+
+def _history(vehicle, test_user, price):
+    from datetime import date
+    db.session.add(FuelLog(vehicle_id=vehicle.id, user_id=test_user.id, date=date(2024, 1, 1),
+                           odometer=1000, volume=10, total_cost=10 * price,
+                           price_per_unit=price))
+    db.session.commit()
+
+
+def test_unit_price_far_from_usual_is_flagged(app, test_user, sample_vehicle):
+    """Issue #80: "@50" meant a $50 total, and was saved as $50 per gallon."""
+    _fuel_in(test_user, 'us_gal')
+    for _ in range(3):
+        _history(sample_vehicle, test_user, 2.8)
+
+    result = create_fuel_log(test_user, '17.826L @50 odo 157528 full')
+
+    assert 'unusual_price' in result.warnings
+    assert result.usual_price == pytest.approx(2.8)
+
+
+def test_ordinary_price_is_not_flagged(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'us_gal')
+    _history(sample_vehicle, test_user, 2.8)
+    result = create_fuel_log(test_user, '12 gal @3.1')
+    assert 'unusual_price' not in result.warnings
+
+
+def test_no_history_means_no_price_warning(app, test_user, sample_vehicle):
+    result = create_fuel_log(test_user, '40L @9999')
+    assert 'unusual_price' not in result.warnings

@@ -233,3 +233,34 @@ class TestRoutes:
         db.session.commit()
         auth_client.post('/auth/telegram/link')
         assert db.session.get(User, test_user.id).telegram_link_code
+
+
+class TestIssue80:
+    """A US account typing litres and "@50" got 17.83 us_gal at 891.30 USD."""
+
+    def _us_account(self, linked_user, sample_vehicle):
+        linked_user.volume_unit = 'us_gal'
+        linked_user.currency = 'USD'
+        for _ in range(3):
+            db.session.add(FuelLog(vehicle_id=sample_vehicle.id, user_id=linked_user.id,
+                                   date=utcnow().date() - timedelta(days=3), odometer=1000,
+                                   volume=10, total_cost=28, price_per_unit=2.8))
+        db.session.commit()
+
+    def test_reply_converts_the_volume_and_questions_the_price(self, app, linked_user, sample_vehicle):
+        self._us_account(linked_user, sample_vehicle)
+
+        reply = _reply('17.826L @50 odo 157528 full')
+
+        assert '17.83' not in reply
+        assert '4.71 gal' in reply
+        assert 'us_gal' not in reply
+        assert '/undo' in reply and 'usually pays about 2.8' in reply
+
+    def test_reply_for_a_normal_gallon_fill_is_quiet(self, app, linked_user, sample_vehicle):
+        self._us_account(linked_user, sample_vehicle)
+
+        reply = _reply('12.5 gal $3.05/gal 45230mi')
+
+        assert '12.5 gal' in reply and '38.12 USD' in reply
+        assert 'usually pays' not in reply

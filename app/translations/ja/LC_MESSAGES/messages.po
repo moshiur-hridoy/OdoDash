@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 06:40+0600\n"
+"POT-Creation-Date: 2026-12-12 22:00+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: ja <LL@li.org>\n"
@@ -1805,7 +1805,7 @@ msgstr "ガソリンスタンド"
 msgid "Price History"
 msgstr "価格履歴"
 
-#: app/services/telegram_bot.py:130
+#: app/services/telegram_bot.py:134
 msgid ""
 "Send a fill-up as one line, for example:\n"
 "40L 4800tk 45230km\n"
@@ -1819,80 +1819,90 @@ msgstr ""
 "\n"
 "車両が複数ある場合は車両名を追加してください。/undo で最後の記録を削除、/unlink でこのチャットの連携を解除します。"
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "full tank"
 msgstr "満タン"
 
-#: app/services/telegram_bot.py:147
+#: app/services/telegram_bot.py:152
 msgid "partial fill"
 msgstr "部分給油"
 
-#: app/services/telegram_bot.py:148
+#: app/services/telegram_bot.py:153
 #, python-format
 msgid "Saved for %(vehicle)s: %(details)s"
 msgstr "%(vehicle)s に保存しました: %(details)s"
 
-#: app/services/telegram_bot.py:151
+#: app/services/telegram_bot.py:156
 msgid ""
 "No odometer reading, so this fill-up will not count towards consumption."
 msgstr "走行距離がないため、この給油は燃費の計算に含まれません。"
 
-#: app/services/telegram_bot.py:153
+#: app/services/telegram_bot.py:158
 msgid ""
 "The odometer is lower than the last reading for this vehicle. Check it, or "
 "/undo."
 msgstr "走行距離がこの車両の前回の値より小さくなっています。確認するか、/undo してください。"
 
-#: app/services/telegram_bot.py:155
+#: app/services/telegram_bot.py:162
+#, python-format
+msgid ""
+"That is %(price)s per %(unit)s, but this vehicle usually pays about "
+"%(usual)s. If %(price)s was meant as the total, /undo and send it with its "
+"currency, like $50."
+msgstr ""
+"これは1%(unit)sあたり%(price)sですが、この車両は通常%(usual)s前後です。%(price)sが合計金額のつもりだった場合は、/undo"
+" で取り消し、通貨を付けて送り直してください（例: $50）。"
+
+#: app/services/telegram_bot.py:167
 msgid "Some numbers were not understood and were left out."
 msgstr "一部の数値を認識できなかったため、除外しました。"
 
-#: app/services/telegram_bot.py:156
+#: app/services/telegram_bot.py:168
 msgid "/undo to remove it."
 msgstr "/undo で削除できます。"
 
-#: app/services/telegram_bot.py:162
+#: app/services/telegram_bot.py:174
 msgid "Your account cannot add fuel logs."
 msgstr "このアカウントでは給油記録を追加できません。"
 
-#: app/services/telegram_bot.py:165
+#: app/services/telegram_bot.py:177
 #, python-format
 msgid "Which vehicle? Send the message again with one of: %(names)s"
 msgstr "どの車両ですか？次のいずれかを付けてもう一度送信してください: %(names)s"
 
-#: app/services/telegram_bot.py:167
+#: app/services/telegram_bot.py:179
 msgid "There is no vehicle on your account to log this against."
 msgstr "このアカウントには記録先の車両がありません。"
 
-#: app/services/telegram_bot.py:169
+#: app/services/telegram_bot.py:181
 msgid "One of those numbers is too large. Nothing was saved."
 msgstr "数値のいずれかが大きすぎます。何も保存されませんでした。"
 
-#: app/services/telegram_bot.py:170
+#: app/services/telegram_bot.py:182
 msgid "I could not find a volume or a cost in that message."
 msgstr "メッセージに給油量も金額も見つかりませんでした。"
 
-#: app/services/telegram_bot.py:181
+#: app/services/telegram_bot.py:193
 msgid "Nothing to undo from the last 30 minutes."
 msgstr "過去30分以内に取り消せる記録はありません。"
 
-#: app/services/telegram_bot.py:184
+#: app/services/telegram_bot.py:196
 #, python-format
 msgid "Removed the last fill-up for %(vehicle)s."
 msgstr "%(vehicle)s の最後の給油を削除しました。"
 
-#: app/services/telegram_bot.py:212
+#: app/services/telegram_bot.py:224
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
 msgstr "コードが無効か期限切れです。OdoDash の設定から新しいコードを取得してください。"
 
-#: app/services/telegram_bot.py:215
+#: app/services/telegram_bot.py:227
 #, python-format
 msgid "Linked to %(username)s."
 msgstr "%(username)s と連携しました。"
 
-#: app/services/telegram_bot.py:221
+#: app/services/telegram_bot.py:233
 msgid ""
 "This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
 " choose Connect Telegram, and send the code it shows here."
@@ -1900,11 +1910,11 @@ msgstr ""
 "このチャットはまだ OdoDash アカウントと連携していません。OdoDash の設定を開き、「Telegram "
 "を接続」を選んで、表示されたコードをここに送信してください。"
 
-#: app/services/telegram_bot.py:232
+#: app/services/telegram_bot.py:244
 msgid "This chat is no longer linked. You can link it again from Settings."
 msgstr "このチャットの連携は解除されています。設定から再度連携できます。"
 
-#: app/services/telegram_bot.py:234
+#: app/services/telegram_bot.py:246
 msgid ""
 "Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
 "45230km"

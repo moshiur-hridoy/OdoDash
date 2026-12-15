@@ -7,9 +7,10 @@ vehicle selection, validation and saving that the quick fuel form does.
 The parser is deliberately rule-based rather than model-based so it runs
 offline on a self-hosted box. It understands:
 
-- volume: ``40L``, ``40 l``, ``40 litre(s)/liter(s)``, ``40 লিটার``
+- volume: ``40L``, ``40 l``, ``40 litre(s)/liter(s)``, ``40 লিটার``,
+  ``10.5 gal``, ``10.5 gallons``
 - total cost: ``4800tk``, ``৳4800``, ``4800 taka/টাকা``, ``€65.90``, ``65.90 EUR``
-- price per unit: ``@120``, ``120/L``, ``120 per L``
+- price per unit: ``@120``, ``120/L``, ``120 per L``, ``$3.65/gal``
 - odometer: ``45230km``, ``45230 mi``, ``odo 45230``, ``45230 কিমি``
 - partial fill: ``partial``, ``half``, ``top up``, ``আংশিক``
 - a vehicle, by any word of its name or its registration
@@ -20,9 +21,10 @@ when the comma is followed by exactly three digits.
 import re
 from dataclasses import dataclass, field
 from datetime import date as date_cls
+from statistics import median
 
 from app import db
-from app.models import FuelLog, Vehicle
+from app.models import FuelLog, Vehicle, _to_litres
 
 # Same limits as the fuel forms (app/routes/fuel.py).
 MAX_VOLUME = 10000
@@ -30,18 +32,32 @@ MAX_UNIT_PRICE = 1_000_000
 MAX_AMOUNT = 1_000_000_000
 MAX_ODOMETER = 9_999_999
 
+# A unit price this many times above (or below) what the vehicle usually pays
+# is more likely a mistyped message than a real price.
+UNUSUAL_PRICE_FACTOR = 3
+PRICE_HISTORY = 5
+
 _BENGALI_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 
 _NUMBER = r'(\d+(?:[.,]\d+)*)'
 _CURRENCY_WORDS = (r'tk|taka|bdt|৳|টাকা|usd|eur|gbp|inr|chf|sek|nok|dkk|pln|'
                    r'huf|czk|try|jpy|krw|cny|clp|ars|brl|aud|cad|nzd|kr|zł|ft|'
                    r'rs|₹|\$|€|£|¥')
-_VOLUME_WORDS = r'l|ltr|ltrs|litre|litres|liter|liters|লিটার|লি'
+_LITRE_WORDS = r'l|ltr|ltrs|litre|litres|liter|liters|লিটার|লি'
+_GALLON_WORDS = r'gal|gals|gallon|gallons'
+_VOLUME_WORDS = rf'{_LITRE_WORDS}|{_GALLON_WORDS}'
+_CURRENCY_SYMBOLS = r'৳|₹|\$|€|£|¥'
 _DISTANCE_WORDS = r'km|kms|mi|miles|কিমি|কি\.মি\.'
 
+# "$3.65/gal" and "3.65 $/gal" are both a price per unit, not a total. Only a
+# symbol may stand in front of the number: a code like "tk" there would eat the
+# end of "4260 tk 120/L".
+_PER_UNIT = rf'(?:/|per\s+)(?:{_VOLUME_WORDS})\b'
 _PRICE_RE = re.compile(
-    rf'(?:@\s*{_NUMBER})|(?:{_NUMBER}\s*(?:{_CURRENCY_WORDS})?\s*(?:/|per\s+)(?:{_VOLUME_WORDS})\b)',
+    rf'(?:@\s*{_NUMBER}(?:\s*{_PER_UNIT})?)'
+    rf'|(?:(?:{_CURRENCY_SYMBOLS})?\s*{_NUMBER}\s*(?:{_CURRENCY_WORDS})?\s*{_PER_UNIT})',
     re.IGNORECASE)
+_GALLON_RE = re.compile(rf'(?:{_GALLON_WORDS})\b', re.IGNORECASE)
 _VOLUME_RE = re.compile(rf'{_NUMBER}\s*(?:{_VOLUME_WORDS})(?![\w/])', re.IGNORECASE)
 _COST_RE = re.compile(
     rf'(?:(?:{_CURRENCY_WORDS})\s*{_NUMBER})|(?:{_NUMBER}\s*(?:{_CURRENCY_WORDS})(?!\w))',
@@ -59,6 +75,10 @@ class FuelDraft:
     volume: float = None
     total_cost: float = None
     price_per_unit: float = None
+    # What the message measured the volume and price in: 'L', 'gal' or None
+    # when it named no unit (then it means the account's own unit).
+    volume_unit: str = None
+    price_unit: str = None
     odometer: float = None
     is_full_tank: bool = True
     text: str = ''
@@ -78,6 +98,8 @@ class QuickLogResult:
     warnings: list = field(default_factory=list)
     # When the vehicle is ambiguous, the candidates to ask about.
     choices: list = field(default_factory=list)
+    # With ``unusual_price``: what this vehicle usually pays per unit.
+    usual_price: float = None
 
 
 def to_number(raw):
@@ -117,11 +139,16 @@ def parse_fuel_message(text):
     draft = FuelDraft(text=text)
     remaining = text
 
+    unit_of = [None]
+
     def take(regex):
         nonlocal remaining
+        unit_of[0] = None
         match = regex.search(remaining)
         if not match:
             return None
+        if regex is _VOLUME_RE or (regex is _PRICE_RE and re.search(r'/|per\s', match.group(0), re.IGNORECASE)):
+            unit_of[0] = 'gal' if _GALLON_RE.search(match.group(0)) else 'L'
         remaining = remaining[:match.start()] + ' ' + remaining[match.end():]
         try:
             return to_number(_first_group(match))
@@ -131,7 +158,9 @@ def parse_fuel_message(text):
     # Order matters: "120/L" must be read as a price before "120 ... L" can
     # be read as a volume, and "4800tk" before a bare number.
     draft.price_per_unit = take(_PRICE_RE)
+    draft.price_unit = unit_of[0]
     draft.volume = take(_VOLUME_RE)
+    draft.volume_unit = unit_of[0]
     draft.odometer = take(_ODO_RE)
     draft.total_cost = take(_COST_RE)
     draft.is_full_tank = not _PARTIAL_RE.search(text)
@@ -185,6 +214,34 @@ def choose_vehicle(user, text):
     return None, vehicles
 
 
+def _account_unit(user):
+    return user.volume_unit or 'L'
+
+
+def _message_unit(unit, account_unit):
+    """Which of the app's volume units a unit typed in a message means.
+
+    A bare "gal" is a gallon of whichever kind the account already uses, and
+    a US gallon for an account that works in litres.
+    """
+    if unit == 'gal':
+        return account_unit if account_unit in ('gal', 'us_gal') else 'us_gal'
+    return 'L' if unit == 'L' else None
+
+
+def _litres_per(unit):
+    return _to_litres(1, unit)
+
+
+def _typical_price(vehicle):
+    """The median unit price of the vehicle's last few fill-ups, if it has any."""
+    prices = [price for (price,) in db.session.query(FuelLog.price_per_unit)
+              .filter(FuelLog.vehicle_id == vehicle.id, FuelLog.price_per_unit > 0)
+              .order_by(FuelLog.date.desc(), FuelLog.id.desc())
+              .limit(PRICE_HISTORY)]
+    return median(prices) if prices else None
+
+
 def _out_of_range(value, maximum):
     return value is not None and not (0 <= value <= maximum)
 
@@ -197,7 +254,7 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
     caller commits nothing; this function commits on success.
 
     Warnings it may return: ``no_odometer``, ``odometer_below_last``,
-    ``ignored_numbers``.
+    ``ignored_numbers``, ``unusual_price``.
     """
     result = QuickLogResult()
     if not user.can_write('fuel'):
@@ -221,6 +278,16 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
     result.vehicle = vehicle
 
     volume, total_cost, price = draft.volume, draft.total_cost, draft.price_per_unit
+    # "17.8L" on an account kept in gallons is a litre figure: convert it
+    # rather than store it as if it were already in the account's unit.
+    account_unit = _account_unit(user)
+    typed_volume_unit = _message_unit(draft.volume_unit, account_unit)
+    if volume is not None and typed_volume_unit and typed_volume_unit != account_unit:
+        volume = round(volume * _litres_per(typed_volume_unit) / _litres_per(account_unit), 3)
+    typed_price_unit = _message_unit(draft.price_unit, account_unit)
+    if price is not None and typed_price_unit and typed_price_unit != account_unit:
+        price = round(price * _litres_per(account_unit) / _litres_per(typed_price_unit), 4)
+
     if volume and price is not None and total_cost is None:
         total_cost = round(volume * price, 2)
     elif volume and total_cost is not None and price is None:
@@ -240,6 +307,11 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
             result.warnings.append('odometer_below_last')
     if draft.unparsed_numbers:
         result.warnings.append('ignored_numbers')
+    if price:
+        usual = _typical_price(vehicle)
+        if usual and not (usual / UNUSUAL_PRICE_FACTOR <= price <= usual * UNUSUAL_PRICE_FACTOR):
+            result.warnings.append('unusual_price')
+            result.usual_price = usual
 
     log = FuelLog(
         vehicle_id=vehicle.id,
