@@ -485,3 +485,30 @@ class TestExpenseIndexLayout:
                                 data={'next': '/expenses/?category=parking'})
         assert resp.status_code == 302
         assert resp.headers['Location'].endswith('/expenses/?category=parking')
+
+    def test_index_avoids_sqlite_only_strftime_sql(self, auth_client, sample_vehicle, test_user):
+        from sqlalchemy import event
+        from sqlalchemy.dialects import postgresql
+
+        self._add(sample_vehicle, test_user, date(2025, 11, 5), 'parking', 'Prior year', 4)
+        self._add(sample_vehicle, test_user, date(2026, 3, 1), 'parking', 'Current year', 6)
+        db.session.commit()
+
+        pg_dialect = postgresql.dialect()
+        pg_statements = []
+
+        @event.listens_for(db.session, 'do_orm_execute')
+        def _capture(orm_execute_state):
+            pg_statements.append(str(orm_execute_state.statement.compile(dialect=pg_dialect)))
+
+        try:
+            resp = auth_client.get('/expenses/')
+        finally:
+            event.remove(db.session, 'do_orm_execute', _capture)
+
+        assert resp.status_code == 200
+        body = resp.get_data(as_text=True)
+        assert 'March 2026' in body and 'November 2025' in body
+        assert 'value="2026"' in body and 'value="2025"' in body
+        assert pg_statements
+        assert not any('strftime(' in stmt.lower() for stmt in pg_statements)
