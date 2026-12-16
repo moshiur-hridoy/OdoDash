@@ -57,4 +57,57 @@ in `.env` has no effect — edit `docker-compose.yml` instead.
 | `TAILWIND_CDN_URL` | Tailwind CDN fallback URL | `https://cdn.tailwindcss.com` |
 | `HTMX_CDN_URL` | HTMX CDN URL | `https://unpkg.com/htmx.org@1.9.10` |
 
+### Single sign-on (OpenID Connect)
+
+OdoDash can add a **Sign in with …** button next to the password form. It is
+off unless `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` are all set,
+and it never replaces password login. Any standard OpenID Connect provider
+works (Pocket ID, Authelia, Authentik, Keycloak, Google, and so on). One
+provider can be configured per instance. It is switched off in the public demo.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `OIDC_ISSUER` | The provider's address, for example `https://auth.example.com`. OdoDash reads `<issuer>/.well-known/openid-configuration` | Not set (off) |
+| `OIDC_CLIENT_ID` | Client ID from the provider | Not set |
+| `OIDC_CLIENT_SECRET` | Client secret from the provider. Keep it in the environment, not in a file in the repository | Not set |
+| `OIDC_SCOPES` | Scopes to request. `email` is required | `openid email profile` |
+| `OIDC_PROVIDER_NAME` | Name on the button ("Sign in with Pocket ID") | `SSO` |
+| `OIDC_REDIRECT_URI` | Full callback address, if it cannot be worked out from `APP_URL` | Not set |
+| `OIDC_AUTO_CREATE` | Set to `true` to create a read-only account for a verified email that has none yet | `false` |
+
+How people are matched to accounts:
+
+- By **email**, ignoring case, and only when the provider says the email is
+  verified (or says nothing about it). A display name is never used.
+- At the first SSO login the provider's stable user id (`sub`) is saved on the
+  account. After that the account is found by that id, so a later email change
+  at the provider cannot open somebody else's account. An account already tied
+  to one identity refuses a different one.
+- Nobody is created by default. A person with no matching account sees "No
+  account matches this email address" and an administrator has to add them
+  first, or you set `OIDC_AUTO_CREATE=true` (new accounts are read-only viewers
+  and have a random password until they reset it).
+- Usernames and passwords, API keys and the Home Assistant key keep working as
+  before, and signing out only signs out of OdoDash.
+
+Set `APP_URL` when OdoDash sits behind a reverse proxy: the callback address is
+built from it (`APP_URL` + `/auth/oidc/callback`), so the provider always sends
+people back to the right host and scheme.
+
+**Example: Pocket ID.** In Pocket ID create an OIDC client of the confidential
+kind with the callback `https://cars.example.com/auth/oidc/callback`, and limit
+which user groups may use it. Then give OdoDash:
+
+```yaml
+environment:
+  - APP_URL=https://cars.example.com
+  - OIDC_ISSUER=https://auth.example.com
+  - OIDC_CLIENT_ID=<client id>
+  - OIDC_CLIENT_SECRET=<client secret>
+  - OIDC_PROVIDER_NAME=Pocket ID
+```
+
+Each person's email in the provider must match the email on their OdoDash
+account (Settings shows it).
+
 By default, Tailwind loads from `app/static/vendor/tailwindcss.js` and falls back to the CDN URL if the local asset is missing.

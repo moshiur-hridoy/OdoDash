@@ -215,6 +215,19 @@ class Config:
     # links are built from it rather than from the request's Host header.
     APP_URL = os.environ.get('APP_URL', '').strip().rstrip('/')
 
+    # Optional OpenID Connect sign-in (#48). Off unless the issuer, client id
+    # and client secret are all set; password login is never replaced. The
+    # secret only ever comes from the environment.
+    OIDC_ISSUER = os.environ.get('OIDC_ISSUER', '').strip().rstrip('/')
+    OIDC_CLIENT_ID = os.environ.get('OIDC_CLIENT_ID', '').strip()
+    OIDC_CLIENT_SECRET = os.environ.get('OIDC_CLIENT_SECRET', '').strip()
+    OIDC_SCOPES = os.environ.get('OIDC_SCOPES', '').strip() or 'openid email profile'
+    OIDC_PROVIDER_NAME = os.environ.get('OIDC_PROVIDER_NAME', '').strip() or 'SSO'
+    # Leave empty to build the callback from APP_URL (or the request).
+    OIDC_REDIRECT_URI = os.environ.get('OIDC_REDIRECT_URI', '').strip()
+    # Create a read-only account for a verified email that has none yet.
+    OIDC_AUTO_CREATE = os.environ.get('OIDC_AUTO_CREATE', '').strip().lower() in ('1', 'true', 'yes', 'on')
+
     # Session and "remember me" cookies: never readable from JavaScript, and
     # not sent on cross-site subrequests (form posts, images, iframes), which
     # blunts CSRF and login-state probing. Lax still sends them when a user

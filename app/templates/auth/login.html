@@ -38,6 +38,12 @@
 
     {{ button(_('Sign in'), type='submit', block=true) }}
 </form>
+
+{% if oidc_enabled %}
+<div class="auth__alt">
+    {{ button(_('Sign in with %(provider)s', provider=oidc_provider_name), href=url_for('auth.oidc_login', next=request.args.get('next')), variant='secondary', block=true) }}
+</div>
+{% endif %}
 {% endblock %}
 
 {% block auth_after %}{% if registration_enabled %}{{ _("Don't have an account?") }} <a href="{{ url_for('auth.register') }}" class="auth__link">{{ _('Register') }}</a>{% endif %}{% endblock %}

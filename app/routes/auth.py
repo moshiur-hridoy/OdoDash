@@ -1,7 +1,7 @@
 import os
 import uuid
 import requests
-from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, jsonify
+from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, jsonify, abort, session
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_babel import gettext as _
 from sqlalchemy import func
@@ -13,7 +13,7 @@ from app.security import (
     validate_webhook_url, admin_required, login_throttle
 )
 from app.services.notifications import NotificationService
-from app.services import account_deletion, scheduled_backup
+from app.services import account_deletion, scheduled_backup, oidc
 from app.services.uploads import remove_unused_upload
 from config import APP_VERSION, DISPLAY_VERSION, RELEASE_CHANNEL, GITHUB_REPO
 
@@ -65,6 +65,49 @@ def login():
     return render_template('auth/login.html', **_login_page_context())
 
 
+@bp.route('/oidc/login')
+def oidc_login():
+    if not oidc.is_enabled():
+        abort(404)
+    if current_user.is_authenticated:
+        return redirect(get_start_page_url(current_user))
+    # Keep a safe return address across the round trip to the provider.
+    session['oidc_next'] = get_safe_redirect_url(request.args.get('next'), default=None)
+    try:
+        return oidc.get_client().authorize_redirect(oidc.redirect_uri())
+    except Exception:
+        current_app.logger.exception('OIDC: could not start sign-in')
+        flash(_('Single sign-on is not available right now.'), 'error')
+        return redirect(url_for('auth.login'))
+
+
+@bp.route('/oidc/callback')
+def oidc_callback():
+    if not oidc.is_enabled():
+        abort(404)
+    next_page = session.pop('oidc_next', None)
+    try:
+        client = oidc.get_client()
+        token = client.authorize_access_token()
+        claims = token.get('userinfo')
+        if not claims:
+            claims = client.userinfo(token=token)
+        user = oidc.resolve_user(dict(claims))
+    except oidc.OidcError as exc:
+        current_app.logger.warning('OIDC sign-in refused: %s', exc)
+        flash(str(exc), 'error')
+        return redirect(url_for('auth.login'))
+    except Exception:
+        # Bad state or nonce, an expired code, an unreachable provider.
+        current_app.logger.warning('OIDC sign-in failed', exc_info=True)
+        flash(_('Single sign-on failed. Please try again.'), 'error')
+        return redirect(url_for('auth.login'))
+
+    login_user(user)
+    safe_redirect = get_safe_redirect_url(next_page, default=None)
+    return redirect(safe_redirect or get_start_page_url(user))
+
+
 def _login_page_context():
     registration_enabled = AppSettings.get('registration_enabled', 'true') == 'true'
     smtp_configured = bool(
@@ -72,7 +115,12 @@ def _login_page_context():
         AppSettings.get('smtp_host') and
         AppSettings.get('smtp_username')
     )
-    return {'registration_enabled': registration_enabled, 'smtp_configured': smtp_configured}
+    return {
+        'registration_enabled': registration_enabled,
+        'smtp_configured': smtp_configured,
+        'oidc_enabled': oidc.is_enabled(),
+        'oidc_provider_name': oidc.provider_name(),
+    }
 
 
 def _reset_link(token):

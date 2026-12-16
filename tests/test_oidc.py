@@ -1,0 +1,319 @@
+"""Optional OpenID Connect sign-in (#48). The identity provider is mocked."""
+import pytest
+from authlib.integrations.base_client.errors import MismatchingStateError
+
+from app import db
+from app.models import User, ROLE_VIEWER, ROLE_EDITOR
+from app.services import oidc
+
+
+class FakeClient:
+    """Stands in for the Authlib client: no network, claims chosen by the test."""
+
+    def __init__(self, claims=None, error=None):
+        self.claims = claims
+        self.error = error
+        self.redirect_to = None
+
+    def authorize_redirect(self, uri):
+        from flask import redirect
+        self.redirect_to = uri
+        return redirect('https://idp.example/authorize?x=1')
+
+    def authorize_access_token(self):
+        if self.error:
+            raise self.error
+        return {'userinfo': self.claims}
+
+
+@pytest.fixture
+def oidc_on(app):
+    app.config.update(
+        OIDC_ISSUER='https://idp.example',
+        OIDC_CLIENT_ID='client-id',
+        OIDC_CLIENT_SECRET='client-secret',
+        OIDC_PROVIDER_NAME='Pocket ID',
+        OIDC_AUTO_CREATE=False,
+    )
+    return app
+
+
+def use_client(monkeypatch, **kwargs):
+    fake = FakeClient(**kwargs)
+    monkeypatch.setattr(oidc, 'get_client', lambda: fake)
+    return fake
+
+
+def signed_in_id(client):
+    with client.session_transaction() as sess:
+        value = sess.get('_user_id')
+    # The cookie holds '<id>:<session token>' (see User.get_id).
+    return value.split(':')[0] if value else None
+
+
+def claims(**overrides):
+    base = {'sub': 'sub-1', 'email': 'test@example.com', 'email_verified': True,
+            'preferred_username': 'tester'}
+    base.update(overrides)
+    return base
+
+
+class TestOffByDefault:
+    def test_routes_are_404(self, client):
+        assert client.get('/auth/oidc/login').status_code == 404
+        assert client.get('/auth/oidc/callback').status_code == 404
+
+    def test_login_page_has_no_button(self, client):
+        assert b'/auth/oidc/login' not in client.get('/auth/login').data
+
+    def test_partial_config_stays_off(self, app, client):
+        app.config.update(OIDC_ISSUER='https://idp.example', OIDC_CLIENT_ID='x', OIDC_CLIENT_SECRET='')
+        assert client.get('/auth/oidc/login').status_code == 404
+
+    def test_demo_mode_disables_it(self, oidc_on, client):
+        oidc_on.config['DEMO_MODE'] = True
+        assert client.get('/auth/oidc/login').status_code == 404
+        assert b'/auth/oidc/login' not in client.get('/auth/login').data
+
+
+class TestLoginPage:
+    def test_button_shows_with_provider_name(self, oidc_on, client):
+        page = client.get('/auth/login').data
+        assert b'/auth/oidc/login' in page
+        assert b'Pocket ID' in page
+        assert b'name="password"' in page  # password login is still there
+
+    def test_login_redirects_to_provider(self, oidc_on, client, monkeypatch):
+        fake = use_client(monkeypatch)
+        response = client.get('/auth/oidc/login')
+        assert response.status_code == 302
+        assert response.headers['Location'].startswith('https://idp.example/')
+        assert fake.redirect_to.endswith('/auth/oidc/callback')
+
+
+class TestRedirectUri:
+    def test_app_url_wins_over_request_host(self, oidc_on):
+        oidc_on.config['APP_URL'] = 'https://cars.example.com'
+        with oidc_on.test_request_context('/'):
+            assert oidc.redirect_uri() == 'https://cars.example.com/auth/oidc/callback'
+
+    def test_explicit_uri_wins(self, oidc_on):
+        oidc_on.config['OIDC_REDIRECT_URI'] = 'https://other.example/cb'
+        with oidc_on.test_request_context('/'):
+            assert oidc.redirect_uri() == 'https://other.example/cb'
+
+    def test_client_uses_pkce_and_discovery(self, oidc_on):
+        with oidc_on.test_request_context('/'):
+            client = oidc.get_client()
+        assert client.client_kwargs['code_challenge_method'] == 'S256'
+        registry = oidc_on.extensions['oidc_oauth']._registry['oidc'][1]
+        assert registry['server_metadata_url'] == 'https://idp.example/.well-known/openid-configuration'
+
+
+class TestCallback:
+    def test_matches_by_email_and_pins_sub(self, oidc_on, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims(email='TEST@Example.com'))
+        response = client.get('/auth/oidc/callback')
+        assert response.status_code == 302
+        assert signed_in_id(client) is not None
+        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+
+    def test_returning_user_found_by_sub_after_email_change(self, oidc_on, client, test_user, monkeypatch):
+        test_user.oidc_sub = 'sub-1'
+        db.session.commit()
+        use_client(monkeypatch, claims=claims(email='new-address@example.com'))
+        client.get('/auth/oidc/callback')
+        assert str(test_user.id) == signed_in_id(client)
+
+    def test_other_identity_cannot_take_a_pinned_account(self, oidc_on, client, test_user, monkeypatch):
+        test_user.oidc_sub = 'someone-else'
+        db.session.commit()
+        use_client(monkeypatch, claims=claims())
+        response = client.get('/auth/oidc/callback', follow_redirects=True)
+        assert signed_in_id(client) is None
+        assert b'linked to a different sign-in identity' in response.data
+
+    def test_unknown_email_refused(self, oidc_on, client, monkeypatch):
+        use_client(monkeypatch, claims=claims(email='nobody@example.com'))
+        response = client.get('/auth/oidc/callback', follow_redirects=True)
+        assert signed_in_id(client) is None
+        assert b'No account matches this email' in response.data
+        assert User.query.filter_by(email='nobody@example.com').first() is None
+
+    @pytest.mark.parametrize('flag', [False, 'false', 'no', 0])
+    def test_unverified_email_refused(self, oidc_on, client, test_user, monkeypatch, flag):
+        use_client(monkeypatch, claims=claims(email_verified=flag))
+        client.get('/auth/oidc/callback')
+        assert signed_in_id(client) is None
+        assert db.session.get(User, test_user.id).oidc_sub is None
+
+    def test_missing_verified_claim_is_accepted(self, oidc_on, client, test_user, monkeypatch):
+        data = claims()
+        del data['email_verified']
+        use_client(monkeypatch, claims=data)
+        client.get('/auth/oidc/callback')
+        assert str(test_user.id) == signed_in_id(client)
+
+    def test_missing_email_refused(self, oidc_on, client, monkeypatch):
+        use_client(monkeypatch, claims={'sub': 'sub-9'})
+        client.get('/auth/oidc/callback')
+        assert signed_in_id(client) is None
+
+    def test_matching_by_display_name_never_happens(self, oidc_on, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims(email='other@example.com', preferred_username='testuser',
+                                              name='testuser'))
+        client.get('/auth/oidc/callback')
+        assert signed_in_id(client) is None
+
+    def test_bad_state_is_a_clean_failure(self, oidc_on, client, monkeypatch):
+        use_client(monkeypatch, error=MismatchingStateError())
+        response = client.get('/auth/oidc/callback', follow_redirects=True)
+        assert signed_in_id(client) is None
+        assert b'Single sign-on failed' in response.data
+
+    def test_safe_next_is_kept_and_external_dropped(self, oidc_on, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        client.get('/auth/oidc/login?next=/fuel/')
+        assert client.get('/auth/oidc/callback').headers['Location'].endswith('/fuel/')
+        client.get('/auth/logout')
+        client.get('/auth/oidc/login?next=https://evil.example/')
+        location = client.get('/auth/oidc/callback').headers['Location']
+        assert 'evil.example' not in location
+
+
+class TestAutoCreate:
+    def test_off_by_default(self, oidc_on, client, monkeypatch):
+        use_client(monkeypatch, claims=claims(email='new@example.com', sub='sub-new'))
+        client.get('/auth/oidc/callback')
+        assert User.query.filter_by(email='new@example.com').first() is None
+
+    def test_creates_a_read_only_account(self, oidc_on, client, monkeypatch):
+        oidc_on.config['OIDC_AUTO_CREATE'] = True
+        use_client(monkeypatch, claims=claims(email='new@example.com', sub='sub-new',
+                                              preferred_username='newbie'))
+        client.get('/auth/oidc/callback')
+        user = User.query.filter_by(email='new@example.com').first()
+        assert user is not None and signed_in_id(client) == str(user.id)
+        assert user.role == ROLE_VIEWER and user.role != ROLE_EDITOR
+        assert not user.is_admin
+        assert user.oidc_sub == 'sub-new'
+        assert user.username == 'newbie'
+
+    def test_username_collision_gets_a_suffix(self, oidc_on, client, test_user, monkeypatch):
+        oidc_on.config['OIDC_AUTO_CREATE'] = True
+        use_client(monkeypatch, claims=claims(email='new@example.com', sub='sub-new',
+                                              preferred_username='testuser'))
+        client.get('/auth/oidc/callback')
+        assert User.query.filter_by(email='new@example.com').first().username == 'testuser2'
+
+    def test_unverified_email_never_creates(self, oidc_on, client, monkeypatch):
+        oidc_on.config['OIDC_AUTO_CREATE'] = True
+        use_client(monkeypatch, claims=claims(email='new@example.com', email_verified=False))
+        client.get('/auth/oidc/callback')
+        assert User.query.filter_by(email='new@example.com').first() is None
+
+
+# ---------------------------------------------------------------------------
+# End to end through Authlib itself: a fake provider answers discovery, the
+# key set and the token request, so state, nonce, PKCE and the ID token
+# signature are really checked.
+# ---------------------------------------------------------------------------
+
+import json
+import time
+from urllib.parse import urlparse, parse_qs
+
+import requests
+from joserfc import jwt
+from joserfc.jwk import RSAKey
+
+ISSUER = 'https://idp.example'
+
+
+class FakeProvider:
+    def __init__(self):
+        self.key = RSAKey.generate_key(2048, parameters={'kid': 'k1'})
+        self.token_requests = []
+        self.sign_with = self.key
+        self.nonce = None
+        self.email = 'test@example.com'
+
+    def id_token(self, client_id='client-id', nonce=None, aud=None):
+        now = int(time.time())
+        payload = {'iss': ISSUER, 'sub': 'sub-1', 'aud': aud or client_id, 'iat': now, 'exp': now + 300,
+                   'nonce': nonce or self.nonce, 'email': self.email, 'email_verified': True,
+                   'preferred_username': 'tester'}
+        return jwt.encode({'alg': 'RS256', 'kid': 'k1'}, payload, self.sign_with)
+
+    def handle(self, session, method, url, **kwargs):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers['Content-Type'] = 'application/json'
+        if url.endswith('/.well-known/openid-configuration'):
+            body = {'issuer': ISSUER, 'authorization_endpoint': ISSUER + '/authorize',
+                    'token_endpoint': ISSUER + '/token', 'jwks_uri': ISSUER + '/jwks',
+                    'userinfo_endpoint': ISSUER + '/userinfo',
+                    'id_token_signing_alg_values_supported': ['RS256']}
+        elif url.endswith('/jwks'):
+            body = {'keys': [self.key.as_dict(private=False)]}
+        elif url.endswith('/token'):
+            self.token_requests.append(kwargs.get('data'))
+            body = {'access_token': 'at', 'token_type': 'Bearer', 'expires_in': 300,
+                    'id_token': self.id_token()}
+        else:
+            raise AssertionError('unexpected request to ' + url)
+        response._content = json.dumps(body).encode()
+        return response
+
+
+@pytest.fixture
+def provider(oidc_on, monkeypatch):
+    fake = FakeProvider()
+    monkeypatch.setattr(requests.Session, 'request', lambda self, method, url, **kw: fake.handle(self, method, url, **kw))
+    return fake
+
+
+def start(client):
+    """Begin sign-in and return the query the provider was sent."""
+    location = client.get('/auth/oidc/login').headers['Location']
+    assert location.startswith(ISSUER + '/authorize')
+    return {k: v[0] for k, v in parse_qs(urlparse(location).query).items()}
+
+
+class TestFullFlow:
+    def test_sign_in_succeeds_and_sends_state_nonce_and_pkce(self, provider, client, test_user):
+        query = start(client)
+        assert query['response_type'] == 'code'
+        assert query['code_challenge_method'] == 'S256' and query['code_challenge']
+        assert query['state'] and query['nonce']
+        provider.nonce = query['nonce']
+
+        response = client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': query['state']})
+        assert response.status_code == 302
+        assert signed_in_id(client) == str(test_user.id)
+        # The code verifier went to the token endpoint, and the callback is the registered one.
+        sent = provider.token_requests[0]
+        assert 'code_verifier=' in sent if isinstance(sent, str) else sent.get('code_verifier')
+
+    def test_wrong_state_is_refused(self, provider, client, test_user):
+        query = start(client)
+        provider.nonce = query['nonce']
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': 'forged'})
+        assert signed_in_id(client) is None
+
+    def test_wrong_nonce_is_refused(self, provider, client, test_user):
+        query = start(client)
+        provider.nonce = 'not-the-nonce'
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': query['state']})
+        assert signed_in_id(client) is None
+
+    def test_token_signed_with_another_key_is_refused(self, provider, client, test_user):
+        query = start(client)
+        provider.nonce = query['nonce']
+        provider.sign_with = RSAKey.generate_key(2048, parameters={'kid': 'k1'})
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': query['state']})
+        assert signed_in_id(client) is None
+
+    def test_callback_without_starting_is_refused(self, provider, client, test_user):
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': 'x'})
+        assert signed_in_id(client) is None

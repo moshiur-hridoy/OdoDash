@@ -143,6 +143,10 @@ class User(UserMixin, db.Model):
     ha_token = db.Column(db.String(64), unique=True, index=True)
     ha_token_created_at = db.Column(db.DateTime)
 
+    # OpenID Connect: the identity provider's stable user id, pinned at the
+    # first SSO login so a later email change there cannot reach this account.
+    oidc_sub = db.Column(db.String(255), unique=True, index=True)
+
     # Telegram bot: the private chat linked to this account, and the one-time
     # code the user sends the bot to link it.
     telegram_chat_id = db.Column(db.String(32), unique=True, index=True)
