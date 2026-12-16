@@ -17,6 +17,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 - Optional single sign-on with OpenID Connect (#48). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` and the login page gets a **Sign in with …** button for Pocket ID, Authelia, Authentik, Keycloak or any other standard provider. It is off by default and password login is unchanged. People are matched to an existing account by verified email, and the provider's user id is saved on the account at the first login so a later email change cannot open another account. No account is created unless `OIDC_AUTO_CREATE=true`, and then it is read-only. New column `users.oidc_sub`. See the Configuration docs.
 - The Telegram quick log understands gallons: `gal`, `gallons` and prices such as `$3.65/gal`. A unit typed in the message is converted to your volume unit, and you get a warning when the unit price is far from what the vehicle usually pays.
 
+### Changed
+
+- Maintenance History is grouped by month with a total for each, and shows the day beside every entry, the way the Fuel and Expenses lists do.
+
 ### Fixed
 
 - Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. It waits for a total with its currency or a price with its unit before saving (#80).

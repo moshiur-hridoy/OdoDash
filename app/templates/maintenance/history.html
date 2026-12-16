@@ -37,31 +37,51 @@
         </div>
     </form>
 
-    {% call card(flush=True) %}
-        {% if events %}
+    {% call card(flush=True, class='ds-log') %}
+        {% if groups %}
         {% if total_cost %}
         <div class="history-summary">
             <span class="ds-muted">{{ _('Filtered total') if filtered else _('Total Cost') }}</span>
             <strong>{{ total_cost|money }} <span>{{ currency }}</span></strong>
         </div>
         {% endif %}
-        <ol class="ds-list">
-            {% for event in events %}
-            {% set reading_unit = event.vehicle.get_reading_unit() %}
-            <li class="history-item">
-                <div class="history-item__date">{{ event.performed_date|format_date if event.performed_date else _('Unknown') }}</div>
-                <div>
-                    <div class="history-item__head">
-                        <h2 class="history-item__title">{{ event.name }}</h2>
-                        {% if event.maintenance_group %}{{ badge(group_labels.get(event.maintenance_group, event.maintenance_group), 'accent') }}{% endif %}
-                    </div>
-                    <p class="history-item__meta">{{ event.vehicle.name }}{% if event.odometer is not none %} · <span class="ds-num">{{ event.odometer|groupnum }} {{ reading_unit }}</span>{% endif %}</p>
-                </div>
-                <div class="history-item__cost">{% if event.cost %}{{ event.cost|money }} <span>{{ currency }}</span>{% endif %}</div>
-                {% if event.notes %}<p class="history-item__notes">{{ event.notes|linkify }}</p>{% endif %}
-            </li>
+        <div class="ds-table-wrap">
+        <table class="ds-table ds-table--stack">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _('Date') }}</th>
+                    <th scope="col">{{ _('Description') }}</th>
+                    <th scope="col" class="ds-num">{{ _('Cost') }}</th>
+                </tr>
+            </thead>
+            {% for group in groups %}
+            <tbody>
+                <tr class="ds-log__month">
+                    <th scope="colgroup" colspan="2">{{ group.month|dateformat('LLLL yyyy') if group.month else _('Unknown') }}</th>
+                    <td class="ds-num">{% if group.total %}<span class="ds-log__total-label">{{ _('Total') }}</span>{{ group.total|money }} <span>{{ currency }}</span>{% endif %}</td>
+                </tr>
+                {% for event in group.rows %}
+                {% set reading = (event.odometer|groupnum ~ ' ' ~ event.vehicle.get_reading_unit()) if event.odometer is not none else None %}
+                <tr>
+                    <td class="ds-log__date ds-log__wide">
+                        {% if event.performed_date %}
+                        <span class="ds-log__day">{{ event.performed_date|dateformat('d') }}</span>
+                        <span class="ds-log__dow">{{ event.performed_date|dateformat('EEE') }}</span>
+                        {% endif %}
+                    </td>
+                    <td data-cell="title" class="history-title">
+                        <span class="ds-log__title">{{ event.name }}{% if event.maintenance_group %} {{ badge(group_labels.get(event.maintenance_group, event.maintenance_group), 'accent') }}{% endif %}</span>
+                        <span class="ds-log__sub">{{ event.vehicle.name }}{% if reading %} · <span class="ds-num">{{ reading }}</span>{% endif %}</span>
+                        {% if event.performed_date %}<span class="ds-log__phone-meta">{{ event.performed_date|dateformat('d MMM') }}</span>{% endif %}
+                        {% if event.notes %}<span class="history-notes">{{ event.notes|linkify }}</span>{% endif %}
+                    </td>
+                    <td data-cell="value" class="ds-num">{% if event.cost %}{{ event.cost|money }} <span class="ds-log__unit">{{ currency }}</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
             {% endfor %}
-        </ol>
+        </table>
+        </div>
         {% else %}
         {{ empty_state(_('No maintenance history yet.'), None, 'wrench') }}
         {% endif %}

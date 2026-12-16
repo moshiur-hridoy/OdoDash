@@ -240,3 +240,16 @@ def test_matching_service_details_on_different_vehicles_are_not_hidden(auth_clie
     db.session.commit()
     body = auth_client.get('/maintenance/history').get_data(as_text=True)
     assert body.count('Oil service') == 2
+
+
+def test_history_is_grouped_by_month_with_totals(auth_client, sample_vehicle, test_user):
+    from app.models import Expense
+    for day, name, cost in [(date(2026, 8, 2), 'Oil', 1350), (date(2026, 8, 1), 'Plug', 450),
+                            (date(2026, 6, 9), 'Chain', 200)]:
+        db.session.add(Expense(vehicle_id=sample_vehicle.id, user_id=test_user.id, date=day,
+                               description=name, category='maintenance', cost=cost))
+    db.session.commit()
+    body = auth_client.get('/maintenance/history').get_data(as_text=True)
+    assert body.count('class="ds-log__month"') == 2
+    assert body.index('August 2026') < body.index('June 2026')
+    assert '1800.00' in body and '200.00' in body
