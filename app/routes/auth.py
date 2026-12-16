@@ -1,6 +1,7 @@
 import os
 import uuid
 import requests
+from urllib.parse import parse_qs, urlparse
 from flask import Blueprint, render_template, redirect, url_for, flash, request, current_app, jsonify, abort, session
 from flask_login import login_user, logout_user, login_required, current_user
 from flask_babel import gettext as _
@@ -71,7 +72,6 @@ def oidc_login():
         abort(404)
     if current_user.is_authenticated:
         return redirect(get_start_page_url(current_user))
-    session.pop('oidc_link', None)
     # Keep a safe return address across the round trip to the provider.
     session['oidc_next'] = get_safe_redirect_url(request.args.get('next'), default=None)
     return _to_provider(url_for('auth.login'))
@@ -82,9 +82,15 @@ def oidc_login():
 def oidc_link():
     if not oidc.is_enabled():
         abort(404)
-    # get_id carries the session token, so a password change voids the attempt.
-    session['oidc_link'] = current_user.get_id()
-    return _to_provider(url_for('auth.settings') + '#account')
+    session.pop('oidc_link', None)
+    response = _to_provider(url_for('auth.settings') + '#account')
+    # Tie the intent to this request's state, so that the answer to some other
+    # sign-in started in the same browser is not taken for it. get_id carries
+    # the session token, so a password change voids the attempt.
+    state = parse_qs(urlparse(response.location).query).get('state')
+    if state:
+        session['oidc_link'] = {'user': current_user.get_id(), 'state': state[0]}
+    return response
 
 
 @bp.route('/oidc/unlink', methods=['POST'])
@@ -112,13 +118,17 @@ def oidc_callback():
     if not oidc.is_enabled():
         abort(404)
     next_page = session.pop('oidc_next', None)
-    link_for = session.pop('oidc_link', None)
+    pending = session.get('oidc_link')
+    if pending and pending.get('state') == request.args.get('state'):
+        session.pop('oidc_link')
+    else:
+        pending = None
     # Connecting from Settings only counts for the person who started it.
-    linking = (link_for is not None and current_user.is_authenticated
-               and current_user.get_id() == link_for)
+    linking = (pending is not None and current_user.is_authenticated
+               and current_user.get_id() == pending['user'])
     back = url_for('auth.settings') + '#account' if linking else url_for('auth.login')
     try:
-        if link_for is not None and not linking:
+        if pending is not None and not linking:
             raise ValueError('the session changed while connecting')
         client = oidc.get_client()
         token = client.authorize_access_token()

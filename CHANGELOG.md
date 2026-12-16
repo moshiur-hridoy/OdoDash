@@ -14,7 +14,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Added
 
-- Optional single sign-on with OpenID Connect (#48). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` and the login page gets a **Sign in with …** button for Pocket ID, Authelia, Authentik, Keycloak or any other standard provider. It is off by default and password login is unchanged. Each person connects their account once under Settings → Account & Security; `OIDC_LINK_BY_EMAIL=true` matches accounts by verified email instead, for instances where registration is closed. No account is created unless `OIDC_AUTO_CREATE=true`, and then it is read-only. New column `users.oidc_sub`. See the Configuration docs.
+- Optional single sign-on with OpenID Connect (#48). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` and the login page gets a **Sign in with …** button for Pocket ID, Authelia, Authentik, Keycloak or any other standard provider. It is off by default and password login is unchanged. Each person connects their account once under Settings → Account & Security; `OIDC_LINK_BY_EMAIL=true` matches accounts by email instead (an address the provider marks as unverified is refused), only for instances where registration is closed and the provider does not let people claim addresses they do not own. No account is created unless `OIDC_AUTO_CREATE=true`, and then it is read-only. New column `users.oidc_sub`. See the Configuration docs.
 - The Telegram quick log understands gallons: `gal`, `gallons` and prices such as `$3.65/gal`. A unit typed in the message is converted to your volume unit, and you get a warning when the unit price is far from what the vehicle usually pays.
 
 ### Changed
@@ -23,7 +23,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Fixed
 
-- Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. It waits for a total with its currency or a price with its unit before saving (#80).
+- Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. Nothing is saved until you send the whole message again with a total and its currency, or a price with its unit (#80).
 - The Trips list excludes archived vehicles from its filters, trip rows and statistics (#81).
 - The Expenses list no longer fails with a server error on PostgreSQL. It now reads years and months with standard SQL instead of the SQLite-only `strftime`. Contributed by [@higyigma](https://github.com/higyigma) in #82.
 - Maintenance History rows have their side padding again. The dates, amounts and notes no longer touch the edges of the card.

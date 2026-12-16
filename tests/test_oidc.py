@@ -18,7 +18,7 @@ class FakeClient:
     def authorize_redirect(self, uri):
         from flask import redirect
         self.redirect_to = uri
-        return redirect('https://idp.example/authorize?x=1')
+        return redirect('https://idp.example/authorize?state=link-state')
 
     def authorize_access_token(self):
         if self.error:
@@ -121,10 +121,10 @@ class TestCallback:
         response = client.get('/auth/oidc/callback')
         assert response.status_code == 302
         assert signed_in_id(client) is not None
-        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        assert db.session.get(User, test_user.id).oidc_sub == oidc.identity_key('sub-1')
 
     def test_returning_user_found_by_sub_after_email_change(self, oidc_on, client, test_user, monkeypatch):
-        test_user.oidc_sub = 'sub-1'
+        test_user.oidc_sub = oidc.identity_key('sub-1')
         db.session.commit()
         use_client(monkeypatch, claims=claims(email='new-address@example.com'))
         client.get('/auth/oidc/callback')
@@ -201,7 +201,7 @@ class TestAutoCreate:
         assert user is not None and signed_in_id(client) == str(user.id)
         assert user.role == ROLE_VIEWER and user.role != ROLE_EDITOR
         assert not user.is_admin
-        assert user.oidc_sub == 'sub-new'
+        assert user.oidc_sub == oidc.identity_key('sub-new')
         assert user.username == 'newbie'
 
     def test_username_collision_gets_a_suffix(self, oidc_on, client, test_user, monkeypatch):
@@ -345,7 +345,7 @@ class TestEmailOnlyAtUserinfo:
 
     def test_first_sign_in_reads_the_email_from_userinfo(self, provider, client, test_user):
         assert self.sign_in(provider, client) == str(test_user.id)
-        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        assert db.session.get(User, test_user.id).oidc_sub == oidc.identity_key('sub-1')
 
     def test_userinfo_about_someone_else_is_refused(self, provider, client, test_user):
         provider.userinfo_sub = 'sub-2'
@@ -353,10 +353,13 @@ class TestEmailOnlyAtUserinfo:
         assert db.session.get(User, test_user.id).oidc_sub is None
 
     def test_linked_account_signs_in_when_userinfo_is_down(self, provider, client, test_user):
-        test_user.oidc_sub = 'sub-1'
+        test_user.oidc_sub = oidc.identity_key('sub-1')
         db.session.commit()
         provider.userinfo_down = True
         assert self.sign_in(provider, client) == str(test_user.id)
+
+
+ANSWER = '/auth/oidc/callback?state=link-state'
 
 
 class TestConnectFromSettings:
@@ -382,20 +385,20 @@ class TestConnectFromSettings:
         use_client(monkeypatch, claims=claims(email='other@elsewhere.example', email_verified=False))
         self.sign_in_as(client, test_user)
         client.post('/auth/oidc/link')
-        response = client.get('/auth/oidc/callback')
+        response = client.get(ANSWER)
         assert response.headers['Location'].endswith('/auth/settings#account')
-        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        assert db.session.get(User, test_user.id).oidc_sub == oidc.identity_key('sub-1')
         client.get('/auth/logout')
         client.get('/auth/oidc/callback')
         assert signed_in_id(client) == str(test_user.id)
 
     def test_identity_of_another_account_cannot_be_connected(self, client, test_user, admin_user, monkeypatch):
-        admin_user.oidc_sub = 'sub-1'
+        admin_user.oidc_sub = oidc.identity_key('sub-1')
         db.session.commit()
         use_client(monkeypatch, claims=claims())
         self.sign_in_as(client, test_user)
         client.post('/auth/oidc/link')
-        client.get('/auth/oidc/callback')
+        client.get(ANSWER)
         assert db.session.get(User, test_user.id).oidc_sub is None
         assert signed_in_id(client) == str(test_user.id)
 
@@ -405,9 +408,31 @@ class TestConnectFromSettings:
         client.post('/auth/oidc/link')
         client.get('/auth/logout')
         self.sign_in_as(client, admin_user)
-        client.get('/auth/oidc/callback')
+        client.get(ANSWER)
         assert db.session.get(User, test_user.id).oidc_sub is None
         assert db.session.get(User, admin_user.id).oidc_sub is None
+
+    def test_answer_to_another_sign_in_does_not_connect(self, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        self.sign_in_as(client, test_user)
+        client.post('/auth/oidc/link')
+        client.get('/auth/oidc/callback?state=some-other-tab')
+        assert db.session.get(User, test_user.id).oidc_sub is None
+        client.get(ANSWER)
+        assert db.session.get(User, test_user.id).oidc_sub == oidc.identity_key('sub-1')
+
+    def test_link_does_not_follow_a_change_of_provider(self, oidc_on, client, test_user, monkeypatch):
+        test_user.oidc_sub = oidc.identity_key('sub-1')
+        db.session.commit()
+        oidc_on.config['OIDC_ISSUER'] = 'https://another-idp.example'
+        use_client(monkeypatch, claims=claims())
+        client.get('/auth/oidc/callback')
+        assert signed_in_id(client) is None
+
+    def test_trailing_slash_is_still_the_same_provider(self, oidc_on):
+        before = oidc.identity_key('sub-1')
+        oidc_on.config['OIDC_ISSUER'] = oidc_on.config['OIDC_ISSUER'].rstrip('/') + '/'
+        assert oidc.identity_key('sub-1') == before
 
     def test_read_only_account_can_connect_and_disconnect(self, client, test_user, monkeypatch):
         test_user.role = ROLE_VIEWER
@@ -415,15 +440,15 @@ class TestConnectFromSettings:
         use_client(monkeypatch, claims=claims())
         self.sign_in_as(client, test_user)
         client.post('/auth/oidc/link')
-        client.get('/auth/oidc/callback')
-        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        client.get(ANSWER)
+        assert db.session.get(User, test_user.id).oidc_sub == oidc.identity_key('sub-1')
         client.post('/auth/oidc/unlink')
         assert db.session.get(User, test_user.id).oidc_sub is None
 
     def test_settings_offers_connect_or_disconnect(self, client, test_user):
         self.sign_in_as(client, test_user)
         assert b'/auth/oidc/link' in client.get('/auth/settings').data
-        test_user.oidc_sub = 'sub-1'
+        test_user.oidc_sub = oidc.identity_key('sub-1')
         db.session.commit()
         assert b'/auth/oidc/unlink' in client.get('/auth/settings').data
 

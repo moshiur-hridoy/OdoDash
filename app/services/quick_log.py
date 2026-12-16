@@ -233,10 +233,15 @@ def _litres_per(unit):
     return _to_litres(1, unit)
 
 
-def _typical_price(vehicle):
-    """The median unit price of the vehicle's last few fill-ups, if it has any."""
+def _typical_price(vehicle, user):
+    """The median unit price of this account's last few fill-ups, if any.
+
+    Only its own: on a shared vehicle another account may record prices per a
+    different volume unit.
+    """
     prices = [price for (price,) in db.session.query(FuelLog.price_per_unit)
-              .filter(FuelLog.vehicle_id == vehicle.id, FuelLog.price_per_unit > 0)
+              .filter(FuelLog.vehicle_id == vehicle.id, FuelLog.user_id == user.id,
+                      FuelLog.price_per_unit > 0)
               .order_by(FuelLog.date.desc(), FuelLog.id.desc())
               .limit(PRICE_HISTORY)]
     return median(prices) if prices else None
@@ -285,15 +290,23 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
     volume_converted = (volume is not None and typed_volume_unit is not None
                         and typed_volume_unit != account_unit)
     if volume_converted:
-        volume = round(volume * _litres_per(typed_volume_unit) / _litres_per(account_unit), 3)
+        volume = volume * _litres_per(typed_volume_unit) / _litres_per(account_unit)
     typed_price_unit = _message_unit(draft.price_unit, account_unit)
-    if price is not None and typed_price_unit and typed_price_unit != account_unit:
-        price = round(price * _litres_per(account_unit) / _litres_per(typed_price_unit), 4)
+    price_converted = (price is not None and typed_price_unit is not None
+                       and typed_price_unit != account_unit)
+    if price_converted:
+        price = price * _litres_per(account_unit) / _litres_per(typed_price_unit)
 
+    # Work out the third figure before rounding the converted ones, or 5 L at
+    # 10 a litre comes to 50.01 on a gallon account.
     if volume and price is not None and total_cost is None:
         total_cost = round(volume * price, 2)
     elif volume and total_cost is not None and price is None:
         price = round(total_cost / volume, 3)
+    if volume_converted:
+        volume = round(volume, 3)
+    if price_converted:
+        price = round(price, 4)
 
     if (_out_of_range(volume, MAX_VOLUME) or _out_of_range(price, MAX_UNIT_PRICE)
             or _out_of_range(total_cost, MAX_AMOUNT)
@@ -310,7 +323,7 @@ def create_fuel_log(user, text, vehicle=None, source='telegram', on_date=None):
     if draft.unparsed_numbers:
         result.warnings.append('ignored_numbers')
     if price:
-        usual = _typical_price(vehicle)
+        usual = _typical_price(vehicle, user)
         unusual = usual is not None and not (
             usual / UNUSUAL_PRICE_FACTOR <= price <= usual * UNUSUAL_PRICE_FACTOR)
         # A bare @amount needs clarification if the message uses a different

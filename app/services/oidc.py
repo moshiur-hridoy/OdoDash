@@ -4,12 +4,14 @@ Off unless OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are all set, and
 never in the public demo. Password login stays; this only adds a second way in.
 
 A person connects their identity to their account from Settings while signed
-in, and the provider's stable ``sub`` is what finds the account afterwards.
+in, and the provider's address plus its stable ``sub`` is what finds the account
+afterwards (``identity_key``).
 Matching by email is opt-in (OIDC_LINK_BY_EMAIL): OdoDash does not verify the
 addresses people type, so somebody could register another person's address first
 and receive their sign-in. No account is created unless OIDC_AUTO_CREATE is
 set, and then it is read-only.
 """
+import hashlib
 import re
 import secrets
 
@@ -36,6 +38,17 @@ def is_enabled():
 
 def provider_name():
     return current_app.config.get('OIDC_PROVIDER_NAME') or 'SSO'
+
+
+def identity_key(sub):
+    """What ``users.oidc_sub`` stores: a fingerprint of the issuer and ``sub``.
+
+    A ``sub`` is only unique within one provider, so after a change of
+    OIDC_ISSUER an old link must not answer to the new provider's ids.
+    """
+    # A trailing slash added or dropped is still the same provider.
+    issuer = (current_app.config.get('OIDC_ISSUER') or '').rstrip('/')
+    return hashlib.sha256(f'{issuer}\n{sub}'.encode()).hexdigest()
 
 
 def get_client():
@@ -125,7 +138,8 @@ def resolve_user(claims):
         raise OidcError(_l('The sign-in provider did not return a user id.'))
 
     # A returning user is found by the pinned id, whatever the email says now.
-    user = User.query.filter_by(oidc_sub=sub).first()
+    key = identity_key(sub)
+    user = User.query.filter_by(oidc_sub=key).first()
     if user:
         return user
 
@@ -148,16 +162,16 @@ def resolve_user(claims):
     if user:
         if not link_by_email:
             raise OidcError(not_connected)
-        if user.oidc_sub and user.oidc_sub != sub:
+        if user.oidc_sub and user.oidc_sub != key:
             raise OidcError(_l('This account is linked to a different sign-in identity.'))
-        user.oidc_sub = sub
+        user.oidc_sub = key
         db.session.commit()
         return user
 
     if not auto_create:
         raise OidcError(_l('No account matches this email address. Ask an administrator to create one.'))
 
-    user = User(username=_unique_username(claims, email), email=email, role=ROLE_VIEWER, oidc_sub=sub)
+    user = User(username=_unique_username(claims, email), email=email, role=ROLE_VIEWER, oidc_sub=key)
     # The account has no password of its own; a random one keeps the column
     # filled and cannot be guessed. A password reset can still set a real one.
     user.set_password(secrets.token_urlsafe(32))
@@ -174,7 +188,8 @@ def link_user(user, claims):
     sub = str(claims.get('sub') or '').strip()
     if not sub:
         raise OidcError(_l('The sign-in provider did not return a user id.'))
-    if User.query.filter(User.oidc_sub == sub, User.id != user.id).first():
+    key = identity_key(sub)
+    if User.query.filter(User.oidc_sub == key, User.id != user.id).first():
         raise OidcError(_l('This sign-in is already connected to another account.'))
-    user.oidc_sub = sub
+    user.oidc_sub = key
     db.session.commit()
