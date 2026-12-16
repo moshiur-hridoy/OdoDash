@@ -289,10 +289,30 @@
             <td>Fuel Type</td>
             <td style="text-transform: capitalize;">{{ vehicle.fuel_type or '-' }}</td>
         </tr>
-        {% if vehicle.tank_capacity %}
+        {% if vehicle.tank_capacity and vehicle.uses_fuel() %}
+        {% set tank_cap = vehicle.get_tank_capacity(user.volume_unit) %}
         <tr>
             <td>Tank Capacity</td>
-            <td>{{ vehicle.tank_capacity }} {{ user.volume_unit }}</td>
+            <td>{{ "%.1f"|format(tank_cap) if user.volume_unit != 'L' else ('%g'|format(tank_cap|round(2))) }} {{ user.volume_unit }}</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.secondary_tank_capacity and vehicle.uses_fuel() %}
+        {% set sec_tank_cap = vehicle.get_secondary_tank_capacity(user.volume_unit) %}
+        <tr>
+            <td>Secondary Tank Capacity</td>
+            <td>{{ "%.1f"|format(sec_tank_cap) if user.volume_unit != 'L' else ('%g'|format(sec_tank_cap|round(2))) }} {{ user.volume_unit }}</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.battery_capacity and vehicle.is_electric() %}
+        <tr>
+            <td>Battery Capacity</td>
+            <td>{{ '%g'|format(vehicle.battery_capacity|round(2)) }} kWh</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.secondary_battery_capacity and vehicle.is_electric() %}
+        <tr>
+            <td>Secondary Battery Capacity</td>
+            <td>{{ '%g'|format(vehicle.secondary_battery_capacity|round(2)) }} kWh</td>
         </tr>
         {% endif %}
     </table>

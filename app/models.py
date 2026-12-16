@@ -1,6 +1,7 @@
 import calendar
 import secrets
 from datetime import date, datetime, timedelta
+from typing import NamedTuple
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 from flask_babel import lazy_gettext as _l
@@ -351,7 +352,9 @@ class Vehicle(db.Model):
     fuel_type = db.Column(db.String(20), default='petrol')  # petrol, diesel, electric, hybrid, lpg
     secondary_fuel_type = db.Column(db.String(20), nullable=True)  # e.g. adblue, lpg
     tank_capacity = db.Column(db.Float)  # in liters
+    secondary_tank_capacity = db.Column(db.Float)  # in liters
     battery_capacity = db.Column(db.Float)  # in kWh for EVs
+    secondary_battery_capacity = db.Column(db.Float)  # in kWh for auxiliary EV power stations
 
     # Status
     is_active = db.Column(db.Boolean, default=True)
@@ -1083,15 +1086,15 @@ class Vehicle(db.Model):
 
     def is_electric(self):
         """Check if vehicle uses any electric propulsion"""
-        return self.fuel_type in ('electric', 'plugin_hybrid', 'hybrid')
+        return bool({self.fuel_type, self.secondary_fuel_type} & BATTERY_FUEL_TYPES)
 
     def uses_charging(self):
         """Check if vehicle can be plugged in for charging (pure EV or plug-in hybrid)"""
-        return self.fuel_type in ('electric', 'plugin_hybrid')
+        return bool({self.fuel_type, self.secondary_fuel_type} & {'electric', 'plugin_hybrid'})
 
     def uses_fuel(self):
         """Check if vehicle uses liquid fuel (not pure electric)"""
-        return self.fuel_type != 'electric'
+        return capacity_fields_for(self.fuel_type, self.secondary_fuel_type).tank
 
     def get_annual_mileage_stats(self):
         """Return mileage tracking stats for the current annual period, or None if not configured."""
@@ -1173,6 +1176,20 @@ class Vehicle(db.Model):
             'expected': expected,
         }
 
+    def _volume_capacity(self, litres, volume_unit='L'):
+        """Convert a stored tank capacity in litres to ``volume_unit``."""
+        if litres is None:
+            return None
+        return _litres_to(litres, volume_unit)
+
+    def get_tank_capacity(self, volume_unit='L'):
+        """Tank capacity converted from stored litres to ``volume_unit``."""
+        return self._volume_capacity(self.tank_capacity, volume_unit)
+
+    def get_secondary_tank_capacity(self, volume_unit='L'):
+        """Secondary tank capacity converted from stored litres to ``volume_unit``."""
+        return self._volume_capacity(self.secondary_tank_capacity, volume_unit)
+
     def to_dict(self):
         """Serialize vehicle to dictionary for API"""
         return {
@@ -1189,6 +1206,9 @@ class Vehicle(db.Model):
             'fuel_type': self.fuel_type,
             'secondary_fuel_type': self.secondary_fuel_type,
             'tank_capacity': self.tank_capacity,
+            'secondary_tank_capacity': self.secondary_tank_capacity,
+            'battery_capacity': self.battery_capacity,
+            'secondary_battery_capacity': self.secondary_battery_capacity,
             'is_active': self.is_active,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'stats': {
@@ -1242,12 +1262,83 @@ FUEL_CO2_KG_PER_LITRE = {
 }
 
 
+BATTERY_FUEL_TYPES = {'electric', 'hybrid', 'plugin_hybrid'}
+
+
+class CapacityFields(NamedTuple):
+    """Which capacity inputs apply to a vehicle's primary and secondary fuels."""
+
+    tank: bool
+    secondary_tank: bool
+    battery: bool
+    secondary_battery: bool
+
+
+def _fuel_uses_tank(fuel_type):
+    """True when ``fuel_type`` stores fuel in a tank or cylinder."""
+    return bool(fuel_type) and fuel_type != 'electric'
+
+
+def capacity_slots_for(fuel_type, secondary_fuel_type=None):
+    """Return ``(primary_fields, secondary_fields)`` placed under each fuel selector."""
+    primary_tank = _fuel_uses_tank(fuel_type) or (not fuel_type and not secondary_fuel_type)
+    primary_battery = fuel_type in BATTERY_FUEL_TYPES
+    secondary_tank = _fuel_uses_tank(secondary_fuel_type)
+    secondary_battery = secondary_fuel_type in BATTERY_FUEL_TYPES
+
+    primary_fields = []
+    if primary_tank:
+        primary_fields.append('tank_capacity')
+    if primary_battery:
+        primary_fields.append('battery_capacity')
+
+    secondary_fields = []
+    if secondary_tank:
+        secondary_fields.append('secondary_tank_capacity' if primary_tank else 'tank_capacity')
+    if secondary_battery:
+        secondary_fields.append('secondary_battery_capacity' if primary_battery else 'battery_capacity')
+
+    return primary_fields, secondary_fields
+
+
+def capacity_fields_for(fuel_type, secondary_fuel_type=None):
+    """Return ``CapacityFields`` for a primary and secondary fuel pair."""
+    primary_fields, secondary_fields = capacity_slots_for(fuel_type, secondary_fuel_type)
+    active = set(primary_fields) | set(secondary_fields)
+    return CapacityFields(
+        'tank_capacity' in active,
+        'secondary_tank_capacity' in active,
+        'battery_capacity' in active,
+        'secondary_battery_capacity' in active,
+    )
+
+
+VOLUME_UNIT_LABELS = {
+    'L': 'L',
+    'gal': 'gal',
+    'us_gal': 'US gal',
+}
+
+
+def volume_unit_label(volume_unit):
+    """Short display label for a stored volume_unit code."""
+    return VOLUME_UNIT_LABELS.get(volume_unit, volume_unit or 'L')
+
+
 def _to_litres(volume, volume_unit):
     if volume_unit == 'gal':
         return volume * 4.54609
     if volume_unit == 'us_gal':
         return volume * 3.78541
     return volume  # already litres
+
+
+def _litres_to(litres, volume_unit):
+    if volume_unit == 'gal':
+        return litres / 4.54609
+    if volume_unit == 'us_gal':
+        return litres / 3.78541
+    return litres
 
 
 def _to_uk_gallons(volume, volume_unit):
@@ -2476,23 +2567,27 @@ class Trip(db.Model):
             return 0
         return self.end_odometer - self.start_odometer
 
-    @property
-    def fuel_used(self):
-        """Approximate fuel burnt on the trip from the gauge readings.
+    def get_fuel_used(self, volume_unit='L'):
+        """Approximate fuel burnt on the trip in ``volume_unit`` from gauge readings.
 
-        Returned in the same unit as the vehicle's tank capacity. ``None`` when
-        either reading or the tank capacity is missing, or when the tank ended
-        fuller than it started (a fill-up mid-trip makes the figure meaningless).
+        ``None`` when either reading or the tank capacity is missing, or when
+        the tank ended fuller than it started (a fill-up mid-trip makes the
+        figure meaningless).
         """
         if self.start_fuel_level is None or self.end_fuel_level is None:
             return None
-        capacity = self.vehicle.tank_capacity if self.vehicle else None
+        capacity = self.vehicle.get_tank_capacity(volume_unit) if self.vehicle else None
         if not capacity:
             return None
         used = (self.start_fuel_level - self.end_fuel_level) / 100 * capacity
         if used < 0:
             return None
         return used
+
+    @property
+    def fuel_used(self):
+        """Approximate fuel burnt on the trip in litres."""
+        return self.get_fuel_used('L')
 
     def to_dict(self):
         """Serialize trip to dictionary for API"""

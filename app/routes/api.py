@@ -450,7 +450,11 @@ def api_create_vehicle():
         registration=data.get('registration'),
         vin=data.get('vin'),
         fuel_type=data.get('fuel_type', 'petrol'),
-        tank_capacity=data.get('tank_capacity')
+        secondary_fuel_type=data.get('secondary_fuel_type') or None,
+        tank_capacity=data.get('tank_capacity'),
+        secondary_tank_capacity=data.get('secondary_tank_capacity'),
+        battery_capacity=data.get('battery_capacity'),
+        secondary_battery_capacity=data.get('secondary_battery_capacity'),
     )
 
     db.session.add(vehicle)
@@ -506,8 +510,16 @@ def api_update_vehicle(vehicle_id):
         vehicle.vin = data['vin']
     if 'fuel_type' in data:
         vehicle.fuel_type = data['fuel_type']
+    if 'secondary_fuel_type' in data:
+        vehicle.secondary_fuel_type = data['secondary_fuel_type'] or None
     if 'tank_capacity' in data:
         vehicle.tank_capacity = data['tank_capacity']
+    if 'secondary_tank_capacity' in data:
+        vehicle.secondary_tank_capacity = data['secondary_tank_capacity']
+    if 'battery_capacity' in data:
+        vehicle.battery_capacity = data['battery_capacity']
+    if 'secondary_battery_capacity' in data:
+        vehicle.secondary_battery_capacity = data['secondary_battery_capacity']
     if 'is_active' in data:
         vehicle.is_active = data['is_active']
 
@@ -2037,11 +2049,14 @@ def export_json():
             'registration': vehicle.registration,
             'vin': vehicle.vin,
             'fuel_type': vehicle.fuel_type,
+            'secondary_fuel_type': vehicle.secondary_fuel_type,
             'tank_capacity': vehicle.tank_capacity,
+            'secondary_tank_capacity': vehicle.secondary_tank_capacity,
             'starting_odometer': vehicle.starting_odometer,
             'odometer_unit': vehicle.odometer_unit,
             'tracking_unit': vehicle.tracking_unit,
             'battery_capacity': vehicle.battery_capacity,
+            'secondary_battery_capacity': vehicle.secondary_battery_capacity,
             'is_active': vehicle.is_active,
             'notes': vehicle.notes,
             'image_filename': vehicle.image_filename,

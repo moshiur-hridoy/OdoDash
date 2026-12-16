@@ -102,10 +102,36 @@
                 <p class="form-hint">{{ _('Optional. Use for vehicles with a secondary fluid to track, e.g. AdBlue alongside Diesel.') }}</p>
             </div>
         </div>
-        <div class="ds-field">
-            <label class="ds-field__label" for="tank_capacity">{{ _('Tank Capacity (L)') }}</label>
-            <input type="number" name="tank_capacity" id="tank_capacity" class="ds-control" inputmode="decimal" step="0.1"
-                   value="{{ vehicle.tank_capacity if vehicle and vehicle.tank_capacity is not none else '' }}" placeholder="{{ _('e.g., 50') }}">
+        {% set tank_display = ('%g'|format(vehicle.get_tank_capacity(current_user.volume_unit)|round(2))) if vehicle and vehicle.tank_capacity is not none else '' %}
+        {% set secondary_tank_display = ('%g'|format(vehicle.get_secondary_tank_capacity(current_user.volume_unit)|round(2))) if vehicle and vehicle.secondary_tank_capacity is not none else '' %}
+        {% set battery_display = ('%g'|format(vehicle.battery_capacity|round(2))) if vehicle and vehicle.battery_capacity is not none else '' %}
+        {% set secondary_battery_display = ('%g'|format(vehicle.secondary_battery_capacity|round(2))) if vehicle and vehicle.secondary_battery_capacity is not none else '' %}
+        {% set capacity_configs = {
+            'tank_capacity': {'id': 'tank-capacity-field', 'label': _('Tank Capacity'), 'value': tank_display, 'placeholder': _('e.g., 50') if current_user.volume_unit == 'L' else _('e.g., 15'), 'unit': volume_unit_label},
+            'secondary_tank_capacity': {'id': 'secondary-tank-capacity-field', 'label': _('Secondary Tank Capacity'), 'value': secondary_tank_display, 'placeholder': _('e.g., 40') if current_user.volume_unit == 'L' else _('e.g., 10'), 'unit': volume_unit_label},
+            'battery_capacity': {'id': 'battery-capacity-field', 'label': _('Battery Capacity'), 'value': battery_display, 'placeholder': _('e.g., 72.8'), 'unit': 'kWh'},
+            'secondary_battery_capacity': {'id': 'secondary-battery-capacity-field', 'label': _('Secondary Battery Capacity'), 'value': secondary_battery_display, 'placeholder': _('e.g., 2.0'), 'unit': 'kWh'},
+        } %}
+        {% macro capacity_field(name, hidden=false) -%}
+        {% set cfg = capacity_configs[name] %}
+        <div class="ds-field" id="{{ cfg.id }}"{% if hidden %} hidden{% endif %}>
+            <label class="ds-field__label" for="{{ name }}">{{ cfg.label }}</label>
+            <div class="ds-affix">
+                <input type="number" name="{{ name }}" id="{{ name }}" class="ds-control" inputmode="decimal" step="0.1" min="0"
+                       value="{{ cfg.value }}" placeholder="{{ cfg.placeholder }}">
+                <span class="ds-affix__unit">{{ cfg.unit }}</span>
+            </div>
+        </div>
+        {%- endmacro %}
+        {% set active_capacity_fields = primary_capacity_fields + secondary_capacity_fields %}
+        <div class="form-grid" id="capacity-fields-grid">
+            <div class="form-stack" id="primary-capacity-slot">
+                {% for name in primary_capacity_fields %}{{ capacity_field(name) }}{% endfor %}
+            </div>
+            <div class="form-stack" id="secondary-capacity-slot"{% if not secondary_capacity_fields %} hidden{% endif %}>
+                {% for name in secondary_capacity_fields %}{{ capacity_field(name) }}{% endfor %}
+                {% for name in capacity_configs if name not in active_capacity_fields %}{{ capacity_field(name, hidden=true) }}{% endfor %}
+            </div>
         </div>
         <div class="form-grid">
             <fieldset class="ds-field">
@@ -270,9 +296,55 @@ document.addEventListener('DOMContentLoaded', function () {
         if (remove) remove.closest('.spec-row').remove();
     });
 
-    // Tessie only applies to electric vehicles.
-    var tessie = document.getElementById('tessie-section');
+    // Capacity fields sit under whichever fuel selector owns them.
     var fuel = document.getElementById('fuel_type');
+    var secondaryFuel = document.getElementById('secondary_fuel_type');
+    var primarySlot = document.getElementById('primary-capacity-slot');
+    var secondarySlot = document.getElementById('secondary-capacity-slot');
+    var capacityEls = {
+        tank_capacity: document.getElementById('tank-capacity-field'),
+        secondary_tank_capacity: document.getElementById('secondary-tank-capacity-field'),
+        battery_capacity: document.getElementById('battery-capacity-field'),
+        secondary_battery_capacity: document.getElementById('secondary-battery-capacity-field')
+    };
+    var batteryFuels = {{ battery_fuel_types|tojson }};
+    function syncCapacityFields() {
+        var primary = fuel ? fuel.value : '';
+        var secondary = secondaryFuel ? secondaryFuel.value : '';
+        var primaryTank = (Boolean(primary) && primary !== 'electric') || (!primary && !secondary);
+        var primaryBattery = batteryFuels.indexOf(primary) !== -1;
+        var secondaryTank = Boolean(secondary) && secondary !== 'electric';
+        var secondaryBattery = batteryFuels.indexOf(secondary) !== -1;
+
+        var primaryNames = [];
+        if (primaryTank) primaryNames.push('tank_capacity');
+        if (primaryBattery) primaryNames.push('battery_capacity');
+
+        var secondaryNames = [];
+        if (secondaryTank) secondaryNames.push(primaryTank ? 'secondary_tank_capacity' : 'tank_capacity');
+        if (secondaryBattery) secondaryNames.push(primaryBattery ? 'secondary_battery_capacity' : 'battery_capacity');
+
+        var active = {};
+        primaryNames.forEach(function (name) {
+            active[name] = true;
+            if (primarySlot && capacityEls[name]) primarySlot.appendChild(capacityEls[name]);
+        });
+        secondaryNames.forEach(function (name) {
+            active[name] = true;
+            if (secondarySlot && capacityEls[name]) secondarySlot.appendChild(capacityEls[name]);
+        });
+        Object.keys(capacityEls).forEach(function (name) {
+            if (capacityEls[name]) capacityEls[name].hidden = !active[name];
+        });
+        if (secondarySlot) secondarySlot.hidden = secondaryNames.length === 0;
+    }
+    if (fuel) {
+        fuel.addEventListener('change', syncCapacityFields);
+        if (secondaryFuel) secondaryFuel.addEventListener('change', syncCapacityFields);
+        syncCapacityFields();
+    }
+
+    var tessie = document.getElementById('tessie-section');
     if (!tessie) return;
     fuel.addEventListener('change', function () { tessie.hidden = fuel.value !== 'electric'; });
 

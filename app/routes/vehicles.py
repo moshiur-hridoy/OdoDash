@@ -10,13 +10,56 @@ from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from app import db
 from app.utils import parse_starting_odometer, parse_decimal, utcnow, consumption_trend, LOWER_IS_BETTER_UNITS
-from app.models import Vehicle, VehicleSpec, VehiclePart, FuelLog, Expense, ChargingSession, User, Reminder, MaintenanceSchedule, Attachment, VEHICLE_TYPES, FUEL_TYPES, VEHICLE_SPEC_TYPES, REMINDER_TYPES, PART_TYPES, TRACKING_UNITS, ODOMETER_UNITS, TRIP_PURPOSES, EXPENSE_CATEGORIES, AppSettings
+from app.models import Vehicle, VehicleSpec, VehiclePart, FuelLog, Expense, ChargingSession, User, Reminder, MaintenanceSchedule, Attachment, VEHICLE_TYPES, FUEL_TYPES, VEHICLE_SPEC_TYPES, REMINDER_TYPES, PART_TYPES, TRACKING_UNITS, ODOMETER_UNITS, TRIP_PURPOSES, EXPENSE_CATEGORIES, AppSettings, BATTERY_FUEL_TYPES, _to_litres, capacity_fields_for, capacity_slots_for, volume_unit_label
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
 
 bp = Blueprint('vehicles', __name__, url_prefix='/vehicles')
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+
+
+def _parse_tank_field(form, field_name, enabled, volume_unit):
+    """Parse an optional tank capacity input and convert from ``volume_unit`` to litres."""
+    if not enabled or not form.get(field_name):
+        return None
+    val = parse_decimal(form.get(field_name))
+    return _to_litres(val, volume_unit) if val is not None else None
+
+
+def _parse_battery_field(form, field_name, enabled):
+    """Parse an optional battery capacity input in kWh."""
+    if not enabled or not form.get(field_name):
+        return None
+    return parse_decimal(form.get(field_name))
+
+
+def _parse_vehicle_capacities(form, fuel_type, secondary_fuel_type, volume_unit):
+    """Parse tank (litres) and battery (kWh) capacities for the vehicle's fuels."""
+    fields = capacity_fields_for(fuel_type, secondary_fuel_type)
+    return (
+        _parse_tank_field(form, 'tank_capacity', fields.tank, volume_unit),
+        _parse_tank_field(form, 'secondary_tank_capacity', fields.secondary_tank, volume_unit),
+        _parse_battery_field(form, 'battery_capacity', fields.battery),
+        _parse_battery_field(form, 'secondary_battery_capacity', fields.secondary_battery),
+    )
+
+
+def _capacity_form_context(vehicle=None):
+    """Return template state for rendering and toggling capacity fields."""
+    primary = vehicle.fuel_type if vehicle else 'petrol'
+    secondary = vehicle.secondary_fuel_type if vehicle else None
+    primary_fields, secondary_fields = capacity_slots_for(primary, secondary)
+    fields = capacity_fields_for(primary, secondary)
+    return {
+        'primary_capacity_fields': primary_fields,
+        'secondary_capacity_fields': secondary_fields,
+        'show_tank': fields.tank,
+        'show_secondary_tank': fields.secondary_tank,
+        'show_battery': fields.battery,
+        'show_secondary_battery': fields.secondary_battery,
+        'battery_fuel_types': sorted(BATTERY_FUEL_TYPES),
+    }
 
 # Attachment types that can be inlined into the PDF report as pictures.
 RECEIPT_IMAGE_TYPES = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
@@ -83,6 +126,12 @@ def new():
             flash(_('Starting odometer must be a nonnegative number.'), 'error')
             return redirect(url_for('vehicles.new'))
 
+        fuel_type = request.form.get('fuel_type')
+        secondary_fuel_type = request.form.get('secondary_fuel_type') or None
+        tank_capacity, secondary_tank_capacity, battery_capacity, secondary_battery_capacity = _parse_vehicle_capacities(
+            request.form, fuel_type, secondary_fuel_type, current_user.volume_unit
+        )
+
         vehicle = Vehicle(
             owner_id=current_user.id,
             name=request.form.get('name'),
@@ -96,9 +145,12 @@ def new():
             purchase_date=datetime.strptime(request.form.get('purchase_date'), '%Y-%m-%d').date() if request.form.get('purchase_date') else None,
             registration=request.form.get('registration'),
             vin=request.form.get('vin'),
-            fuel_type=request.form.get('fuel_type'),
-            secondary_fuel_type=request.form.get('secondary_fuel_type') or None,
-            tank_capacity=parse_decimal(request.form.get('tank_capacity')) if request.form.get('tank_capacity') else None,
+            fuel_type=fuel_type,
+            secondary_fuel_type=secondary_fuel_type,
+            tank_capacity=tank_capacity,
+            secondary_tank_capacity=secondary_tank_capacity,
+            battery_capacity=battery_capacity,
+            secondary_battery_capacity=secondary_battery_capacity,
             notes=request.form.get('notes'),
             annual_mileage_limit=parse_decimal(request.form.get('annual_mileage_limit')) if request.form.get('annual_mileage_limit') else None,
             annual_mileage_start_date=datetime.strptime(request.form.get('annual_mileage_start_date'), '%Y-%m-%d').date() if request.form.get('annual_mileage_start_date') else None,
@@ -149,7 +201,9 @@ def new():
                            odometer_units=ODOMETER_UNITS,
                            spec_types=VEHICLE_SPEC_TYPES,
                            trip_purposes=TRIP_PURPOSES,
-                           tessie_configured=tessie_configured)
+                           tessie_configured=tessie_configured,
+                           volume_unit_label=volume_unit_label(current_user.volume_unit),
+                           **_capacity_form_context())
 
 
 @bp.route('/<int:vehicle_id>')
@@ -357,7 +411,14 @@ def edit(vehicle_id):
         vehicle.vin = request.form.get('vin')
         vehicle.fuel_type = request.form.get('fuel_type')
         vehicle.secondary_fuel_type = request.form.get('secondary_fuel_type') or None
-        vehicle.tank_capacity = parse_decimal(request.form.get('tank_capacity')) if request.form.get('tank_capacity') else None
+        (
+            vehicle.tank_capacity,
+            vehicle.secondary_tank_capacity,
+            vehicle.battery_capacity,
+            vehicle.secondary_battery_capacity,
+        ) = _parse_vehicle_capacities(
+            request.form, vehicle.fuel_type, vehicle.secondary_fuel_type, current_user.volume_unit
+        )
         vehicle.notes = request.form.get('notes')
         vehicle.annual_mileage_limit = parse_decimal(request.form.get('annual_mileage_limit')) if request.form.get('annual_mileage_limit') else None
         vehicle.annual_mileage_start_date = datetime.strptime(request.form.get('annual_mileage_start_date'), '%Y-%m-%d').date() if request.form.get('annual_mileage_start_date') else None
@@ -418,7 +479,9 @@ def edit(vehicle_id):
                            spec_types=VEHICLE_SPEC_TYPES,
                            specs=specs,
                            trip_purposes=TRIP_PURPOSES,
-                           tessie_configured=tessie_configured)
+                           tessie_configured=tessie_configured,
+                           volume_unit_label=volume_unit_label(current_user.volume_unit),
+                           **_capacity_form_context(vehicle))
 
 
 @bp.route('/<int:vehicle_id>/delete', methods=['POST'])

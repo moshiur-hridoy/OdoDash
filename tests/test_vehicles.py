@@ -884,3 +884,262 @@ class TestVehiclePhotos:
         assert resp.status_code == 200
         assert b'gallery.png' in resp.data
         assert b'Set as main' not in resp.data
+
+
+class TestVehicleCapacities:
+    """Fuel-type capacity fields and volume_unit conversions."""
+
+    def test_tank_capacity_converts_from_us_gallons(self, auth_client, test_user):
+        from app.models import Vehicle
+        test_user.volume_unit = 'us_gal'
+        db.session.commit()
+
+        resp = auth_client.post('/vehicles/new', data={
+            'name': 'US Sedan',
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'petrol',
+            'tank_capacity': '16',
+        }, follow_redirects=False)
+        assert resp.status_code == 302
+
+        v = Vehicle.query.filter_by(name='US Sedan').first()
+        assert v is not None
+        assert v.tank_capacity == pytest.approx(60.56656, rel=1e-4)
+        assert v.battery_capacity is None
+
+        edit_page = auth_client.get(f'/vehicles/{v.id}/edit').get_data(as_text=True)
+        assert 'US gal' in edit_page
+        assert 'value="16"' in edit_page
+
+    def test_electric_shows_battery_only_and_clears_tank(self, auth_client, sample_vehicle):
+        sample_vehicle.tank_capacity = 50.0
+        db.session.commit()
+
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'electric',
+            'tank_capacity': '50',
+            'battery_capacity': '72.8',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity is None
+        assert sample_vehicle.battery_capacity == 72.8
+
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'id="tank-capacity-field" hidden' in edit_page
+        assert 'id="battery-capacity-field"' in edit_page
+        assert 'id="battery-capacity-field" hidden' not in edit_page
+
+    @pytest.mark.parametrize('fuel_type', ['hybrid', 'plugin_hybrid'])
+    def test_hybrid_shows_and_saves_both_capacities(
+        self, auth_client, test_user, sample_vehicle, fuel_type
+    ):
+        test_user.volume_unit = 'gal'
+        db.session.commit()
+
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': fuel_type,
+            'tank_capacity': '10',
+            'battery_capacity': '18.1',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(45.4609, rel=1e-4)
+        assert sample_vehicle.battery_capacity == 18.1
+
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'id="tank-capacity-field" hidden' not in edit_page
+        assert 'id="battery-capacity-field" hidden' not in edit_page
+
+    @pytest.mark.parametrize('primary,secondary', [('petrol', 'electric'), ('electric', 'petrol')])
+    def test_secondary_fuel_enables_both_capacities(
+        self, auth_client, sample_vehicle, primary, secondary
+    ):
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': primary,
+            'secondary_fuel_type': secondary,
+            'tank_capacity': '40',
+            'battery_capacity': '14.4',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(40.0)
+        assert sample_vehicle.battery_capacity == 14.4
+        assert sample_vehicle.uses_fuel() is True
+        assert sample_vehicle.is_electric() is True
+
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'id="tank-capacity-field" hidden' not in edit_page
+        assert 'id="secondary-tank-capacity-field" hidden' in edit_page
+        assert 'id="battery-capacity-field" hidden' not in edit_page
+
+    @pytest.mark.parametrize('primary,secondary', [
+        ('petrol', 'lpg'),
+        ('diesel', 'adblue'),
+        ('petrol', 'petrol_mid'),
+        ('petrol_mid', 'petrol'),
+    ])
+    def test_dual_liquid_fuels_save_secondary_tank_capacity(
+        self, auth_client, test_user, sample_vehicle, primary, secondary
+    ):
+        test_user.volume_unit = 'us_gal'
+        db.session.commit()
+
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': primary,
+            'secondary_fuel_type': secondary,
+            'tank_capacity': '15',
+            'secondary_tank_capacity': '5',
+            'battery_capacity': '50',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(56.78115, rel=1e-4)
+        assert sample_vehicle.secondary_tank_capacity == pytest.approx(18.92705, rel=1e-4)
+        assert sample_vehicle.get_secondary_tank_capacity('us_gal') == pytest.approx(5.0, rel=1e-4)
+        assert sample_vehicle.battery_capacity is None
+        assert sample_vehicle.to_dict()['secondary_tank_capacity'] == sample_vehicle.secondary_tank_capacity
+
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'id="tank-capacity-field"' in edit_page
+        assert 'id="tank-capacity-field" hidden' not in edit_page
+        assert 'id="secondary-tank-capacity-field"' in edit_page
+        assert 'id="secondary-tank-capacity-field" hidden' not in edit_page
+        assert 'id="battery-capacity-field" hidden' in edit_page
+        assert 'id="secondary-battery-capacity-field" hidden' in edit_page
+
+    @pytest.mark.parametrize('primary,secondary,expect', [
+        ('electric', 'electric', (False, False, True, True)),
+        ('hybrid', 'electric', (True, False, True, True)),
+        ('petrol', 'petrol_premium', (True, True, False, False)),
+        ('petrol', 'petrol_mid', (True, True, False, False)),
+        ('petrol_mid', 'petrol', (True, True, False, False)),
+        ('petrol', 'petrol', (True, True, False, False)),
+        ('hybrid', 'petrol', (True, True, True, False)),
+        ('hybrid', 'lpg', (True, True, True, False)),
+        ('petrol', 'lpg', (True, True, False, False)),
+        ('diesel', 'adblue', (True, True, False, False)),
+        ('electric', 'petrol', (True, False, True, False)),
+    ])
+    def test_capacity_fields_matrix(self, primary, secondary, expect):
+        from app.models import capacity_fields_for
+        assert capacity_fields_for(primary, secondary) == expect
+
+    def test_capacity_slots_follow_their_fuel_selectors(self, auth_client, sample_vehicle):
+        from app.models import capacity_slots_for
+        assert capacity_slots_for('electric', 'petrol') == (['battery_capacity'], ['tank_capacity'])
+        assert capacity_slots_for('petrol', 'electric') == (['tank_capacity'], ['battery_capacity'])
+
+        sample_vehicle.fuel_type = 'electric'
+        sample_vehicle.secondary_fuel_type = 'petrol'
+        db.session.commit()
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        primary_slot_idx = edit_page.index('id="primary-capacity-slot"')
+        secondary_slot_idx = edit_page.index('id="secondary-capacity-slot"')
+        battery_idx = edit_page.index('id="battery-capacity-field"')
+        tank_idx = edit_page.index('id="tank-capacity-field"')
+        assert primary_slot_idx < battery_idx < secondary_slot_idx < tank_idx
+
+    def test_electric_twice_saves_both_batteries_and_clears_tanks(self, app, auth_client, sample_vehicle, test_user):
+        from datetime import datetime
+        from flask import render_template
+        from app.models import AppSettings
+
+        sample_vehicle.tank_capacity = 50.0
+        sample_vehicle.secondary_tank_capacity = 18.0
+        db.session.commit()
+
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'electric',
+            'secondary_fuel_type': 'electric',
+            'tank_capacity': '50',
+            'secondary_tank_capacity': '18',
+            'battery_capacity': '80',
+            'secondary_battery_capacity': '2.4',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity is None
+        assert sample_vehicle.secondary_tank_capacity is None
+        assert sample_vehicle.battery_capacity == 80.0
+        assert sample_vehicle.secondary_battery_capacity == 2.4
+        assert sample_vehicle.to_dict()['secondary_battery_capacity'] == 2.4
+
+        edit_page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'id="tank-capacity-field" hidden' in edit_page
+        assert 'id="secondary-tank-capacity-field" hidden' in edit_page
+        assert 'id="battery-capacity-field" hidden' not in edit_page
+        assert 'id="secondary-battery-capacity-field" hidden' not in edit_page
+
+        with app.test_request_context():
+            pdf_html = render_template(
+                'vehicles/report_pdf.html',
+                vehicle=sample_vehicle, fuel_logs=[], expenses=[], specs=[],
+                stats={'total_fuel_cost': 0, 'total_expense_cost': 0, 'total_cost': 0,
+                       'total_distance': 0, 'avg_consumption': None,
+                       'fuel_logs_count': 0, 'expenses_count': 0},
+                user=test_user, branding=AppSettings.get_all_branding(),
+                include_receipts=False, receipts=[], receipts_omitted=[],
+                generated_at=datetime(2024, 3, 1, 12, 0),
+            )
+        assert '80 kWh' in pdf_html
+        assert 'Secondary Battery Capacity' in pdf_html
+        assert '2.4 kWh' in pdf_html
+
+    def test_trip_fuel_used_and_pdf_respect_volume_unit(
+        self, app, auth_client, sample_vehicle, sample_trip, test_user
+    ):
+        from datetime import datetime
+        from flask import render_template
+        from app.models import AppSettings
+
+        test_user.volume_unit = 'us_gal'
+        sample_vehicle.secondary_fuel_type = 'adblue'
+        sample_vehicle.tank_capacity = 37.8541  # 10 US gal in litres
+        sample_vehicle.secondary_tank_capacity = 15.14164  # 4 US gal in litres
+        sample_trip.start_fuel_level = 80.0
+        sample_trip.end_fuel_level = 30.0
+        db.session.commit()
+
+        assert sample_trip.fuel_used == pytest.approx(18.92705, rel=1e-4)
+        assert sample_trip.get_fuel_used('us_gal') == pytest.approx(5.0, rel=1e-4)
+
+        trips_page = auth_client.get('/trips/').get_data(as_text=True)
+        assert '5.0 <span class="ds-log__unit">us_gal</span>' in trips_page
+
+        with app.test_request_context():
+            pdf_html = render_template(
+                'vehicles/report_pdf.html',
+                vehicle=sample_vehicle, fuel_logs=[], expenses=[], specs=[],
+                stats={'total_fuel_cost': 0, 'total_expense_cost': 0, 'total_cost': 0,
+                       'total_distance': 0, 'avg_consumption': None,
+                       'fuel_logs_count': 0, 'expenses_count': 0},
+                user=test_user, branding=AppSettings.get_all_branding(),
+                include_receipts=False, receipts=[], receipts_omitted=[],
+                generated_at=datetime(2024, 3, 1, 12, 0),
+            )
+        assert '10.0 us_gal' in pdf_html
+        assert 'Secondary Tank Capacity' in pdf_html
+        assert '4.0 us_gal' in pdf_html
+
