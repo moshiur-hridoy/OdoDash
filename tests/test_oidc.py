@@ -25,6 +25,9 @@ class FakeClient:
             raise self.error
         return {'userinfo': self.claims}
 
+    def userinfo(self, token=None):
+        return self.claims
+
 
 @pytest.fixture
 def oidc_on(app):
@@ -237,12 +240,17 @@ class FakeProvider:
         self.sign_with = self.key
         self.nonce = None
         self.email = 'test@example.com'
+        # Authelia 4.39+ leaves the email out of the ID token.
+        self.email_in_id_token = True
+        self.userinfo_sub = 'sub-1'
+        self.userinfo_down = False
 
     def id_token(self, client_id='client-id', nonce=None, aud=None):
         now = int(time.time())
         payload = {'iss': ISSUER, 'sub': 'sub-1', 'aud': aud or client_id, 'iat': now, 'exp': now + 300,
-                   'nonce': nonce or self.nonce, 'email': self.email, 'email_verified': True,
-                   'preferred_username': 'tester'}
+                   'nonce': nonce or self.nonce, 'preferred_username': 'tester'}
+        if self.email_in_id_token:
+            payload.update(email=self.email, email_verified=True)
         return jwt.encode({'alg': 'RS256', 'kid': 'k1'}, payload, self.sign_with)
 
     def handle(self, session, method, url, **kwargs):
@@ -260,6 +268,12 @@ class FakeProvider:
             self.token_requests.append(kwargs.get('data'))
             body = {'access_token': 'at', 'token_type': 'Bearer', 'expires_in': 300,
                     'id_token': self.id_token()}
+        elif url.endswith('/userinfo'):
+            if self.userinfo_down:
+                response.status_code = 500
+                body = {}
+            else:
+                body = {'sub': self.userinfo_sub, 'email': self.email, 'email_verified': True}
         else:
             raise AssertionError('unexpected request to ' + url)
         response._content = json.dumps(body).encode()
@@ -317,3 +331,27 @@ class TestFullFlow:
     def test_callback_without_starting_is_refused(self, provider, client, test_user):
         client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': 'x'})
         assert signed_in_id(client) is None
+
+
+class TestEmailOnlyAtUserinfo:
+    def sign_in(self, provider, client):
+        query = start(client)
+        provider.nonce = query['nonce']
+        provider.email_in_id_token = False
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': query['state']})
+        return signed_in_id(client)
+
+    def test_first_sign_in_reads_the_email_from_userinfo(self, provider, client, test_user):
+        assert self.sign_in(provider, client) == str(test_user.id)
+        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+
+    def test_userinfo_about_someone_else_is_refused(self, provider, client, test_user):
+        provider.userinfo_sub = 'sub-2'
+        assert self.sign_in(provider, client) is None
+        assert db.session.get(User, test_user.id).oidc_sub is None
+
+    def test_linked_account_signs_in_when_userinfo_is_down(self, provider, client, test_user):
+        test_user.oidc_sub = 'sub-1'
+        db.session.commit()
+        provider.userinfo_down = True
+        assert self.sign_in(provider, client) == str(test_user.id)

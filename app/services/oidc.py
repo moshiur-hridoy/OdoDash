@@ -81,6 +81,30 @@ def _truthy(value):
     return bool(value)
 
 
+def read_claims(client, token):
+    """The user's claims: the ID token's, topped up from the userinfo endpoint.
+
+    Some providers (Authelia 4.39 and later) keep the email out of the ID token
+    and serve it from userinfo only.
+    """
+    claims = dict(token.get('userinfo') or {})
+    if claims.get('email'):
+        return claims
+    try:
+        extra = dict(client.userinfo(token=token))
+    except Exception:
+        # An account that is already linked only needs the ID token's sub.
+        if not claims.get('sub'):
+            raise
+        current_app.logger.warning('OIDC: could not read userinfo', exc_info=True)
+        return claims
+    # OpenID Connect Core 5.3.2: never use an answer about another subject.
+    if claims.get('sub') and extra.get('sub') != claims['sub']:
+        raise ValueError('userinfo sub does not match the ID token')
+    claims.update(extra)
+    return claims
+
+
 def _unique_username(claims, email):
     base = (claims.get('preferred_username') or email.split('@')[0] or 'user').strip()
     base = re.sub(r'[^A-Za-z0-9_.-]', '', base)[:48] or 'user'

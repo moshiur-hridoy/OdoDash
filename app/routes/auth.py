@@ -89,10 +89,7 @@ def oidc_callback():
     try:
         client = oidc.get_client()
         token = client.authorize_access_token()
-        claims = token.get('userinfo')
-        if not claims:
-            claims = client.userinfo(token=token)
-        user = oidc.resolve_user(dict(claims))
+        user = oidc.resolve_user(oidc.read_claims(client, token))
     except oidc.OidcError as exc:
         current_app.logger.warning('OIDC sign-in refused: %s', exc)
         flash(str(exc), 'error')
