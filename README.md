@@ -96,6 +96,7 @@ Looking at other self-hosted options? [LubeLogger](https://github.com/hargata/lu
 ## Features
 
 - 🚗 **Multi-vehicle:** cars, vans, motorbikes and scooters, shared between users with roles
+- 🔐 **Single sign-on:** optional OpenID Connect login, tried with Pocket ID and VoidAuth ([setup](docs/configuration.md#single-sign-on-openid-connect))
 - ⛽ **Fuel and EV charging:** automatic consumption (L/100km, MPG), quick entry mode, favourite stations
 - 💰 **Expenses:** by category, plus recurring payments such as insurance and tax
 - 🔧 **Maintenance and tires:** schedules by mileage, hours or date, with tire set history
