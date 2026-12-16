@@ -90,6 +90,14 @@ How people are matched to accounts:
 - Usernames and passwords, API keys and the Home Assistant key keep working as
   before, and signing out only signs out of OdoDash.
 
+Use `https` for the callback address. Many providers, Pocket ID among them,
+refuse a plain `http` callback unless the host is `localhost`, and sign-in then
+fails with "Single sign-on failed".
+
+The provider must also report your email as verified, or OdoDash answers "Your
+email address is not verified at the sign-in provider". In Pocket ID an
+administrator can mark the address as verified on the user's page.
+
 Set `APP_URL` when OdoDash sits behind a reverse proxy: the callback address is
 built from it (`APP_URL` + `/auth/oidc/callback`), so the provider always sends
 people back to the right host and scheme.
