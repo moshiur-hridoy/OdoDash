@@ -42,6 +42,10 @@ in `.env` has no effect — edit `docker-compose.yml` instead.
 
 ### Environment Variables
 
+With Docker, set these in the `environment:` block of your compose file (or your
+container manager). The single sign-on settings are listed under
+[Single sign-on](#single-sign-on-openid-connect) below.
+
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `SECRET_KEY` | Session encryption key | Generated on first start and saved to `data/.secret_key` |
@@ -49,13 +53,24 @@ in `.env` has no effect — edit `docker-compose.yml` instead.
 | `UPLOAD_FOLDER` | Path for file uploads | `data/uploads` inside the application directory (`/app/data/uploads` in Docker) |
 | `BACKUP_FOLDER` | Path for [scheduled backups](usage.md#scheduled-backups) | `data/backups` inside the application directory (`/app/data/backups` in Docker) |
 | `APP_URL` | Public address of this instance, for example `https://cars.example.com`. Password reset emails link to it. Set it if you use email password resets; without it the link is built from the address the request arrived on, which anyone who can reach the app can forge | Not set |
+| `ADMIN_USERNAME` | Username of the admin account created on first start. Ignored once any account exists | `admin` |
+| `ADMIN_EMAIL` | Email of that first admin account | `admin@example.com` |
+| `ADMIN_PASSWORD` | Password of that first admin account | A random one, printed once in the log |
+| `DEMO_MODE` | Run as a [public demo](demo.md): sample data, a shared `demo` / `demo` login, account and integration changes refused. Never turn it on for an instance with your own data | `false` |
 | `PUID` | User ID the container runs as (linuxserver.io convention) | `1000` |
 | `PGID` | Group ID the container runs as (linuxserver.io convention) | `1000` |
 | `CHECK_FOR_UPDATES` | Let the sidebar ask GitHub for a newer release and show admins an update notice. Set to `false` to stop that request | `true` |
 | `COOKIE_SECURE` | Send the login cookies only over HTTPS. Set to `true` when OdoDash is only reached through HTTPS (for example behind Caddy); leave it off if you open it over plain HTTP, or you will not stay signed in | `false` |
 | `TAILWIND_ASSET_URL` | Local Tailwind Play CDN JS path | `/static/vendor/tailwindcss.js` |
 | `TAILWIND_CDN_URL` | Tailwind CDN fallback URL | `https://cdn.tailwindcss.com` |
+| `HTMX_ASSET_URL` | Local HTMX path | `/static/vendor/htmx.min.js` |
 | `HTMX_CDN_URL` | HTMX CDN URL | `https://unpkg.com/htmx.org@1.9.10` |
+| `FLATPICKR_JS_ASSET_URL` | Local date picker script path | `/static/vendor/flatpickr.min.js` |
+| `FLATPICKR_JS_CDN_URL` | Date picker script CDN fallback | `https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js` |
+| `FLATPICKR_CSS_ASSET_URL` | Local date picker stylesheet path | `/static/vendor/flatpickr.min.css` |
+| `FLATPICKR_CSS_CDN_URL` | Date picker stylesheet CDN fallback | `https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css` |
+| `RELEASE_CHANNEL` | Set to `dev` to mark the version number as a development build | `stable` |
+| `FLASK_DEBUG` | Debug mode for the development server (`python run.py`) only. Never turn it on where others can reach the app | `false` |
 
 ### Single sign-on (OpenID Connect)
 
@@ -64,6 +79,25 @@ off unless `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` are all set,
 and it never replaces password login. Any standard OpenID Connect provider
 works (Pocket ID, Authelia, Authentik, Keycloak, Google, and so on). One
 provider can be configured per instance. It is switched off in the public demo.
+
+#### Callback URL
+
+Register this address at your provider as the redirect (callback) URL, with your
+own OdoDash address in front:
+
+```
+https://cars.example.com/auth/oidc/callback
+```
+
+Set `APP_URL` to that public address when OdoDash sits behind a reverse proxy.
+The callback is built from it, so the provider always sends people back to the
+right host and scheme.
+
+Use `https`. Many providers, Pocket ID among them, refuse a plain `http`
+callback unless the host is `localhost`, and sign-in then fails with "Single
+sign-on failed".
+
+#### Settings
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -103,17 +137,9 @@ before, and signing out only signs out of OdoDash.
 Use an `https` issuer: the client secret and the tokens travel to the addresses
 it publishes, and over plain `http` anyone on the network path can read them.
 
-Use `https` for the callback address. Many providers, Pocket ID among them,
-refuse a plain `http` callback unless the host is `localhost`, and sign-in then
-fails with "Single sign-on failed".
-
 Matching by email and creating accounts are refused with "Your email address is
 not verified at the sign-in provider" when the provider reports the email as
 unverified. Connecting from Settings does not look at the email.
-
-Set `APP_URL` when OdoDash sits behind a reverse proxy: the callback address is
-built from it (`APP_URL` + `/auth/oidc/callback`), so the provider always sends
-people back to the right host and scheme.
 
 **Example: Pocket ID.** In Pocket ID create an OIDC client of the confidential
 kind with the callback `https://cars.example.com/auth/oidc/callback`, and limit
