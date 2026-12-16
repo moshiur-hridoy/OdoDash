@@ -130,8 +130,8 @@ maintainer needed; **0.54.0** followed and the rest moved to **0.55.0** (2026-12
       the charging form shipped in 0.57.0. Charger speed, plug types and OpenChargeMap
       data come later.
 - [x] **OIDC/SSO sign-in** (#48, 0.58.0; Authelia, Authentik, Keycloak, Pocket ID) for homelab users.
-      Optional, off by default. Matches accounts by verified email, pins the provider's
-      user id, creates accounts only if asked, API keys stay local. See
+      Optional, off by default. Each person connects their account from Settings (email
+      matching is opt-in), accounts are created only if asked, API keys stay local. See
       [Configuration](configuration.md#single-sign-on-openid-connect).
 - [ ] **Receipt OCR** (#48, no target; local, optional) to prefill fuel and expense forms.
       Already named in the feature plan above.

@@ -73,30 +73,35 @@ provider can be configured per instance. It is switched off in the public demo.
 | `OIDC_SCOPES` | Scopes to request. `email` is required | `openid email profile` |
 | `OIDC_PROVIDER_NAME` | Name on the button ("Sign in with Pocket ID") | `SSO` |
 | `OIDC_REDIRECT_URI` | Full callback address, if it cannot be worked out from `APP_URL` | Not set |
+| `OIDC_LINK_BY_EMAIL` | Set to `true` to attach a sign-in to the account with the same verified email, without connecting it from Settings first. See the warning below | `false` |
 | `OIDC_AUTO_CREATE` | Set to `true` to create a read-only account for a verified email that has none yet | `false` |
 
-How people are matched to accounts:
+**Connecting an account.** Sign in with your password once, open **Settings →
+Account & Security** and press **Connect**. The provider's stable user id
+(`sub`) is saved on your account, and from then on the sign-in button brings you
+there, whatever email either side holds. **Disconnect** removes it again. An
+identity belongs to one account at a time.
 
-- By **email**, ignoring case, and only when the provider says the email is
-  verified (or says nothing about it). A display name is never used.
-- At the first SSO login the provider's stable user id (`sub`) is saved on the
-  account. After that the account is found by that id, so a later email change
-  at the provider cannot open somebody else's account. An account already tied
-  to one identity refuses a different one.
-- Nobody is created by default. A person with no matching account sees "No
-  account matches this email address" and an administrator has to add them
-  first, or you set `OIDC_AUTO_CREATE=true` (new accounts are read-only viewers
-  and have a random password until they reset it).
-- Usernames and passwords, API keys and the Home Assistant key keep working as
-  before, and signing out only signs out of OdoDash.
+**Matching by email** is off by default. OdoDash does not verify the addresses
+people type, so with it on, someone who registers your address first would
+receive your first sign-in in an account whose password they know. Turn
+`OIDC_LINK_BY_EMAIL` on only if registration is closed and you trust everyone
+with an account. It then needs a verified email (or a provider that says nothing
+about verification).
+
+Nobody is created by default. With `OIDC_AUTO_CREATE=true`, a verified email
+that no account uses gets a new read-only account with a random password.
+
+Usernames and passwords, API keys and the Home Assistant key keep working as
+before, and signing out only signs out of OdoDash.
 
 Use `https` for the callback address. Many providers, Pocket ID among them,
 refuse a plain `http` callback unless the host is `localhost`, and sign-in then
 fails with "Single sign-on failed".
 
-The provider must also report your email as verified, or OdoDash answers "Your
-email address is not verified at the sign-in provider". In Pocket ID an
-administrator can mark the address as verified on the user's page.
+Matching by email and creating accounts also need the provider to report the
+email as verified, or OdoDash answers "Your email address is not verified at the
+sign-in provider". Connecting from Settings does not.
 
 Set `APP_URL` when OdoDash sits behind a reverse proxy: the callback address is
 built from it (`APP_URL` + `/auth/oidc/callback`), so the provider always sends
@@ -115,7 +120,6 @@ environment:
   - OIDC_PROVIDER_NAME=Pocket ID
 ```
 
-Each person's email in the provider must match the email on their OdoDash
-account (Settings shows it).
+Then each person connects their account from Settings, once.
 
 By default, Tailwind loads from `app/static/vendor/tailwindcss.js` and falls back to the CDN URL if the local asset is missing.

@@ -3,10 +3,12 @@
 Off unless OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET are all set, and
 never in the public demo. Password login stays; this only adds a second way in.
 
-An identity provider user is matched to an existing account by verified email.
-The provider's stable ``sub`` is pinned on the account at the first SSO login,
-so a later email change at the provider cannot reach somebody else's account.
-No account is created unless OIDC_AUTO_CREATE is set, and then it is read-only.
+A person connects their identity to their account from Settings while signed
+in, and the provider's stable ``sub`` is what finds the account afterwards.
+Matching by email is opt-in (OIDC_LINK_BY_EMAIL): OdoDash does not verify the
+addresses people type, so somebody could register another person's address first
+and receive their sign-in. No account is created unless OIDC_AUTO_CREATE is
+set, and then it is read-only.
 """
 import re
 import secrets
@@ -127,6 +129,14 @@ def resolve_user(claims):
     if user:
         return user
 
+    cfg = current_app.config
+    link_by_email = cfg.get('OIDC_LINK_BY_EMAIL')
+    auto_create = cfg.get('OIDC_AUTO_CREATE')
+    not_connected = _l('This sign-in is not connected to an account yet. Sign in with your '
+                       'password, then connect it under Settings.')
+    if not link_by_email and not auto_create:
+        raise OidcError(not_connected)
+
     if not email:
         raise OidcError(_l('The sign-in provider did not return an email address.'))
     # When the provider says nothing about verification, trust its email;
@@ -136,13 +146,15 @@ def resolve_user(claims):
 
     user = User.query.filter(func.lower(User.email) == email.lower()).first()
     if user:
+        if not link_by_email:
+            raise OidcError(not_connected)
         if user.oidc_sub and user.oidc_sub != sub:
             raise OidcError(_l('This account is linked to a different sign-in identity.'))
         user.oidc_sub = sub
         db.session.commit()
         return user
 
-    if not current_app.config.get('OIDC_AUTO_CREATE'):
+    if not auto_create:
         raise OidcError(_l('No account matches this email address. Ask an administrator to create one.'))
 
     user = User(username=_unique_username(claims, email), email=email, role=ROLE_VIEWER, oidc_sub=sub)
@@ -152,3 +164,17 @@ def resolve_user(claims):
     db.session.add(user)
     db.session.commit()
     return user
+
+
+def link_user(user, claims):
+    """Connect these claims to the signed-in ``user``, or raise OidcError.
+
+    No email is involved: being signed in already proves whose account it is.
+    """
+    sub = str(claims.get('sub') or '').strip()
+    if not sub:
+        raise OidcError(_l('The sign-in provider did not return a user id.'))
+    if User.query.filter(User.oidc_sub == sub, User.id != user.id).first():
+        raise OidcError(_l('This sign-in is already connected to another account.'))
+    user.oidc_sub = sub
+    db.session.commit()

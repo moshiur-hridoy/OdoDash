@@ -225,6 +225,10 @@ class Config:
     OIDC_PROVIDER_NAME = os.environ.get('OIDC_PROVIDER_NAME', '').strip() or 'SSO'
     # Leave empty to build the callback from APP_URL (or the request).
     OIDC_REDIRECT_URI = os.environ.get('OIDC_REDIRECT_URI', '').strip()
+    # Attach a sign-in to the account with the same verified email. Off by
+    # default: OdoDash does not check the addresses people type, so otherwise
+    # each person connects their own account from Settings.
+    OIDC_LINK_BY_EMAIL = os.environ.get('OIDC_LINK_BY_EMAIL', '').strip().lower() in ('1', 'true', 'yes', 'on')
     # Create a read-only account for a verified email that has none yet.
     OIDC_AUTO_CREATE = os.environ.get('OIDC_AUTO_CREATE', '').strip().lower() in ('1', 'true', 'yes', 'on')
 

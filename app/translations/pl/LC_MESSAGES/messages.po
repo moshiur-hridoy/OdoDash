@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 07:47+0600\n"
+"POT-Creation-Date: 2026-12-16 12:51+0600\n"
 "PO-Revision-Date: 2026-02-17 20:56+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: pl <LL@li.org>\n"
@@ -576,7 +576,7 @@ msgstr "Oś przednia"
 msgid "Rear axle"
 msgstr "Oś tylna"
 
-#: app/permissions.py:152
+#: app/permissions.py:154
 msgid "Your account does not have permission to change this data."
 msgstr "Twoje konto nie ma uprawnień do zmiany tych danych."
 
@@ -616,8 +616,8 @@ msgstr "Najpierw dodaj pojazd"
 #: app/routes/expenses.py:438 app/routes/expenses.py:462
 #: app/routes/expenses.py:467 app/routes/fuel.py:273 app/routes/fuel.py:420
 #: app/routes/fuel.py:576 app/routes/fuel.py:602 app/routes/fuel.py:607
-#: app/routes/fuel.py:657 app/routes/fuel.py:658 app/routes/maintenance.py:224
-#: app/routes/maintenance.py:273 app/routes/maintenance.py:332
+#: app/routes/fuel.py:657 app/routes/fuel.py:658 app/routes/maintenance.py:232
+#: app/routes/maintenance.py:281 app/routes/maintenance.py:340
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
 #: app/routes/reminders.py:85 app/routes/reminders.py:144
 #: app/routes/reminders.py:197 app/routes/reminders.py:287
@@ -817,149 +817,159 @@ msgstr ""
 msgid "Invalid username or password"
 msgstr "Nieprawidłowa nazwa użytkownika lub hasło"
 
-#: app/routes/auth.py:80
+#: app/routes/auth.py:97
+#, python-format
+msgid "Disconnected from %(provider)s."
+msgstr "Odłączono %(provider)s."
+
+#: app/routes/auth.py:106
 msgid "Single sign-on is not available right now."
 msgstr "Logowanie jednokrotne (SSO) jest teraz niedostępne."
 
-#: app/routes/auth.py:103
+#: app/routes/auth.py:128
+#, python-format
+msgid "Connected to %(provider)s."
+msgstr "Połączono z %(provider)s."
+
+#: app/routes/auth.py:138
 msgid "Single sign-on failed. Please try again."
 msgstr "Logowanie jednokrotne nie powiodło się. Spróbuj ponownie."
 
-#: app/routes/auth.py:155
+#: app/routes/auth.py:190
 msgid ""
 "Password reset by email is not available. Please contact an administrator."
 msgstr ""
 "Resetowanie hasła przez e-mail nie jest dostępne. Proszę skontaktować się z "
 "administratorem."
 
-#: app/routes/auth.py:184
+#: app/routes/auth.py:219
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
 "Jeśli konto z tym adresem e-mail istnieje, link do resetowania hasła został "
 "wysłany."
 
-#: app/routes/auth.py:197
+#: app/routes/auth.py:232
 msgid "Invalid or expired reset link. Please request a new one."
 msgstr "Nieprawidłowy lub wygasły link resetowania. Proszę poprosić o nowy."
 
-#: app/routes/auth.py:205 app/routes/auth.py:263 app/routes/auth.py:349
-#: app/routes/auth.py:802 app/routes/auth.py:849
+#: app/routes/auth.py:240 app/routes/auth.py:298 app/routes/auth.py:384
+#: app/routes/auth.py:839 app/routes/auth.py:886
 #: app/templates/partials/password_rules.html:33
 #: app/templates/partials/password_rules.html:48
 msgid "Passwords do not match"
 msgstr "Hasła nie są zgodne"
 
-#: app/routes/auth.py:217
+#: app/routes/auth.py:252
 msgid "Your password has been reset. Please log in."
 msgstr "Hasło zostało zresetowane. Proszę się zalogować."
 
-#: app/routes/auth.py:253
+#: app/routes/auth.py:288
 msgid "New account registration is currently disabled."
 msgstr "Rejestracja nowych kont jest obecnie wyłączona."
 
-#: app/routes/auth.py:273 app/routes/auth.py:784 app/routes/auth.py:860
+#: app/routes/auth.py:308 app/routes/auth.py:821 app/routes/auth.py:897
 msgid "Username already exists"
 msgstr "Nazwa użytkownika już istnieje"
 
-#: app/routes/auth.py:277
+#: app/routes/auth.py:312
 msgid "Email already registered"
 msgstr "Adres e-mail jest już zarejestrowany"
 
-#: app/routes/auth.py:285
+#: app/routes/auth.py:320
 msgid "Registration successful! Please log in."
 msgstr "Rejestracja zakończona pomyślnie! Proszę się zalogować."
 
-#: app/routes/auth.py:295
+#: app/routes/auth.py:330
 msgid "You have been logged out."
 msgstr "Zostałeś wylogowany."
 
-#: app/routes/auth.py:340 app/routes/auth.py:793
+#: app/routes/auth.py:375 app/routes/auth.py:830
 msgid "Email already in use by another account"
 msgstr "Adres e-mail jest już używany przez inne konto"
 
-#: app/routes/auth.py:359
+#: app/routes/auth.py:394
 msgid "Settings updated successfully"
 msgstr "Ustawienia zostały zaktualizowane"
 
-#: app/routes/auth.py:482
+#: app/routes/auth.py:519
 #, python-format
 msgid "Invalid webhook URL: %(error)s"
 msgstr "Nieprawidłowy adres URL webhooka: %(error)s"
 
-#: app/routes/auth.py:502
+#: app/routes/auth.py:539
 msgid "Notification preferences updated"
 msgstr "Preferencje powiadomień zostały zaktualizowane"
 
-#: app/routes/auth.py:518
+#: app/routes/auth.py:555
 msgid "Menu preferences updated"
 msgstr "Preferencje menu zostały zaktualizowane"
 
-#: app/routes/auth.py:543
+#: app/routes/auth.py:580
 msgid "Notification settings updated"
 msgstr "Ustawienia powiadomień zostały zaktualizowane"
 
-#: app/routes/auth.py:567
+#: app/routes/auth.py:604
 msgid "Branding settings updated successfully"
 msgstr "Ustawienia marki zostały zaktualizowane"
 
-#: app/routes/auth.py:581
+#: app/routes/auth.py:618
 msgid "Logo removed successfully"
 msgstr "Logo zostało usunięte"
 
-#: app/routes/auth.py:594
+#: app/routes/auth.py:631
 msgid "DVLA settings updated"
 msgstr "Ustawienia DVLA zostały zaktualizowane"
 
-#: app/routes/auth.py:609
+#: app/routes/auth.py:646
 msgid "UK fuel price settings updated"
 msgstr "Zaktualizowano ustawienia brytyjskich cen paliw"
 
-#: app/routes/auth.py:632
+#: app/routes/auth.py:669
 msgid "CNE fuel price settings updated"
 msgstr "Zaktualizowano ustawienia cen CNE"
 
-#: app/routes/auth.py:645
+#: app/routes/auth.py:682
 msgid "Tessie settings updated"
 msgstr "Ustawienia Tessie zostały zaktualizowane"
 
-#: app/routes/auth.py:660
+#: app/routes/auth.py:697
 msgid "Telegram bot disconnected"
 msgstr "Bot Telegram odłączony"
 
-#: app/routes/auth.py:665
+#: app/routes/auth.py:702
 #, python-format
 msgid "Telegram rejected that token: %(error)s"
 msgstr "Telegram odrzucił ten token: %(error)s"
 
-#: app/routes/auth.py:671
+#: app/routes/auth.py:708
 #, python-format
 msgid "Telegram bot @%(username)s connected"
 msgstr "Bot Telegram @%(username)s połączony"
 
-#: app/routes/auth.py:682
+#: app/routes/auth.py:719
 msgid "The Telegram bot is not set up on this instance."
 msgstr "Bot Telegram nie jest skonfigurowany w tej instancji."
 
-#: app/routes/auth.py:694
+#: app/routes/auth.py:731
 msgid "Telegram disconnected"
 msgstr "Telegram odłączony"
 
-#: app/routes/auth.py:707 app/templates/auth/settings/_users.html:10
+#: app/routes/auth.py:744 app/templates/auth/settings/_users.html:10
 msgid "Registration settings updated"
 msgstr "Ustawienia rejestracji zostały zaktualizowane"
 
-#: app/routes/auth.py:731
+#: app/routes/auth.py:768
 msgid "Cannot remove admin status from the last administrator."
 msgstr ""
 "Nie można odebrać uprawnień administratora ostatniemu administratorowi."
 
-#: app/routes/auth.py:736
+#: app/routes/auth.py:773
 #, python-format
 msgid "Admin status updated for %(username)s"
 msgstr "Status administratora zaktualizowany dla %(username)s"
 
-#: app/routes/auth.py:750
+#: app/routes/auth.py:787
 #, python-format
 msgid ""
 "%(username)s was not deleted, because the account still has records: "
@@ -968,29 +978,29 @@ msgstr ""
 "Użytkownik %(username)s nie został usunięty, ponieważ na koncie nadal są "
 "wpisy: %(records)s. Najpierw je usuń."
 
-#: app/routes/auth.py:758
+#: app/routes/auth.py:795
 #, python-format
 msgid "User %(username)s deleted"
 msgstr "Użytkownik %(username)s został usunięty"
 
-#: app/routes/auth.py:777
+#: app/routes/auth.py:814
 msgid "Username is required, up to 64 characters"
 msgstr "Nazwa użytkownika jest wymagana, do 64 znaków"
 
-#: app/routes/auth.py:821
+#: app/routes/auth.py:858
 #, python-format
 msgid "User %(username)s updated successfully"
 msgstr "Użytkownik %(username)s został zaktualizowany"
 
-#: app/routes/auth.py:844
+#: app/routes/auth.py:881
 msgid "Username, email, and password are required"
 msgstr "Nazwa użytkownika, adres e-mail i hasło są wymagane"
 
-#: app/routes/auth.py:865
+#: app/routes/auth.py:902
 msgid "Email already in use"
 msgstr "Adres e-mail jest już używany"
 
-#: app/routes/auth.py:874
+#: app/routes/auth.py:911
 #, python-format
 msgid "User %(username)s created successfully"
 msgstr "Użytkownik %(username)s został utworzony"
@@ -1058,7 +1068,7 @@ msgstr "Sesja ładowania została zaktualizowana"
 msgid "Charging session deleted successfully"
 msgstr "Sesja ładowania została usunięta"
 
-#: app/routes/documents.py:65 app/routes/maintenance.py:160
+#: app/routes/documents.py:65 app/routes/maintenance.py:168
 msgid "Invalid vehicle"
 msgstr "Nieprawidłowy pojazd"
 
@@ -1302,21 +1312,21 @@ msgstr "Ładowanie: %(kwh).1f kWh"
 msgid "Charging Session"
 msgstr "Sesja ładowania"
 
-#: app/routes/maintenance.py:201
+#: app/routes/maintenance.py:209
 #, python-format
 msgid "Maintenance schedule \"%(name)s\" created"
 msgstr "Harmonogram konserwacji \"%(name)s\" został utworzony"
 
-#: app/routes/maintenance.py:253
+#: app/routes/maintenance.py:261
 msgid "Maintenance schedule updated"
 msgstr "Harmonogram konserwacji został zaktualizowany"
 
-#: app/routes/maintenance.py:320
+#: app/routes/maintenance.py:328
 #, python-format
 msgid "Maintenance \"%(name)s\" marked as completed"
 msgstr "Konserwacja \"%(name)s\" została oznaczona jako wykonana"
 
-#: app/routes/maintenance.py:341
+#: app/routes/maintenance.py:349
 #, python-format
 msgid "Maintenance schedule \"%(name)s\" deleted"
 msgstr "Harmonogram konserwacji \"%(name)s\" został usunięty"
@@ -1863,28 +1873,40 @@ msgstr "Stacje paliw"
 msgid "Price History"
 msgstr "Historia cen"
 
-#: app/services/oidc.py:99
+#: app/services/oidc.py:125 app/services/oidc.py:176 app/services/oidc.py:222
 msgid "The sign-in provider did not return a user id."
 msgstr "Dostawca logowania nie zwrócił identyfikatora użytkownika."
 
-#: app/services/oidc.py:107
+#: app/services/oidc.py:135
+msgid ""
+"This sign-in is not connected to an account yet. Sign in with your password,"
+" then connect it under Settings."
+msgstr ""
+"To logowanie nie jest jeszcze połączone z żadnym kontem. Zaloguj się hasłem,"
+" a następnie połącz je w Ustawieniach."
+
+#: app/services/oidc.py:141 app/services/oidc.py:230
 msgid "The sign-in provider did not return an email address."
 msgstr "Dostawca logowania nie zwrócił adresu e-mail."
 
-#: app/services/oidc.py:111
+#: app/services/oidc.py:145 app/services/oidc.py:234
 msgid "Your email address is not verified at the sign-in provider."
 msgstr "Twój adres e-mail nie jest zweryfikowany u dostawcy logowania."
 
-#: app/services/oidc.py:116
+#: app/services/oidc.py:152 app/services/oidc.py:239
 msgid "This account is linked to a different sign-in identity."
 msgstr "To konto jest powiązane z inną tożsamością logowania."
 
-#: app/services/oidc.py:122
+#: app/services/oidc.py:158 app/services/oidc.py:245
 msgid ""
 "No account matches this email address. Ask an administrator to create one."
 msgstr ""
 "Żadne konto nie pasuje do tego adresu e-mail. Poproś administratora o "
 "utworzenie konta."
+
+#: app/services/oidc.py:178
+msgid "This sign-in is already connected to another account."
+msgstr "To logowanie jest już połączone z innym kontem."
 
 #: app/services/telegram_bot.py:134
 msgid ""
@@ -1960,31 +1982,30 @@ msgstr "Na Twoim koncie nie ma pojazdu, do którego można to przypisać."
 
 #: app/services/telegram_bot.py:181
 msgid ""
-"Nothing was saved. Resend with a currency for the total (e.g. $50) or a "
-"unit for the price (e.g. @3.50/gal or @1.50/L)."
+"Nothing was saved. Resend with a currency for the total (e.g. $50) or a unit"
+" for the price (e.g. @3.50/gal or @1.50/L)."
 msgstr ""
-"Nic nie zapisano. Wyślij wiadomość ponownie z walutą przy kwocie "
-"całkowitej (np. $50) lub jednostką przy cenie (np. @3.50/gal lub "
-"@1.50/L)."
+"Nic nie zapisano. Wyślij wiadomość ponownie z walutą przy kwocie całkowitej "
+"(np. $50) lub jednostką przy cenie (np. @3.50/gal lub @1.50/L)."
 
-#: app/services/telegram_bot.py:181
+#: app/services/telegram_bot.py:184
 msgid "One of those numbers is too large. Nothing was saved."
 msgstr "Jedna z tych liczb jest za duża. Nic nie zapisano."
 
-#: app/services/telegram_bot.py:182
+#: app/services/telegram_bot.py:185
 msgid "I could not find a volume or a cost in that message."
 msgstr "Nie znalazłem w tej wiadomości ilości ani kwoty."
 
-#: app/services/telegram_bot.py:193
+#: app/services/telegram_bot.py:196
 msgid "Nothing to undo from the last 30 minutes."
 msgstr "Nic do cofnięcia z ostatnich 30 minut."
 
-#: app/services/telegram_bot.py:196
+#: app/services/telegram_bot.py:199
 #, python-format
 msgid "Removed the last fill-up for %(vehicle)s."
 msgstr "Usunięto ostatnie tankowanie dla %(vehicle)s."
 
-#: app/services/telegram_bot.py:224
+#: app/services/telegram_bot.py:227
 msgid ""
 "That code is not valid or has expired. Get a new one from Settings in "
 "OdoDash."
@@ -1992,12 +2013,12 @@ msgstr ""
 "Ten kod jest nieprawidłowy lub wygasł. Pobierz nowy w Ustawieniach w "
 "OdoDash."
 
-#: app/services/telegram_bot.py:227
+#: app/services/telegram_bot.py:230
 #, python-format
 msgid "Linked to %(username)s."
 msgstr "Połączono z %(username)s."
 
-#: app/services/telegram_bot.py:233
+#: app/services/telegram_bot.py:236
 msgid ""
 "This chat is not linked to an OdoDash account yet. Open Settings in OdoDash,"
 " choose Connect Telegram, and send the code it shows here."
@@ -2005,12 +2026,12 @@ msgstr ""
 "Ten czat nie jest jeszcze połączony z kontem OdoDash. Otwórz Ustawienia w "
 "OdoDash, wybierz Połącz Telegram i wyślij tutaj wyświetlony kod."
 
-#: app/services/telegram_bot.py:244
+#: app/services/telegram_bot.py:247
 msgid "This chat is no longer linked. You can link it again from Settings."
 msgstr ""
 "Ten czat nie jest już połączony. Możesz połączyć go ponownie w Ustawieniach."
 
-#: app/services/telegram_bot.py:246
+#: app/services/telegram_bot.py:249
 msgid ""
 "Photos are not read yet. Send the fill-up as text, for example: 40L 4800tk "
 "45230km"
@@ -2272,11 +2293,12 @@ msgstr "Ostatnia aktywność"
 #: app/templates/dashboard.html:210 app/templates/expenses/form.html:66
 #: app/templates/expenses/index.html:107 app/templates/fuel/form.html:74
 #: app/templates/fuel/index.html:130 app/templates/maintenance/form.html:107
-#: app/templates/notes/form.html:20 app/templates/notes/index.html:33
-#: app/templates/stations/prices.html:41 app/templates/timeline/index.html:32
-#: app/templates/tires/index.html:55 app/templates/tires/index.html:73
-#: app/templates/trips/form.html:46 app/templates/trips/index.html:78
-#: app/templates/trips/report.html:61 app/templates/vehicles/view.html:489
+#: app/templates/maintenance/history.html:52 app/templates/notes/form.html:20
+#: app/templates/notes/index.html:33 app/templates/stations/prices.html:41
+#: app/templates/timeline/index.html:32 app/templates/tires/index.html:55
+#: app/templates/tires/index.html:73 app/templates/trips/form.html:46
+#: app/templates/trips/index.html:78 app/templates/trips/report.html:61
+#: app/templates/vehicles/view.html:489
 msgid "Date"
 msgstr "Data"
 
@@ -2408,6 +2430,7 @@ msgstr "Powrót do ryczałtu za przebieg"
 #: app/templates/documents/form.html:77 app/templates/documents/view.html:32
 #: app/templates/expenses/form.html:116 app/templates/expenses/index.html:108
 #: app/templates/maintenance/form.html:56
+#: app/templates/maintenance/history.html:53
 #: app/templates/recurring/form.html:118 app/templates/trips/form.html:125
 #: app/templates/trips/report.html:62
 #: app/templates/trips/template_form.html:53
@@ -2469,6 +2492,7 @@ msgstr "Filtruj"
 #: app/templates/expenses/index.html:118 app/templates/expenses/index.html:244
 #: app/templates/fuel/index.html:145
 #: app/templates/import/backup_preview.html:41
+#: app/templates/maintenance/history.html:61
 #: app/templates/timeline/index.html:43 app/templates/trips/index.html:91
 #: app/templates/trips/report.html:85
 msgid "Total"
@@ -2629,12 +2653,12 @@ msgstr "Pozostaw puste, aby zachować obecne hasło"
 
 #: app/templates/auth/edit_user.html:43
 #: app/templates/auth/reset_password.html:12
-#: app/templates/auth/settings/_account.html:48
+#: app/templates/auth/settings/_account.html:64
 msgid "New Password"
 msgstr "Nowe hasło"
 
 #: app/templates/auth/edit_user.html:48
-#: app/templates/auth/settings/_account.html:53
+#: app/templates/auth/settings/_account.html:69
 msgid "Confirm New Password"
 msgstr "Potwierdź nowe hasło"
 
@@ -2976,50 +3000,75 @@ msgstr ""
 msgid "Save Email"
 msgstr "Zapisz e-mail"
 
-#: app/templates/auth/settings/_account.html:39
+#: app/templates/auth/settings/_account.html:41
+msgid "Single sign-on"
+msgstr "Logowanie jednokrotne"
+
+#: app/templates/auth/settings/_account.html:41
+#, python-format
+msgid "Sign in without a password using %(provider)s."
+msgstr "Loguj się bez hasła przez %(provider)s."
+
+#: app/templates/auth/settings/_account.html:44
+#: app/templates/auth/settings/_integrations.html:75
+#: app/templates/auth/settings/_integrations.html:230
+msgid "Connected"
+msgstr "Połączono"
+
+#: app/templates/auth/settings/_account.html:45
+#, python-format
+msgid "Disconnect %(provider)s"
+msgstr "Odłącz %(provider)s"
+
+#: app/templates/auth/settings/_account.html:48
+#, python-format
+msgid "Connect %(provider)s"
+msgstr "Połącz %(provider)s"
+
+#: app/templates/auth/settings/_account.html:55
 msgid "Appearance"
 msgstr "Wygląd"
 
-#: app/templates/auth/settings/_account.html:39
+#: app/templates/auth/settings/_account.html:55
 msgid "Customize how the app looks"
 msgstr "Dostosuj wygląd aplikacji"
 
-#: app/templates/auth/settings/_account.html:40
-#: app/templates/auth/settings/_account.html:41
+#: app/templates/auth/settings/_account.html:56
+#: app/templates/auth/settings/_account.html:57
 msgid "Dark Mode"
 msgstr "Tryb ciemny"
 
-#: app/templates/auth/settings/_account.html:40
+#: app/templates/auth/settings/_account.html:56
 msgid "Use dark theme for the interface"
 msgstr "Użyj ciemnego motywu interfejsu"
 
-#: app/templates/auth/settings/_account.html:45
+#: app/templates/auth/settings/_account.html:61
 msgid "Change Password"
 msgstr "Zmień hasło"
 
-#: app/templates/auth/settings/_account.html:45
+#: app/templates/auth/settings/_account.html:61
 msgid "Update your password to keep your account secure"
 msgstr "Zaktualizuj hasło, aby zapewnić bezpieczeństwo konta"
 
-#: app/templates/auth/settings/_account.html:58
+#: app/templates/auth/settings/_account.html:74
 msgid "Update Password"
 msgstr "Zaktualizuj hasło"
 
-#: app/templates/auth/settings/_account.html:62
+#: app/templates/auth/settings/_account.html:78
 #: app/templates/vehicles/view.html:697
 msgid "Danger Zone"
 msgstr "Strefa niebezpieczna"
 
-#: app/templates/auth/settings/_account.html:62
+#: app/templates/auth/settings/_account.html:78
 msgid "Irreversible actions"
 msgstr "Nieodwracalne działania"
 
-#: app/templates/auth/settings/_account.html:63
-#: app/templates/auth/settings/_account.html:64
+#: app/templates/auth/settings/_account.html:79
+#: app/templates/auth/settings/_account.html:80
 msgid "Delete Account"
 msgstr "Usuń konto"
 
-#: app/templates/auth/settings/_account.html:63
+#: app/templates/auth/settings/_account.html:79
 msgid "Permanently delete your account and all data"
 msgstr "Trwale usuń konto i wszystkie dane"
 
@@ -3400,11 +3449,6 @@ msgstr "Telegram"
 #: app/templates/auth/settings/_integrations.html:74
 msgid "Log fill-ups by messaging a bot"
 msgstr "Zapisuj tankowania, pisząc do bota"
-
-#: app/templates/auth/settings/_integrations.html:75
-#: app/templates/auth/settings/_integrations.html:230
-msgid "Connected"
-msgstr "Połączono"
 
 #: app/templates/auth/settings/_integrations.html:75
 msgid "Not connected"
@@ -4643,6 +4687,7 @@ msgstr "kWh"
 
 #: app/templates/charging/_log.html:42 app/templates/expenses/form.html:124
 #: app/templates/expenses/index.html:109 app/templates/fuel/index.html:136
+#: app/templates/maintenance/history.html:54
 #: app/templates/timeline/index.html:35 app/templates/tires/form.html:61
 #: app/templates/tires/index.html:45 app/templates/vehicles/view.html:493
 msgid "Cost"
@@ -5265,7 +5310,7 @@ msgstr "Wyeksportowano"
 
 #: app/templates/import/backup_preview.html:13
 #: app/templates/import/backup_preview.html:14
-#: app/templates/maintenance/history.html:52
+#: app/templates/maintenance/history.html:60
 msgid "Unknown"
 msgstr "Nieznane"
 
@@ -5571,11 +5616,11 @@ msgstr "Utwórz harmonogram"
 msgid "Delete this maintenance schedule?"
 msgstr "Usunąć ten harmonogram konserwacji?"
 
-#: app/templates/maintenance/history.html:66
+#: app/templates/maintenance/history.html:86
 msgid "No maintenance history yet."
 msgstr "Brak historii konserwacji."
 
-#: app/templates/maintenance/history.html:70
+#: app/templates/maintenance/history.html:90
 msgid ""
 "History includes recorded completions and the latest saved service details. "
 "Earlier overwritten details cannot be recovered."

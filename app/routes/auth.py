@@ -71,14 +71,40 @@ def oidc_login():
         abort(404)
     if current_user.is_authenticated:
         return redirect(get_start_page_url(current_user))
+    session.pop('oidc_link', None)
     # Keep a safe return address across the round trip to the provider.
     session['oidc_next'] = get_safe_redirect_url(request.args.get('next'), default=None)
+    return _to_provider(url_for('auth.login'))
+
+
+@bp.route('/oidc/link', methods=['POST'])
+@login_required
+def oidc_link():
+    if not oidc.is_enabled():
+        abort(404)
+    # get_id carries the session token, so a password change voids the attempt.
+    session['oidc_link'] = current_user.get_id()
+    return _to_provider(url_for('auth.settings') + '#account')
+
+
+@bp.route('/oidc/unlink', methods=['POST'])
+@login_required
+def oidc_unlink():
+    if not oidc.is_enabled():
+        abort(404)
+    current_user.oidc_sub = None
+    db.session.commit()
+    flash(_('Disconnected from %(provider)s.', provider=oidc.provider_name()), 'success')
+    return redirect(url_for('auth.settings') + '#account')
+
+
+def _to_provider(on_failure):
     try:
         return oidc.get_client().authorize_redirect(oidc.redirect_uri())
     except Exception:
         current_app.logger.exception('OIDC: could not start sign-in')
         flash(_('Single sign-on is not available right now.'), 'error')
-        return redirect(url_for('auth.login'))
+        return redirect(on_failure)
 
 
 @bp.route('/oidc/callback')
@@ -86,19 +112,31 @@ def oidc_callback():
     if not oidc.is_enabled():
         abort(404)
     next_page = session.pop('oidc_next', None)
+    link_for = session.pop('oidc_link', None)
+    # Connecting from Settings only counts for the person who started it.
+    linking = (link_for is not None and current_user.is_authenticated
+               and current_user.get_id() == link_for)
+    back = url_for('auth.settings') + '#account' if linking else url_for('auth.login')
     try:
+        if link_for is not None and not linking:
+            raise ValueError('the session changed while connecting')
         client = oidc.get_client()
         token = client.authorize_access_token()
-        user = oidc.resolve_user(oidc.read_claims(client, token))
+        claims = oidc.read_claims(client, token)
+        if linking:
+            oidc.link_user(current_user, claims)
+            flash(_('Connected to %(provider)s.', provider=oidc.provider_name()), 'success')
+            return redirect(back)
+        user = oidc.resolve_user(claims)
     except oidc.OidcError as exc:
         current_app.logger.warning('OIDC sign-in refused: %s', exc)
         flash(str(exc), 'error')
-        return redirect(url_for('auth.login'))
+        return redirect(back)
     except Exception:
         # Bad state or nonce, an expired code, an unreachable provider.
         current_app.logger.warning('OIDC sign-in failed', exc_info=True)
         flash(_('Single sign-on failed. Please try again.'), 'error')
-        return redirect(url_for('auth.login'))
+        return redirect(back)
 
     login_user(user)
     safe_redirect = get_safe_redirect_url(next_page, default=None)
@@ -439,6 +477,8 @@ def settings():
     }
 
     return render_template('auth/settings.html',
+                           oidc_enabled=oidc.is_enabled(),
+                           oidc_provider_name=oidc.provider_name(),
                            users=User.query.all() if current_user.is_admin else [],
                            backups=scheduled_backup.list_backups(current_user),
                            backup_frequency=scheduled_backup.get_frequency(),

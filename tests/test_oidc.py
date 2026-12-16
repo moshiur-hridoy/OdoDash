@@ -37,6 +37,8 @@ def oidc_on(app):
         OIDC_CLIENT_SECRET='client-secret',
         OIDC_PROVIDER_NAME='Pocket ID',
         OIDC_AUTO_CREATE=False,
+        # Most tests below are about email matching, which is opt-in.
+        OIDC_LINK_BY_EMAIL=True,
     )
     return app
 
@@ -355,3 +357,76 @@ class TestEmailOnlyAtUserinfo:
         db.session.commit()
         provider.userinfo_down = True
         assert self.sign_in(provider, client) == str(test_user.id)
+
+
+class TestConnectFromSettings:
+    """Without OIDC_LINK_BY_EMAIL, an identity is only attached by its owner."""
+
+    @pytest.fixture(autouse=True)
+    def default_matching(self, oidc_on):
+        oidc_on.config['OIDC_LINK_BY_EMAIL'] = False
+
+    def sign_in_as(self, client, user):
+        with client.session_transaction() as sess:
+            sess['_user_id'] = user.get_id()
+            sess['_fresh'] = True
+
+    def test_matching_email_alone_does_not_sign_in(self, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        response = client.get('/auth/oidc/callback', follow_redirects=True)
+        assert signed_in_id(client) is None
+        assert b'not connected to an account yet' in response.data
+        assert db.session.get(User, test_user.id).oidc_sub is None
+
+    def test_connect_then_sign_in_whatever_the_email(self, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims(email='other@elsewhere.example', email_verified=False))
+        self.sign_in_as(client, test_user)
+        client.post('/auth/oidc/link')
+        response = client.get('/auth/oidc/callback')
+        assert response.headers['Location'].endswith('/auth/settings#account')
+        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        client.get('/auth/logout')
+        client.get('/auth/oidc/callback')
+        assert signed_in_id(client) == str(test_user.id)
+
+    def test_identity_of_another_account_cannot_be_connected(self, client, test_user, admin_user, monkeypatch):
+        admin_user.oidc_sub = 'sub-1'
+        db.session.commit()
+        use_client(monkeypatch, claims=claims())
+        self.sign_in_as(client, test_user)
+        client.post('/auth/oidc/link')
+        client.get('/auth/oidc/callback')
+        assert db.session.get(User, test_user.id).oidc_sub is None
+        assert signed_in_id(client) == str(test_user.id)
+
+    def test_connect_is_dropped_if_someone_else_signs_in_meanwhile(self, client, test_user, admin_user, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        self.sign_in_as(client, test_user)
+        client.post('/auth/oidc/link')
+        client.get('/auth/logout')
+        self.sign_in_as(client, admin_user)
+        client.get('/auth/oidc/callback')
+        assert db.session.get(User, test_user.id).oidc_sub is None
+        assert db.session.get(User, admin_user.id).oidc_sub is None
+
+    def test_read_only_account_can_connect_and_disconnect(self, client, test_user, monkeypatch):
+        test_user.role = ROLE_VIEWER
+        db.session.commit()
+        use_client(monkeypatch, claims=claims())
+        self.sign_in_as(client, test_user)
+        client.post('/auth/oidc/link')
+        client.get('/auth/oidc/callback')
+        assert db.session.get(User, test_user.id).oidc_sub == 'sub-1'
+        client.post('/auth/oidc/unlink')
+        assert db.session.get(User, test_user.id).oidc_sub is None
+
+    def test_settings_offers_connect_or_disconnect(self, client, test_user):
+        self.sign_in_as(client, test_user)
+        assert b'/auth/oidc/link' in client.get('/auth/settings').data
+        test_user.oidc_sub = 'sub-1'
+        db.session.commit()
+        assert b'/auth/oidc/unlink' in client.get('/auth/settings').data
+
+    def test_link_needs_a_signed_in_user(self, client, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        assert '/auth/login' in client.post('/auth/oidc/link').headers['Location']
