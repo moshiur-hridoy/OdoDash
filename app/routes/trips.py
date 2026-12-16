@@ -21,7 +21,7 @@ def index():
     """List trips, newest first, with vehicle / purpose / year filters."""
     from app.routes.log_helpers import month_start, group_by_month, monthly_totals
 
-    vehicles = current_user.get_all_vehicles()
+    vehicles = [v for v in current_user.get_all_vehicles() if v.is_active]
     selected_vehicle = next((v for v in vehicles if v.id == request.args.get('vehicle', type=int)), None)
     vehicle_ids = [selected_vehicle.id] if selected_vehicle else [v.id for v in vehicles]
     purpose_labels = dict(TRIP_PURPOSES)

@@ -57,4 +57,77 @@ in `.env` has no effect — edit `docker-compose.yml` instead.
 | `TAILWIND_CDN_URL` | Tailwind CDN fallback URL | `https://cdn.tailwindcss.com` |
 | `HTMX_CDN_URL` | HTMX CDN URL | `https://unpkg.com/htmx.org@1.9.10` |
 
+### Single sign-on (OpenID Connect)
+
+OdoDash can add a **Sign in with …** button next to the password form. It is
+off unless `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` are all set,
+and it never replaces password login. Any standard OpenID Connect provider
+works (Pocket ID, Authelia, Authentik, Keycloak, Google, and so on). One
+provider can be configured per instance. It is switched off in the public demo.
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `OIDC_ISSUER` | The provider's address, for example `https://auth.example.com`. OdoDash reads `<issuer>/.well-known/openid-configuration` | Not set (off) |
+| `OIDC_CLIENT_ID` | Client ID from the provider | Not set |
+| `OIDC_CLIENT_SECRET` | Client secret from the provider. Keep it in the environment, not in a file in the repository | Not set |
+| `OIDC_SCOPES` | Scopes to request. `email` is required | `openid email profile` |
+| `OIDC_PROVIDER_NAME` | Name on the button ("Sign in with Pocket ID") | `SSO` |
+| `OIDC_REDIRECT_URI` | Full callback address, if it cannot be worked out from `APP_URL` | Not set |
+| `OIDC_LINK_BY_EMAIL` | Set to `true` to attach a sign-in to the account with the same email, without connecting it from Settings first. See the warning below | `false` |
+| `OIDC_AUTO_CREATE` | Set to `true` to create a read-only account for a verified email that has none yet | `false` |
+
+**Connecting an account.** Sign in with your password once, open **Settings →
+Account & Security** and press **Connect**. The provider's stable user id
+(`sub`) is saved on your account, and from then on the sign-in button brings you
+there, whatever email either side holds. **Disconnect** removes it again. An
+identity belongs to one account at a time.
+
+**Matching by email** is off by default. OdoDash does not verify the addresses
+people type, so with it on, someone who registers your address first would
+receive your first sign-in in an account whose password they know. Turn
+`OIDC_LINK_BY_EMAIL` on only if registration is closed and you trust everyone
+with an account, and the provider does not let people claim addresses they do not
+own: an email the provider marks as unverified is refused, but one it says nothing
+about is accepted.
+
+Nobody is created by default. With `OIDC_AUTO_CREATE=true`, an email that no
+account uses, and that the provider does not mark as unverified, gets a new
+read-only account with a random password.
+
+A connection belongs to one provider. After changing `OIDC_ISSUER`, everyone
+connects again from Settings (**Disconnect**, then **Connect**).
+
+Usernames and passwords, API keys and the Home Assistant key keep working as
+before, and signing out only signs out of OdoDash.
+
+Use an `https` issuer: the client secret and the tokens travel to the addresses
+it publishes, and over plain `http` anyone on the network path can read them.
+
+Use `https` for the callback address. Many providers, Pocket ID among them,
+refuse a plain `http` callback unless the host is `localhost`, and sign-in then
+fails with "Single sign-on failed".
+
+Matching by email and creating accounts are refused with "Your email address is
+not verified at the sign-in provider" when the provider reports the email as
+unverified. Connecting from Settings does not look at the email.
+
+Set `APP_URL` when OdoDash sits behind a reverse proxy: the callback address is
+built from it (`APP_URL` + `/auth/oidc/callback`), so the provider always sends
+people back to the right host and scheme.
+
+**Example: Pocket ID.** In Pocket ID create an OIDC client of the confidential
+kind with the callback `https://cars.example.com/auth/oidc/callback`, and limit
+which user groups may use it. Then give OdoDash:
+
+```yaml
+environment:
+  - APP_URL=https://cars.example.com
+  - OIDC_ISSUER=https://auth.example.com
+  - OIDC_CLIENT_ID=<client id>
+  - OIDC_CLIENT_SECRET=<client secret>
+  - OIDC_PROVIDER_NAME=Pocket ID
+```
+
+Then each person connects their account from Settings, once.
+
 By default, Tailwind loads from `app/static/vendor/tailwindcss.js` and falls back to the CDN URL if the local asset is missing.

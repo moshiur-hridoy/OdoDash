@@ -38,6 +38,32 @@ class TestTripIndex:
         assert resp.status_code == 200
         assert b'Client meeting' in resp.data
 
+    def test_index_excludes_archived_vehicles_and_their_trips(
+            self, auth_client, test_user, sample_vehicle, sample_trip):
+        active = Vehicle(owner_id=test_user.id, name='Active van', vehicle_type='van')
+        archived = Vehicle(owner_id=test_user.id, name='Archived van',
+                           vehicle_type='van', is_active=False)
+        db.session.add_all([active, archived])
+        db.session.flush()
+        db.session.add(Trip(vehicle_id=archived.id, user_id=test_user.id,
+                            date=date(2023, 2, 1), start_odometer=1000,
+                            end_odometer=1800, purpose='business', description='Old delivery'))
+        db.session.commit()
+
+        for url in ('/trips/', f'/trips/?vehicle={archived.id}'):
+            resp = auth_client.get(url)
+            assert resp.status_code == 200
+            html = resp.get_data(as_text=True)
+            options = html.split('id="filter-vehicle"', 1)[1].split('</select>', 1)[0]
+            assert f'value="{sample_vehicle.id}"' in options
+            assert f'value="{active.id}"' in options
+            assert f'value="{archived.id}"' not in options
+            assert 'Client meeting' in html
+            assert 'Old delivery' not in html
+            assert '<dd>150.0<span>' in html
+            assert '<dd>1</dd>' in html
+            assert 'id="filter-year"' not in html
+
     def test_last_trip_location_matches_trip_list_order(self, test_user, sample_vehicle):
         db.session.add_all(
             [
