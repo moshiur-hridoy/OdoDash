@@ -22,6 +22,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 - Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. It waits for a total with its currency or a price with its unit before saving (#80).
 - The Trips list excludes archived vehicles from its filters, trip rows and statistics (#81).
 - The Expenses list no longer fails with a server error on PostgreSQL. It now reads years and months with standard SQL instead of the SQLite-only `strftime`. Contributed by [@higyigma](https://github.com/higyigma) in #82.
+- Maintenance History rows have their side padding again. The dates, amounts and notes no longer touch the edges of the card.
 
 ## [0.57.0] - 2026-12-10
 
