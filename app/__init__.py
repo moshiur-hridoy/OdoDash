@@ -92,12 +92,12 @@ def _bootstrap_alembic_version(app):
     from sqlalchemy import text, inspect
     from flask_migrate import stamp
 
-    inspector = inspect(db.engine)
-    table_names = inspector.get_table_names()
-    if 'users' not in table_names or 'vehicles' not in table_names:
-        return
-
     with db.engine.begin() as conn:
+        inspector = inspect(conn)
+        table_names = inspector.get_table_names()
+        if 'users' not in table_names or 'vehicles' not in table_names:
+            return
+
         if 'alembic_version' in table_names:
             current = conn.execute(
                 text('SELECT version_num FROM alembic_version')
@@ -105,8 +105,8 @@ def _bootstrap_alembic_version(app):
             if current:
                 return
 
-    user_cols = {c['name'] for c in inspector.get_columns('users')}
-    vehicle_cols = {c['name'] for c in inspector.get_columns('vehicles')}
+        user_cols = {c['name'] for c in inspector.get_columns('users')}
+        vehicle_cols = {c['name'] for c in inspector.get_columns('vehicles')}
 
     if 'trip_templates' in table_names:
         target = 'b2c3d4e5f6a7'
@@ -143,9 +143,9 @@ def _log_startup_banner(app):
 
     alembic_rev = 'unset'
     try:
-        inspector = inspect(db.engine)
-        if 'alembic_version' in inspector.get_table_names():
-            with db.engine.begin() as conn:
+        with db.engine.connect() as conn:
+            inspector = inspect(conn)
+            if 'alembic_version' in inspector.get_table_names():
                 alembic_rev = conn.execute(
                     text('SELECT version_num FROM alembic_version')
                 ).scalar() or 'empty'
@@ -226,11 +226,11 @@ def _run_schema_migrations(app):
     """
     from sqlalchemy import text, inspect
 
-    inspector = inspect(db.engine)
-    existing_tables = set(inspector.get_table_names())
-    dialect = db.engine.dialect
-
     with db.engine.begin() as conn:
+        inspector = inspect(conn)
+        existing_tables = set(inspector.get_table_names())
+        dialect = conn.dialect
+
         for table in db.metadata.tables.values():
             if table.name not in existing_tables:
                 continue
@@ -248,7 +248,7 @@ def _run_schema_migrations(app):
                     )
 
         # Re-inspect so we see indexes on freshly-added columns.
-        inspector = inspect(db.engine)
+        inspector = inspect(conn)
         for table in db.metadata.tables.values():
             if table.name not in existing_tables:
                 continue
