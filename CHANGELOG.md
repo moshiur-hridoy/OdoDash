@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Schema recovery during startup no longer self-deadlocks on PostgreSQL when adding columns or indexes: `_run_schema_migrations` now reflects the schema on its active migration transaction connection rather than borrowing a second pooled connection.
+
 ## [0.58.0] - 2026-12-16
 
 ### Added

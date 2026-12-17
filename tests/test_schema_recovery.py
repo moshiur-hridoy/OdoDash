@@ -28,8 +28,12 @@ class _TempDBConfig:
     SECRET_KEY = 'test-secret'
     UPLOAD_FOLDER = '/tmp/may_test_uploads'
 
-    def __init__(self, db_path):
+    def __init__(self, db_path, upload_folder=None, engine_options=None):
         self.SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_path}'
+        if upload_folder is not None:
+            self.UPLOAD_FOLDER = str(upload_folder)
+        if engine_options is not None:
+            self.SQLALCHEMY_ENGINE_OPTIONS = engine_options
 
 
 def _seed_legacy_db(path):
@@ -230,3 +234,63 @@ def test_boolean_default_is_portable_to_postgresql():
 
     legacy = db.Column('c', db.Boolean, default=True, info={'legacy_default': False})
     assert _scalar_default_sql(legacy, postgresql.dialect()) == 'FALSE'
+
+
+def test_run_schema_migrations_uses_single_connection_in_transaction(tmp_path):
+    """_run_schema_migrations must reuse its transaction connection for
+    reflection; calling inspect(db.engine) inside the open DDL transaction
+    borrows a second pooled connection and self-deadlocks against uncommitted
+    ALTER TABLE locks on PostgreSQL."""
+    from sqlalchemy import event, inspect
+    from sqlalchemy.pool import QueuePool
+
+    db_path = tmp_path / 'single_conn.db'
+    _seed_legacy_db(str(db_path))
+
+    upload_dir = tmp_path / 'uploads'
+    app = create_app(_TempDBConfig(
+        str(db_path),
+        upload_folder=upload_dir,
+        engine_options={
+            'poolclass': QueuePool,
+            'pool_size': 1,
+            'max_overflow': 0,
+            'pool_timeout': 1,
+        },
+    ))
+    with app.app_context():
+        # Strip oidc_sub + its index and re-run _run_schema_migrations with
+        # only a single pooled connection available so a second concurrent
+        # checkout during ALTER TABLE / CREATE INDEX fails fast.
+        from sqlalchemy import text
+        with db.engine.begin() as conn:
+            conn.execute(text('DROP INDEX IF EXISTS ix_users_oidc_sub'))
+            conn.execute(text('ALTER TABLE users DROP COLUMN oidc_sub'))
+
+        active = 0
+        peak = 0
+
+        def _on_checkout(*_args):
+            nonlocal active, peak
+            active += 1
+            peak = max(peak, active)
+
+        def _on_checkin(*_args):
+            nonlocal active
+            active -= 1
+
+        event.listen(db.engine, 'checkout', _on_checkout)
+        event.listen(db.engine, 'checkin', _on_checkin)
+        try:
+            _run_schema_migrations(app)
+            assert peak == 1
+            inspector = inspect(db.engine)
+            cols = {c['name'] for c in inspector.get_columns('users')}
+            indexes = {i['name'] for i in inspector.get_indexes('users')}
+            assert 'oidc_sub' in cols
+            assert 'ix_users_oidc_sub' in indexes
+        finally:
+            event.remove(db.engine, 'checkout', _on_checkout)
+            event.remove(db.engine, 'checkin', _on_checkin)
+            db.session.remove()
+            db.engine.dispose()
