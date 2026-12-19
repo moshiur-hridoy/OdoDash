@@ -12,7 +12,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ### Added
 
-- The Home Screen and install icon follows Branding → Primary Color, on iOS and Android. Without an uploaded logo, the iPhone touch icon and the web app manifest's icons are PNGs drawn in the chosen colour (`/app-icon-<size>.png`), and the manifest's `theme_color` matches it. The manifest is now served from `/manifest.webmanifest` with an explicit `id` of `/`, the identity browsers already gave it, so existing installs carry over. Previously iOS got an SVG touch icon, which it does not use, and every instance installed with the default blue icon. On iOS an icon already on the Home Screen keeps its old colour until it is removed and added again; Chrome for Android updates installed apps on its own after its next daily manifest check.
+- The Home Screen and install icon follows Branding → Primary Color, on iOS and Android. Without an uploaded logo, the iPhone touch icon and the web app manifest's icons are PNGs drawn in the chosen colour (`/app-icon-<size>.png`), and the manifest's `theme_color` matches it. The manifest is now served from `/manifest.webmanifest` with an explicit `id` of `/`, the identity browsers already gave it, so existing installs carry over; the old `/static/manifest.json` URL serves the same branded manifest for installs that keep checking it. Previously iOS got an SVG touch icon, which it does not use, and every instance installed with the default blue icon. On iOS an icon already on the Home Screen keeps its old colour until it is removed and added again; Chrome for Android updates installed apps on its own after its next daily manifest check.
 
 ### Fixed
 

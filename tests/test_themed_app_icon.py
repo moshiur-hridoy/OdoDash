@@ -113,3 +113,20 @@ def test_icon_is_safe_to_mask():
             assert a == 255
             if (x - 255.5) ** 2 + (y - 255.5) ** 2 > radius ** 2:
                 assert (r, g, b) == (22, 163, 74), (x, y)
+
+
+def test_old_manifest_url_follows_branding_too(client):
+    """Installs made from pages that linked /static/manifest.json still get
+    the branded manifest, whichever URL their update check uses."""
+    AppSettings.set('primary_color', '#7c3aed')
+    old = client.get('/static/manifest.json')
+    new = client.get('/manifest.webmanifest')
+    assert old.status_code == 200
+    assert old.mimetype == 'application/manifest+json'
+    assert old.headers['Cache-Control'] == 'no-cache'
+    assert old.get_json(force=True) == new.get_json(force=True)
+    assert old.get_json(force=True)['theme_color'] == '#7c3aed'
+
+
+def test_other_static_files_are_still_served(client):
+    assert client.get('/static/icons/icon-192x192.png').status_code == 200

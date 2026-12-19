@@ -127,6 +127,17 @@ def web_manifest():
     return response
 
 
+@bp.route('/static/manifest.json')
+def legacy_web_manifest():
+    """The same branded manifest at the URL pages linked before.
+
+    Apps installed from older pages may keep checking this URL, so it follows
+    branding too. Registered ahead of the static files rule, which it overrides
+    for this one path; the file on disk stays the template web_manifest reads.
+    """
+    return web_manifest()
+
+
 @bp.route('/dashboard')
 @login_required
 def dashboard():
