@@ -427,6 +427,7 @@ def create_app(config_class=Config):
     @app.context_processor
     def inject_globals():
         import config as release
+        from app.services.app_icon import normalise_hex
         branding = AppSettings.get_all_branding()
         current_locale = str(get_locale() or 'en')
         stylesheet_url = compiled_stylesheet_url()
@@ -437,7 +438,7 @@ def create_app(config_class=Config):
             'APP_NAME': branding.get('app_name', 'OdoDash'),
             'APP_TAGLINE': branding.get('app_tagline', 'Vehicle Management'),
             'APP_LOGO': branding.get('logo_filename'),
-            'PRIMARY_COLOR': branding.get('primary_color', '#0284c7'),
+            'PRIMARY_COLOR': normalise_hex(branding.get('primary_color')),
             'APP_VERSION': app.config.get('APP_VERSION', release.APP_VERSION),
             'DISPLAY_VERSION': app.config.get('DISPLAY_VERSION', release.DISPLAY_VERSION),
             'GITHUB_REPO': app.config.get('GITHUB_REPO', release.GITHUB_REPO),

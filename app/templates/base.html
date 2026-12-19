@@ -48,7 +48,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ APP_NAME }}">
-    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    {%- set icon_version = PRIMARY_COLOR|replace('#', '')|lower %}
+    {# Fixed URL on purpose: Android ties an installed app to its manifest, and
+       re-reads this one to pick up a new icon or theme colour. #}
+    <link rel="manifest" href="{{ url_for('main.web_manifest') }}">
     {# Tab icon: the uploaded branding logo when one is set, else the bundled
        default (#259). Browsers accept PNG/JPEG/SVG here, no .ico needed. #}
     {% if APP_LOGO %}
@@ -57,7 +60,9 @@
     {% else %}
     <link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
     <link rel="icon" href="{{ url_for('static', filename='icons/icon-96x96.png') }}" sizes="96x96" type="image/png">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
+    {# iOS ignores SVG touch icons, and saves this one at install time, so it
+       is a PNG in the branding Primary Color. #}
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('main.app_icon', size=180, v=icon_version) }}">
     {% endif %}
 
     <!-- Tailwind CSS - Critical for styling, loaded first -->
