@@ -5,7 +5,8 @@ import pytest
 from PIL import Image
 
 from app.models import AppSettings
-from app.services.app_icon import normalise_hex, themed_icon_png
+from app.services.app_icon import (DARK_MARK, contrast_ratio, mark_color,
+                                   normalise_hex, themed_icon_png)
 
 
 @pytest.mark.parametrize('value, expected', [
@@ -130,3 +131,32 @@ def test_old_manifest_url_follows_branding_too(client):
 
 def test_other_static_files_are_still_served(client):
     assert client.get('/static/icons/icon-192x192.png').status_code == 200
+
+
+@pytest.mark.parametrize('background', ['#ffffff', '#fef08a', '#e5e7eb', '#f59e0b', '#a3e635'])
+def test_light_backgrounds_get_a_dark_mark(background):
+    assert mark_color(background) == DARK_MARK
+    img = Image.open(io.BytesIO(themed_icon_png(background, 512))).convert('RGB')
+    assert img.getpixel((256, 256)) == (17, 24, 39)
+
+
+@pytest.mark.parametrize('background', ['#0284c7', '#16a34a', '#dc2626', '#7c3aed', '#111827', '#000000'])
+def test_mid_and_dark_backgrounds_keep_the_white_mark(background):
+    assert mark_color(background) == '#ffffff'
+
+
+def test_mark_always_has_enough_contrast():
+    """Every grey level, plus a spread of hues, gets a mark of at least 3:1."""
+    colours = [f'#{v:02x}{v:02x}{v:02x}' for v in range(256)]
+    colours += [f'#{r:02x}{g:02x}{b:02x}' for r in range(0, 256, 51)
+                for g in range(0, 256, 51) for b in range(0, 256, 51)]
+    for colour in colours:
+        assert contrast_ratio(mark_color(colour), colour) >= 3.0, colour
+
+
+def test_dark_mark_keeps_a_smooth_edge():
+    """The anti-aliased edge blends between the mark and the background."""
+    img = Image.open(io.BytesIO(themed_icon_png('#fef08a', 512))).convert('RGB')
+    colours = {c for _, c in img.getcolors(1 << 20)}
+    assert len(colours) > 10
+    assert (255, 255, 255) not in colours
