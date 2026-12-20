@@ -11,6 +11,8 @@ Administrators can configure:
 - **UK Fuel Prices**: live forecourt prices for saved stations (see below)
 - **Chile Fuel Prices**: CNE station prices, with a free api.cne.cl account (see [Integrations](integrations.md#chile-fuel-prices-cne))
 - **Branding**: Custom logo, app name, tagline, and primary color
+  - Without a custom logo, the Home Screen / install icon is drawn in the primary color (with a dark mark in place of the white one if the color is very light), on iPhone and iPad (Safari's **Add to Home Screen**) and on Android (**Install app** or **Add to Home screen** in Chrome, Samsung Internet or Firefox).
+  - After changing the color: on iPhone and iPad, remove OdoDash from the Home Screen and add it again; iOS keeps the icon it saved at install time. On Android, Chrome checks for changes about once a day when the installed app is opened and updates the icon on its own; depending on the Chrome version it may ask first, or offer **Review app update** in its menu. Removing and reinstalling works everywhere.
 - **Scheduled Backups**: how often every account's full backup is made, and how many copies are kept (see [Scheduled Backups](usage.md#scheduled-backups))
 - **User Management**: Create, edit, and manage user accounts, including each account's role
 
