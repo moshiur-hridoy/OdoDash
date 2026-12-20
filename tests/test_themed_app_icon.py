@@ -145,6 +145,22 @@ def test_mid_and_dark_backgrounds_keep_the_white_mark(background):
     assert mark_color(background) == '#ffffff'
 
 
+@pytest.mark.parametrize('a, b, expected', [
+    ('#ffffff', '#000000', 21.0),   # the WCAG maximum
+    ('#ffffff', '#767676', 4.54),   # the lightest grey with 4.5:1 on white
+    ('#ffffff', '#ffffff', 1.0),
+])
+def test_contrast_ratio_matches_published_wcag_values(a, b, expected):
+    """Literal reference values, so a change to the luminance formula fails
+    here rather than moving the expected and actual values together."""
+    assert contrast_ratio(a, b) == pytest.approx(expected, abs=0.005)
+
+
+def test_grey_just_below_the_threshold_gets_a_dark_mark():
+    # White is about 2.92:1 on this grey under the WCAG formula.
+    assert mark_color('#979797') == DARK_MARK
+
+
 def test_mark_always_has_enough_contrast():
     """Every grey level, plus a spread of hues, gets a mark of at least 3:1."""
     colours = [f'#{v:02x}{v:02x}{v:02x}' for v in range(256)]
