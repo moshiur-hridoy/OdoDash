@@ -1,15 +1,27 @@
 from datetime import datetime
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, abort
 from flask_login import login_required, current_user
 from sqlalchemy import func
 from flask_babel import gettext as _
 from app import db
 from app.utils import parse_decimal
-from app.models import FuelStation, FuelLog, FuelPriceHistory, fuel_type_label
+from app.models import FuelStation, FuelLog, FuelPriceHistory, User, fuel_type_label
 from app.services.uk_fuel_prices import UKFuelPriceService
 from app.services.cne_fuel_prices import CNEFuelPriceService
 
 bp = Blueprint('stations', __name__, url_prefix='/stations')
+
+
+def _get_managed_station(station_id):
+    """A station the current user may change, or 404/403.
+
+    Everyone can see and use the station list; changing a station is for the
+    account that added it and for admins.
+    """
+    station = db.get_or_404(FuelStation, station_id)
+    if not station.can_be_managed_by(current_user):
+        abort(403)
+    return station
 
 
 @bp.route('/')
@@ -64,7 +76,7 @@ def new():
 @login_required
 def edit(station_id):
     """Edit a fuel station"""
-    station = db.get_or_404(FuelStation, station_id)
+    station = _get_managed_station(station_id)
 
     if request.method == 'POST':
         old_display_name = station.display_name
@@ -89,7 +101,9 @@ def edit(station_id):
         # them showing the old value (#37). The match on the exact old text
         # leaves hand-typed station names alone.
         if station.display_name != old_display_name:
-            vehicle_ids = [vehicle.id for vehicle in current_user.get_all_vehicles()]
+            # The owner's logs, also when an admin does the renaming.
+            owner = db.session.get(User, station.user_id)
+            vehicle_ids = [vehicle.id for vehicle in owner.get_all_vehicles()]
             FuelLog.query.filter(
                 FuelLog.station == old_display_name,
                 FuelLog.vehicle_id.in_(vehicle_ids),
@@ -106,7 +120,7 @@ def edit(station_id):
 @login_required
 def toggle_favorite(station_id):
     """Toggle favorite status"""
-    station = db.get_or_404(FuelStation, station_id)
+    station = _get_managed_station(station_id)
 
     station.is_favorite = not station.is_favorite
     db.session.commit()
@@ -118,7 +132,7 @@ def toggle_favorite(station_id):
 @login_required
 def delete(station_id):
     """Delete a fuel station"""
-    station = db.get_or_404(FuelStation, station_id)
+    station = _get_managed_station(station_id)
 
     name = station.name
     db.session.delete(station)
