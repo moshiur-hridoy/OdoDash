@@ -10,6 +10,12 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-24
+
+### Security
+
+- Only the account that added a fuel station, or an admin, can now edit, favourite or delete it. Before, any account allowed to change stations could do this to another account's station by its address. Everyone can still see and use every station. Reported by @Hatim-Bousseta (GHSA-qcrh-rhw2-ppf4).
+
 ### Added
 
 - The Home Screen and install icon follows Branding → Primary Color, on iOS and Android. Without an uploaded logo, the iPhone touch icon and the web app manifest's icons are PNGs drawn in the chosen colour (`/app-icon-<size>.png`), and the manifest's `theme_color` matches it. On very light colours, where a white mark would fall below 3:1 contrast, the mark is drawn dark instead. The manifest is now served from `/manifest.webmanifest` with an explicit `id` of `/`, the identity browsers already gave it, so existing installs carry over; the old `/static/manifest.json` URL serves the same branded manifest for installs that keep checking it. Previously iOS got an SVG touch icon, which it does not use, and every instance installed with the default blue icon. On iOS an icon already on the Home Screen keeps its old colour until it is removed and added again; Chrome for Android updates installed apps on its own after its next daily manifest check.
