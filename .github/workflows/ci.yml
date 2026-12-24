@@ -21,7 +21,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The suite takes 12 to 20 minutes on these runners, so leave headroom.
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v7

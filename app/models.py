@@ -2327,6 +2327,10 @@ class FuelStation(db.Model):
 
     created_at = db.Column(db.DateTime, default=utcnow)
 
+    def can_be_managed_by(self, user):
+        """Whether ``user`` may edit, favourite or delete this station."""
+        return user.is_admin or self.user_id == user.id
+
     # Live price provider this station stands for, if any. ``price_source``
     # is a key from PRICE_SOURCES and ``external_id`` the provider's own id
     # for the forecourt (a UK scheme site_id, a Tankerkönig station uuid,
