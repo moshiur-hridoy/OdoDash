@@ -359,7 +359,7 @@ class Vehicle(db.Model):
     tank_capacity = db.Column(db.Float)  # in liters
     secondary_tank_capacity = db.Column(db.Float)  # in liters
     battery_capacity = db.Column(db.Float)  # in kWh for EVs
-    secondary_battery_capacity = db.Column(db.Float)  # in kWh for auxiliary EV power stations
+    secondary_battery_capacity = db.Column(db.Float)  # in kWh for auxiliary batteries or power stations
 
     # Status
     is_active = db.Column(db.Boolean, default=True)
