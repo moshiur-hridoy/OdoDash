@@ -1,7 +1,7 @@
 """Add secondary tank and battery capacity columns to vehicles
 
 Revision ID: f9a0b1c2d3e4
-Revises: c4d5e6f7a8b0
+Revises: d5e6f7a8b9c1
 Create Date: 2026-12-16
 """
 from alembic import op
@@ -9,7 +9,7 @@ import sqlalchemy as sa
 
 
 revision = 'f9a0b1c2d3e4'
-down_revision = 'c4d5e6f7a8b0'
+down_revision = 'd5e6f7a8b9c1'
 branch_labels = None
 depends_on = None
 
