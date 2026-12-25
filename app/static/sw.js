@@ -6,7 +6,7 @@ const OFFLINE_URL = '/offline';
 const PRECACHE_ASSETS = [
   '/',
   '/offline',
-  '/static/manifest.json',
+  '/manifest.webmanifest',
   '/static/vendor/tailwindcss.js'
 ];
 

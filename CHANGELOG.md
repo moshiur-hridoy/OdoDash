@@ -14,10 +14,38 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - The vehicle form now shows **Tank Capacity** in your account's volume unit (`L`, `gal`, or `US gal`), switches to **Battery Capacity (kWh)** for electric vehicles, offers **Secondary Tank Capacity** when both fuel selectors use liquid/gaseous fuels (such as Petrol + Mid-grade petrol, Petrol + LPG, or Diesel + AdBlue), offers **Secondary Battery Capacity (kWh)** when both fuel selectors are electric/hybrid (e.g. an EV carrying an auxiliary power station), places each capacity input beneath its matching fuel selector, and offers both tank and battery capacity for hybrids and plug-in hybrids. **Run the database migration on upgrade**: it adds `secondary_tank_capacity` and `secondary_battery_capacity` to vehicles.
 
+## [0.59.0] - 2026-12-24
+
+### Security
+
+- Only the account that added a fuel station, or an admin, can now edit, favourite or delete it. Before, any account allowed to change stations could do this to another account's station by its address. Everyone can still see and use every station. Reported by @Hatim-Bousseta (GHSA-qcrh-rhw2-ppf4).
+
+### Added
+
+- The Home Screen and install icon follows Branding → Primary Color, on iOS and Android. Without an uploaded logo, the iPhone touch icon and the web app manifest's icons are PNGs drawn in the chosen colour (`/app-icon-<size>.png`), and the manifest's `theme_color` matches it. On very light colours, where a white mark would fall below 3:1 contrast, the mark is drawn dark instead. The manifest is now served from `/manifest.webmanifest` with an explicit `id` of `/`, the identity browsers already gave it, so existing installs carry over; the old `/static/manifest.json` URL serves the same branded manifest for installs that keep checking it. Previously iOS got an SVG touch icon, which it does not use, and every instance installed with the default blue icon. On iOS an icon already on the Home Screen keeps its old colour until it is removed and added again; Chrome for Android updates installed apps on its own after its next daily manifest check.
+
 ### Fixed
 
+- Schema recovery during startup no longer self-deadlocks on PostgreSQL when adding columns or indexes: `_run_schema_migrations` now reflects the schema on its active migration transaction connection rather than borrowing a second pooled connection.
+- Container `HEALTHCHECK` now passes `timeout=5` to `urllib.request.urlopen()` so stalled `/health` checks terminate instead of accumulating orphaned `python` processes.
+
+## [0.58.0] - 2026-12-16
+
+### Added
+
+- Optional single sign-on with OpenID Connect (#48). Set `OIDC_ISSUER`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET` and the login page gets a **Sign in with …** button for Pocket ID, Authelia, Authentik, Keycloak or any other standard provider. It is off by default and password login is unchanged. Each person connects their account once under Settings → Account & Security; `OIDC_LINK_BY_EMAIL=true` matches accounts by email instead (an address the provider marks as unverified is refused), only for instances where registration is closed and the provider does not let people claim addresses they do not own. No account is created unless `OIDC_AUTO_CREATE=true`, and then it is read-only. New column `users.oidc_sub`. See the Configuration docs.
+- The Telegram quick log understands gallons: `gal`, `gallons` and prices such as `$3.65/gal`. A unit typed in the message is converted to your volume unit, and you get a warning when the unit price is far from what the vehicle usually pays.
+
+### Changed
+
+- Maintenance History is grouped by month with a total for each, and shows the day beside every entry, the way the Fuel and Expenses lists do.
+
+### Fixed
+
+- Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. Nothing is saved until you send the whole message again with a total and its currency, or a price with its unit (#80).
 - The Trips list excludes archived vehicles from its filters, trip rows and statistics (#81).
-- Telegram asks you to clarify a bare `@amount` when the volume uses a different unit from your settings or the price differs sharply from recent fill-ups. It waits for a total with its currency or a price with its unit before saving (#80).
+- The Expenses list no longer fails with a server error on PostgreSQL. It now reads years and months with standard SQL instead of the SQLite-only `strftime`. Contributed by [@higyigma](https://github.com/higyigma) in #82.
+- Maintenance History rows have their side padding again. The dates, amounts and notes no longer touch the edges of the card.
 
 ## [0.57.0] - 2026-12-10
 

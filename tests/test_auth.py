@@ -381,7 +381,9 @@ class TestBrandingRoute:
     def test_default_favicon_without_logo(self, auth_client):
         resp = auth_client.get('/auth/login', follow_redirects=True)
         assert b'rel="icon"' in resp.data
-        assert b'icons/icon.svg' in resp.data
+        assert b'icons/favicon.svg' in resp.data
+        # Touch icon is the PNG drawn in the branding colour (iOS ignores SVG).
+        assert b'rel="apple-touch-icon" sizes="180x180" href="/app-icon-180.png?v=0284c7"' in resp.data
 
     def test_post_branding_non_admin_forbidden(self, auth_client):
         response = auth_client.post('/auth/branding', data={

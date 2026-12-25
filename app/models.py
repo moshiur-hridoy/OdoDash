@@ -144,6 +144,11 @@ class User(UserMixin, db.Model):
     ha_token = db.Column(db.String(64), unique=True, index=True)
     ha_token_created_at = db.Column(db.DateTime)
 
+    # OpenID Connect: a fingerprint of the provider and its stable user id (see
+    # services.oidc.identity_key), saved when the account is connected so a
+    # later email change there cannot reach this account.
+    oidc_sub = db.Column(db.String(255), unique=True, index=True)
+
     # Telegram bot: the private chat linked to this account, and the one-time
     # code the user sends the bot to link it.
     telegram_chat_id = db.Column(db.String(32), unique=True, index=True)
@@ -2412,6 +2417,10 @@ class FuelStation(db.Model):
     last_used = db.Column(db.DateTime)
 
     created_at = db.Column(db.DateTime, default=utcnow)
+
+    def can_be_managed_by(self, user):
+        """Whether ``user`` may edit, favourite or delete this station."""
+        return user.is_admin or self.user_id == user.id
 
     # Live price provider this station stands for, if any. ``price_source``
     # is a key from PRICE_SOURCES and ``external_id`` the provider's own id

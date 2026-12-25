@@ -59,6 +59,85 @@ def service_worker():
     )
 
 
+def _branding_color():
+    from app.models import AppSettings
+    from app.services.app_icon import normalise_hex
+    return normalise_hex(AppSettings.get_all_branding().get('primary_color'))
+
+
+def _cache_for_version(response, color):
+    # Pages link these with ?v=<colour>, so a versioned URL never changes and
+    # can be cached for good. Anything else is revalidated.
+    if request.args.get('v') == color.lstrip('#'):
+        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    else:
+        response.headers['Cache-Control'] = 'no-cache'
+    return response
+
+
+@bp.route('/app-icon-<int:size>.png')
+def app_icon(size):
+    """The app icon in the branding Primary Color, for Home Screen installs."""
+    from flask import abort
+    from app.services.app_icon import ICON_SIZES, themed_icon_png
+    if size not in ICON_SIZES:
+        abort(404)
+    color = _branding_color()
+    response = current_app.response_class(themed_icon_png(color, size), mimetype='image/png')
+    return _cache_for_version(response, color)
+
+
+@bp.route('/manifest.webmanifest')
+def web_manifest():
+    """The static manifest with its theme colour and icons following branding.
+
+    Android (Chrome, Samsung Internet, Firefox) installs from this; Chrome for
+    Android re-checks it about once a day and updates an installed app when
+    the icons or theme colour change.
+    """
+    import json
+    import os
+    from app.models import AppSettings
+    from app.services.app_icon import ICON_SIZES
+    with open(os.path.join(current_app.static_folder, 'manifest.json'), encoding='utf-8') as fh:
+        manifest = json.load(fh)
+    branding = AppSettings.get_all_branding()
+    color = _branding_color()
+    # Same identity browsers already compute from start_url "/", made explicit
+    # so existing installs carry over to this URL (and any future one).
+    manifest.setdefault('id', '/')
+    manifest['theme_color'] = color
+    if branding.get('app_name'):
+        manifest['short_name'] = branding['app_name']
+    # An uploaded logo already replaces the icon in the page head; leave the
+    # manifest icons alone in that case rather than mixing the two.
+    if not branding.get('logo_filename'):
+        version = color.lstrip('#')
+        manifest['icons'] = [{
+            'src': url_for('main.app_icon', size=size, v=version),
+            'sizes': f'{size}x{size}',
+            'type': 'image/png',
+            'purpose': 'any maskable',
+        } for size in ICON_SIZES if size != 180]
+    response = current_app.response_class(json.dumps(manifest, indent=2),
+                                          mimetype='application/manifest+json')
+    # Always revalidated, so Android's periodic manifest check sees a new
+    # colour. The icons it lists carry ?v= and are cached for good.
+    response.headers['Cache-Control'] = 'no-cache'
+    return response
+
+
+@bp.route('/static/manifest.json')
+def legacy_web_manifest():
+    """The same branded manifest at the URL pages linked before.
+
+    Apps installed from older pages may keep checking this URL, so it follows
+    branding too. Registered ahead of the static files rule, which it overrides
+    for this one path; the file on disk stays the template web_manifest reads.
+    """
+    return web_manifest()
+
+
 @bp.route('/dashboard')
 @login_required
 def dashboard():

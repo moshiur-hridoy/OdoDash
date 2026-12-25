@@ -63,7 +63,7 @@ EXPOSE 5050
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD gosu may python -c "import urllib.request; urllib.request.urlopen('http://localhost:5050/health')" || exit 1
+    CMD gosu may python -c "import urllib.request; urllib.request.urlopen('http://localhost:5050/health', timeout=5)" || exit 1
 
 # Use entrypoint to fix permissions then run as 'may' user
 ENTRYPOINT ["docker-entrypoint.sh"]

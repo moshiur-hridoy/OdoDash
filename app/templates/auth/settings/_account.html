@@ -36,6 +36,22 @@
     </div>
     {% endcall %}
 
+    {#- formaction, because this section already sits inside the settings form. #}
+    {% if oidc_enabled %}
+    {% call card(_('Single sign-on'), _('Sign in without a password using %(provider)s.', provider=oidc_provider_name)) %}
+    <div class="settings-actions settings-actions--inline">
+        {% if current_user.oidc_sub %}
+        {{ badge(_('Connected'), 'success') }}
+        {{ button(_('Disconnect %(provider)s', provider=oidc_provider_name), type='submit', variant='secondary',
+                  attrs={'formaction': url_for('auth.oidc_unlink'), 'formnovalidate': true}) }}
+        {% else %}
+        {{ button(_('Connect %(provider)s', provider=oidc_provider_name), type='submit', variant='secondary',
+                  attrs={'formaction': url_for('auth.oidc_link'), 'formnovalidate': true}) }}
+        {% endif %}
+    </div>
+    {% endcall %}
+    {% endif %}
+
     {% call card(_('Appearance'), _('Customize how the app looks')) %}
     {% call row(_('Dark Mode'), _('Use dark theme for the interface'), for_id='dark-mode-switch') %}
     {{ switch(None, current_user.dark_mode, _('Dark Mode'), id='dark-mode-switch', attrs={'onchange': 'toggleDarkMode()'}) }}

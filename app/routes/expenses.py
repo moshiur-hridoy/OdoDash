@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from flask_babel import gettext as _, lazy_gettext as _l
-from sqlalchemy import func
+from sqlalchemy import extract, func
 from app import db
 from app.utils import parse_decimal
 from app.models import (Vehicle, Expense, Attachment, MaintenanceSchedule, Reminder,
@@ -212,7 +212,7 @@ def index():
     months = sorted({_month_start(e.date) for e in expenses if e.date})
     month_totals = {}
     if months:
-        y, m = func.strftime('%Y', Expense.date), func.strftime('%m', Expense.date)
+        y, m = extract('year', Expense.date), extract('month', Expense.date)
         for row_year, row_month, total in expense_query.filter(
                 Expense.date >= months[0], Expense.date < _next_month(months[-1])
         ).with_entities(y, m, func.sum(Expense.cost)).group_by(y, m).all():
@@ -245,7 +245,7 @@ def index():
         Expense.maintenance_part != '',
     ).distinct().order_by(Expense.maintenance_part).all()]
 
-    year_column = func.strftime('%Y', Expense.date)
+    year_column = extract('year', Expense.date)
     years = [int(y) for (y,) in db.session.query(year_column).filter(
         Expense.vehicle_id.in_(vehicle_ids), Expense.date.isnot(None)
     ).distinct().order_by(year_column.desc()).all() if y]

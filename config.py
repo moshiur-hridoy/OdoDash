@@ -11,7 +11,7 @@ basedir = Path(__file__).parent.absolute()
 load_dotenv(basedir / '.env')
 
 
-APP_VERSION = '0.57.0'
+APP_VERSION = '0.59.0'
 RELEASE_CHANNEL = os.environ.get('RELEASE_CHANNEL', 'stable')
 GIT_SHA = os.environ.get('GIT_SHA', '')[:7]  # Short SHA
 GITHUB_REPO = 'moshiur-hridoy/OdoDash'
@@ -214,6 +214,23 @@ class Config:
     # Public address of this instance (https://cars.example.com). Password reset
     # links are built from it rather than from the request's Host header.
     APP_URL = os.environ.get('APP_URL', '').strip().rstrip('/')
+
+    # Optional OpenID Connect sign-in (#48). Off unless the issuer, client id
+    # and client secret are all set; password login is never replaced. The
+    # secret only ever comes from the environment.
+    OIDC_ISSUER = os.environ.get('OIDC_ISSUER', '').strip().rstrip('/')
+    OIDC_CLIENT_ID = os.environ.get('OIDC_CLIENT_ID', '').strip()
+    OIDC_CLIENT_SECRET = os.environ.get('OIDC_CLIENT_SECRET', '').strip()
+    OIDC_SCOPES = os.environ.get('OIDC_SCOPES', '').strip() or 'openid email profile'
+    OIDC_PROVIDER_NAME = os.environ.get('OIDC_PROVIDER_NAME', '').strip() or 'SSO'
+    # Leave empty to build the callback from APP_URL (or the request).
+    OIDC_REDIRECT_URI = os.environ.get('OIDC_REDIRECT_URI', '').strip()
+    # Attach a sign-in to the account with the same verified email. Off by
+    # default: OdoDash does not check the addresses people type, so otherwise
+    # each person connects their own account from Settings.
+    OIDC_LINK_BY_EMAIL = os.environ.get('OIDC_LINK_BY_EMAIL', '').strip().lower() in ('1', 'true', 'yes', 'on')
+    # Create a read-only account for a verified email that has none yet.
+    OIDC_AUTO_CREATE = os.environ.get('OIDC_AUTO_CREATE', '').strip().lower() in ('1', 'true', 'yes', 'on')
 
     # Session and "remember me" cookies: never readable from JavaScript, and
     # not sent on cross-site subrequests (form posts, images, iframes), which

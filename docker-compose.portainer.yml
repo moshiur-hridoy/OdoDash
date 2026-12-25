@@ -22,3 +22,14 @@ services:
       UPLOAD_FOLDER: "/app/data/uploads"
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
+      # Optional: your public address, used in password reset emails and to
+      # build the single sign-on callback.
+      APP_URL: "${APP_URL:-}"
+      # Optional single sign-on (OpenID Connect). Off unless the first three
+      # are set. See docs/configuration.md.
+      OIDC_ISSUER: "${OIDC_ISSUER:-}"
+      OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-}"
+      OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-}"
+      OIDC_PROVIDER_NAME: "${OIDC_PROVIDER_NAME:-}"
+      OIDC_LINK_BY_EMAIL: "${OIDC_LINK_BY_EMAIL:-}"
+      OIDC_AUTO_CREATE: "${OIDC_AUTO_CREATE:-}"

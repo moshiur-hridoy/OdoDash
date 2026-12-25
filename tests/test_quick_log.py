@@ -192,3 +192,17 @@ def test_ordinary_price_is_not_flagged(app, test_user, sample_vehicle):
 def test_no_history_means_no_price_warning(app, test_user, sample_vehicle):
     result = create_fuel_log(test_user, '40L @9999')
     assert 'unusual_price' not in result.warnings
+
+
+def test_converted_total_is_worked_out_before_rounding(app, test_user, sample_vehicle):
+    _fuel_in(test_user, 'us_gal')
+    result = create_fuel_log(test_user, '5L @10/L')
+    assert result.log.total_cost == pytest.approx(50.00)
+    assert result.log.volume == pytest.approx(1.321)
+
+
+def test_another_accounts_prices_do_not_make_one_unusual(app, test_user, admin_user, sample_vehicle):
+    _history(sample_vehicle, admin_user, 4)
+    result = create_fuel_log(test_user, '40L @1')
+    assert result.error is None
+    assert 'unusual_price' not in result.warnings

@@ -112,8 +112,16 @@ def history():
         events = [event for event in events if getattr(event, 'maintenance_part', None) == part_filter]
     events.sort(key=lambda e: (e.performed_date or date.min, e.id or 0), reverse=True)
     total_cost = sum(float(getattr(event, 'cost', 0) or 0) for event in events)
+    # Month blocks, the way the Fuel and Expenses lists show their rows.
+    groups = []
+    for event in events:
+        month = event.performed_date.replace(day=1) if event.performed_date else None
+        if not groups or groups[-1]['month'] != month:
+            groups.append({'month': month, 'total': 0, 'rows': []})
+        groups[-1]['total'] += float(event.cost or 0)
+        groups[-1]['rows'].append(event)
     part_names = sorted({event.maintenance_part for event in events if getattr(event, 'maintenance_part', None)})
-    return render_template('maintenance/history.html', events=events, vehicles=vehicles,
+    return render_template('maintenance/history.html', groups=groups, vehicles=vehicles,
                            selected_vehicle_id=vehicle_id,
                            maintenance_groups=MAINTENANCE_GROUPS,
                            selected_group=group_filter,

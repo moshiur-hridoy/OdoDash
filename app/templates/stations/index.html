@@ -25,10 +25,11 @@
 <section class="ds-card ds-card--flush" aria-label="{{ _('Fuel Stations') }}">
     <ul class="ds-list">
         {% for station in stations %}
+        {% set manageable = can_write('stations') and station.can_be_managed_by(current_user) %}
         <li class="ds-list__item">
             <button type="button" class="ds-star" data-favorite="{{ url_for('stations.toggle_favorite', station_id=station.id) }}"
                     aria-pressed="{{ 'true' if station.is_favorite else 'false' }}" title="{{ _('Mark as favorite') }}"
-                    {% if not can_write('stations') %}disabled{% endif %}>
+                    {% if not manageable %}disabled{% endif %}>
                 {{ icon('star', 18) }}<span class="ds-sr-only">{{ _('Mark as favorite') }}</span>
             </button>
             <div class="ds-list__main">
@@ -40,7 +41,7 @@
             <div class="ds-list__meta"><small>{{ _('Used %(count)dx', count=station.times_used or 0) }}</small></div>
             <div class="ds-list__actions">
                 {{ button(_('Price History'), href=url_for('stations.price_history', station_id=station.id), variant='ghost', size='sm', icon_name='trend-up', icon_only=true) }}
-                {% if can_write('stations') %}
+                {% if manageable %}
                 {{ button(_('Edit'), href=url_for('stations.edit', station_id=station.id), variant='ghost', size='sm', icon_name='edit', icon_only=true) }}
                 {% endif %}
             </div>
