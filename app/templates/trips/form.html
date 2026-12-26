@@ -39,7 +39,7 @@
         data-last-odometer="{{ v.get_last_odometer(current_user.distance_unit) }}" data-odometer-unit="{{ v.get_reading_unit() }}"
         data-last-trip-location="{{ v.get_last_trip_location() or '' }}"
         data-hours-metered="{{ 'true' if v.tracks_hours() else 'false' }}" data-default-purpose="{{ v.default_trip_purpose or 'business' }}"
-        data-uses-tessie="{{ 'true' if v.uses_tessie_odometer() else 'false' }}" data-tank-capacity="{{ v.tank_capacity or '' }}"
+        data-uses-tessie="{{ 'true' if v.uses_tessie_odometer() else 'false' }}" data-tank-capacity="{{ v.get_tank_capacity(current_user.volume_unit) or '' }}"
         data-tessie-odometer="{% if v.tessie_last_odometer %}{% if current_user.distance_unit == 'mi' %}{{ (v.tessie_last_odometer * 0.621371)|round|int }}{% else %}{{ v.tessie_last_odometer|round|int }}{% endif %}{% endif %}"
         {%- endcall %}
         <div class="ds-field">

@@ -98,6 +98,65 @@ class TestV1Vehicles:
         assert resp.status_code == 400
         assert resp.get_json()['code'] == 'validation_error'
 
+    def test_create_vehicle_validates_and_parses_capacities(self, client, api_headers):
+        resp = client.post(
+            '/api/v1/vehicles',
+            json={
+                'name': 'EV With Backup Battery',
+                'vehicle_type': 'car',
+                'fuel_type': 'electric',
+                'secondary_fuel_type': 'electric',
+                'battery_capacity': '72,8',
+                'secondary_battery_capacity': '2.4',
+            },
+            headers=api_headers,
+        )
+        assert resp.status_code == 201
+        data = resp.get_json()
+        assert data['battery_capacity'] == pytest.approx(72.8)
+        assert data['secondary_battery_capacity'] == pytest.approx(2.4)
+
+        for bad_value in ('abc', -5, True, 'inf', 'nan', [1], {'bad': 1}):
+            bad_resp = client.post(
+                '/api/v1/vehicles',
+                json={'name': 'Bad Cap', 'vehicle_type': 'car', 'tank_capacity': bad_value},
+                headers=api_headers,
+            )
+            assert bad_resp.status_code == 400
+            assert bad_resp.get_json()['code'] == 'validation_error'
+
+    def test_update_vehicle_validates_capacities_and_preserves_omitted(
+        self, client, api_headers, sample_vehicle
+    ):
+        sample_vehicle.tank_capacity = 50.0
+        sample_vehicle.secondary_tank_capacity = 20.0
+        _db_ext.session.commit()
+
+        bad = client.patch(
+            f'/api/v1/vehicles/{sample_vehicle.id}',
+            json={'tank_capacity': 99.0, 'secondary_tank_capacity': 'not-a-number'},
+            headers=api_headers,
+        )
+        assert bad.status_code == 400
+        assert bad.get_json()['code'] == 'validation_error'
+        assert not _db_ext.session.dirty
+        assert sample_vehicle.tank_capacity == pytest.approx(50.0)
+        assert sample_vehicle.secondary_tank_capacity == pytest.approx(20.0)
+        _db_ext.session.expire_all()
+        assert sample_vehicle.tank_capacity == pytest.approx(50.0)
+        assert sample_vehicle.secondary_tank_capacity == pytest.approx(20.0)
+
+        ok = client.patch(
+            f'/api/v1/vehicles/{sample_vehicle.id}',
+            json={'tank_capacity': '55,5', 'battery_capacity': None},
+            headers=api_headers,
+        )
+        assert ok.status_code == 200
+        data = ok.get_json()
+        assert data['tank_capacity'] == pytest.approx(55.5)
+        assert data['secondary_tank_capacity'] == pytest.approx(20.0)
+        assert data['battery_capacity'] is None
+
     def test_create_vehicle_missing_name(self, client, api_headers):
         resp = client.post(
             '/api/v1/vehicles',

@@ -28,7 +28,7 @@ from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, exten
 from app.services.backup_restore import (
     BackupError, SECTION_LABELS, describe_backup, read_backup, restore_backup
 )
-from app.utils import parse_starting_odometer, parse_decimal, parse_fuel_level, utcnow
+from app.utils import parse_capacity, parse_starting_odometer, parse_decimal, parse_fuel_level, utcnow
 from flask_babel import gettext as _
 from config import APP_VERSION
 
@@ -404,6 +404,19 @@ def api_get_vehicle(vehicle_id):
     return jsonify(vehicle.to_dict())
 
 
+VEHICLE_CAPACITY_FIELDS = (
+    'tank_capacity',
+    'secondary_tank_capacity',
+    'battery_capacity',
+    'secondary_battery_capacity',
+)
+
+
+def _parse_api_capacity(data, field_name):
+    """Parse a vehicle capacity JSON value into a nonnegative finite float or ``None``."""
+    return parse_capacity(data.get(field_name), field_name)
+
+
 @bp.route('/v1/vehicles', methods=['POST'])
 @api_auth_required
 def api_create_vehicle():
@@ -438,6 +451,13 @@ def api_create_vehicle():
     except ValueError:
         return jsonify({'error': 'Invalid starting_odometer', 'code': 'validation_error'}), 400
 
+    capacities = {}
+    for field_name in VEHICLE_CAPACITY_FIELDS:
+        try:
+            capacities[field_name] = _parse_api_capacity(data, field_name)
+        except ValueError:
+            return jsonify({'error': f'Invalid {field_name}', 'code': 'validation_error'}), 400
+
     vehicle = Vehicle(
         starting_odometer=starting_odometer,
         owner_id=user.id,
@@ -450,7 +470,8 @@ def api_create_vehicle():
         registration=data.get('registration'),
         vin=data.get('vin'),
         fuel_type=data.get('fuel_type', 'petrol'),
-        tank_capacity=data.get('tank_capacity')
+        secondary_fuel_type=data.get('secondary_fuel_type') or None,
+        **capacities,
     )
 
     db.session.add(vehicle)
@@ -506,8 +527,17 @@ def api_update_vehicle(vehicle_id):
         vehicle.vin = data['vin']
     if 'fuel_type' in data:
         vehicle.fuel_type = data['fuel_type']
-    if 'tank_capacity' in data:
-        vehicle.tank_capacity = data['tank_capacity']
+    if 'secondary_fuel_type' in data:
+        vehicle.secondary_fuel_type = data['secondary_fuel_type'] or None
+    capacities = {}
+    for field_name in VEHICLE_CAPACITY_FIELDS:
+        if field_name in data:
+            try:
+                capacities[field_name] = _parse_api_capacity(data, field_name)
+            except ValueError:
+                return jsonify({'error': f'Invalid {field_name}', 'code': 'validation_error'}), 400
+    for field_name, value in capacities.items():
+        setattr(vehicle, field_name, value)
     if 'is_active' in data:
         vehicle.is_active = data['is_active']
 
@@ -2037,11 +2067,14 @@ def export_json():
             'registration': vehicle.registration,
             'vin': vehicle.vin,
             'fuel_type': vehicle.fuel_type,
+            'secondary_fuel_type': vehicle.secondary_fuel_type,
             'tank_capacity': vehicle.tank_capacity,
+            'secondary_tank_capacity': vehicle.secondary_tank_capacity,
             'starting_odometer': vehicle.starting_odometer,
             'odometer_unit': vehicle.odometer_unit,
             'tracking_unit': vehicle.tracking_unit,
             'battery_capacity': vehicle.battery_capacity,
+            'secondary_battery_capacity': vehicle.secondary_battery_capacity,
             'is_active': vehicle.is_active,
             'notes': vehicle.notes,
             'image_filename': vehicle.image_filename,
