@@ -9,7 +9,7 @@ from flask_babel import gettext as _
 from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from app import db
-from app.utils import parse_starting_odometer, parse_decimal, utcnow, consumption_trend, LOWER_IS_BETTER_UNITS
+from app.utils import parse_capacity, parse_starting_odometer, parse_decimal, utcnow, consumption_trend, LOWER_IS_BETTER_UNITS
 from app.models import Vehicle, VehicleSpec, VehiclePart, FuelLog, Expense, ChargingSession, User, Reminder, MaintenanceSchedule, Attachment, VEHICLE_TYPES, FUEL_TYPES, VEHICLE_SPEC_TYPES, REMINDER_TYPES, PART_TYPES, TRACKING_UNITS, ODOMETER_UNITS, TRIP_PURPOSES, EXPENSE_CATEGORIES, AppSettings, BATTERY_FUEL_TYPES, VOLUME_UNIT_LABELS, _to_litres, capacity_fields_for, capacity_slots_for, volume_unit_label
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
@@ -52,17 +52,17 @@ def _unchanged_edit_value(form, field_name, enabled, existing, old_slots, new_sl
 
 def _parse_tank_field(form, field_name, enabled, volume_unit):
     """Parse an optional tank capacity input and convert from ``volume_unit`` to litres."""
-    if not enabled or not form.get(field_name):
+    if not enabled:
         return None
-    val = parse_decimal(form.get(field_name))
+    val = parse_capacity(form.get(field_name), field_name)
     return _to_litres(val, volume_unit) if val is not None else None
 
 
 def _parse_battery_field(form, field_name, enabled):
     """Parse an optional battery capacity input in kWh."""
-    if not enabled or not form.get(field_name):
+    if not enabled:
         return None
-    return parse_decimal(form.get(field_name))
+    return parse_capacity(form.get(field_name), field_name)
 
 
 def _parse_vehicle_capacities(form, fuel_type, secondary_fuel_type, default_volume_unit, existing=None):
@@ -168,9 +168,13 @@ def new():
 
         fuel_type = request.form.get('fuel_type')
         secondary_fuel_type = request.form.get('secondary_fuel_type') or None
-        tank_capacity, secondary_tank_capacity, battery_capacity, secondary_battery_capacity = _parse_vehicle_capacities(
-            request.form, fuel_type, secondary_fuel_type, current_user.volume_unit
-        )
+        try:
+            tank_capacity, secondary_tank_capacity, battery_capacity, secondary_battery_capacity = _parse_vehicle_capacities(
+                request.form, fuel_type, secondary_fuel_type, current_user.volume_unit
+            )
+        except ValueError:
+            flash(_('Capacity values must be nonnegative numbers.'), 'error')
+            return redirect(url_for('vehicles.new'))
 
         vehicle = Vehicle(
             owner_id=current_user.id,
@@ -451,14 +455,18 @@ def edit(vehicle_id):
         vehicle.vin = request.form.get('vin')
         fuel_type = request.form.get('fuel_type')
         secondary_fuel_type = request.form.get('secondary_fuel_type') or None
-        (
-            vehicle.tank_capacity,
-            vehicle.secondary_tank_capacity,
-            vehicle.battery_capacity,
-            vehicle.secondary_battery_capacity,
-        ) = _parse_vehicle_capacities(
-            request.form, fuel_type, secondary_fuel_type, current_user.volume_unit, existing=vehicle
-        )
+        try:
+            (
+                vehicle.tank_capacity,
+                vehicle.secondary_tank_capacity,
+                vehicle.battery_capacity,
+                vehicle.secondary_battery_capacity,
+            ) = _parse_vehicle_capacities(
+                request.form, fuel_type, secondary_fuel_type, current_user.volume_unit, existing=vehicle
+            )
+        except ValueError:
+            flash(_('Capacity values must be nonnegative numbers.'), 'error')
+            return redirect(url_for('vehicles.edit', vehicle_id=vehicle.id))
         vehicle.fuel_type = fuel_type
         vehicle.secondary_fuel_type = secondary_fuel_type
         vehicle.notes = request.form.get('notes')

@@ -28,7 +28,7 @@ from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, exten
 from app.services.backup_restore import (
     BackupError, SECTION_LABELS, describe_backup, read_backup, restore_backup
 )
-from app.utils import parse_starting_odometer, parse_decimal, parse_fuel_level, utcnow
+from app.utils import parse_capacity, parse_starting_odometer, parse_decimal, parse_fuel_level, utcnow
 from flask_babel import gettext as _
 from config import APP_VERSION
 
@@ -414,18 +414,7 @@ VEHICLE_CAPACITY_FIELDS = (
 
 def _parse_api_capacity(data, field_name):
     """Parse a vehicle capacity JSON value into a nonnegative finite float or ``None``."""
-    raw = data.get(field_name)
-    if raw is None or (isinstance(raw, str) and not raw.strip()):
-        return None
-    if isinstance(raw, (list, dict)):
-        raise ValueError(f'Invalid {field_name}')
-    try:
-        number = parse_decimal(raw)
-    except OverflowError as exc:
-        raise ValueError(f'Invalid {field_name}') from exc
-    if number is None or not math.isfinite(number) or number < 0:
-        raise ValueError(f'Invalid {field_name}')
-    return number
+    return parse_capacity(data.get(field_name), field_name)
 
 
 @bp.route('/v1/vehicles', methods=['POST'])

@@ -139,6 +139,9 @@ class TestV1Vehicles:
         )
         assert bad.status_code == 400
         assert bad.get_json()['code'] == 'validation_error'
+        assert not _db_ext.session.dirty
+        assert sample_vehicle.tank_capacity == pytest.approx(50.0)
+        assert sample_vehicle.secondary_tank_capacity == pytest.approx(20.0)
         _db_ext.session.expire_all()
         assert sample_vehicle.tank_capacity == pytest.approx(50.0)
         assert sample_vehicle.secondary_tank_capacity == pytest.approx(20.0)

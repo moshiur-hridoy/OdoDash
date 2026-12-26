@@ -327,22 +327,35 @@ document.addEventListener('DOMContentLoaded', function () {
     function capacityInput(name) {
         return capacityEls[name] ? capacityEls[name].querySelector('input[type="number"]') : null;
     }
-    function reconcileSlotKind(prevPrimary, prevSecondary, nextPrimary, nextSecondary) {
-        if (!prevSecondary || !nextSecondary || prevSecondary === nextSecondary) return;
-        var src = capacityInput(prevSecondary);
-        var dst = capacityInput(nextSecondary);
-        if (dst && src) dst.value = src.value;
-        if (src && (!nextPrimary || nextPrimary !== prevPrimary)) src.value = '';
-        if (nextPrimary && nextPrimary !== prevPrimary) {
-            var nextPrimaryInput = capacityInput(nextPrimary);
-            if (nextPrimaryInput) nextPrimaryInput.value = '';
-        }
+    function getInputVal(name) {
+        var input = capacityInput(name);
+        return input ? input.value : '';
+    }
+    function setInputVal(name, value) {
+        var input = capacityInput(name);
+        if (input) input.value = value;
     }
     var lastSlots = computeSlotAssignment();
+    var slotDrafts = {
+        primaryTank: lastSlots.primaryTank ? getInputVal(lastSlots.primaryTank) : '',
+        secondaryTank: lastSlots.secondaryTank ? getInputVal(lastSlots.secondaryTank) : '',
+        primaryBattery: lastSlots.primaryBattery ? getInputVal(lastSlots.primaryBattery) : '',
+        secondaryBattery: lastSlots.secondaryBattery ? getInputVal(lastSlots.secondaryBattery) : ''
+    };
+    function saveSlotDrafts(slots) {
+        Object.keys(slotDrafts).forEach(function (key) {
+            if (slots[key]) slotDrafts[key] = getInputVal(slots[key]);
+        });
+    }
+    function restoreSlotDrafts(slots) {
+        Object.keys(slotDrafts).forEach(function (key) {
+            if (slots[key]) setInputVal(slots[key], slotDrafts[key]);
+        });
+    }
     function syncCapacityFields() {
         var nextSlots = computeSlotAssignment();
-        reconcileSlotKind(lastSlots.primaryTank, lastSlots.secondaryTank, nextSlots.primaryTank, nextSlots.secondaryTank);
-        reconcileSlotKind(lastSlots.primaryBattery, lastSlots.secondaryBattery, nextSlots.primaryBattery, nextSlots.secondaryBattery);
+        saveSlotDrafts(lastSlots);
+        restoreSlotDrafts(nextSlots);
         lastSlots = nextSlots;
 
         var primaryNames = [];

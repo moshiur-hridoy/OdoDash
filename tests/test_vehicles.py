@@ -1157,7 +1157,7 @@ class TestVehicleCapacities:
         page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
         assert 'value="13.21"' in page
         assert 'name="capacity_volume_unit" value="us_gal"' in page
-        assert 'reconcileSlotKind' in page
+        assert 'slotDrafts' in page
 
         for field_id in (
             'tank_capacity',
@@ -1241,4 +1241,48 @@ class TestVehicleCapacities:
         db.session.refresh(sample_vehicle)
         assert sample_vehicle.tank_capacity == pytest.approx(50.00699, rel=1e-5)
         assert sample_vehicle.secondary_tank_capacity is None
+
+    @pytest.mark.parametrize('field,bad_value', [
+        ('tank_capacity', '-1'),
+        ('tank_capacity', 'abc'),
+        ('tank_capacity', 'nan'),
+        ('tank_capacity', 'inf'),
+        ('battery_capacity', '-2.5'),
+    ])
+    def test_invalid_capacities_rejected_on_create_and_edit(
+        self, auth_client, sample_vehicle, field, bad_value
+    ):
+        from app.models import Vehicle
+
+        sample_vehicle.fuel_type = 'hybrid'
+        sample_vehicle.tank_capacity = 45.0
+        sample_vehicle.battery_capacity = 14.4
+        db.session.commit()
+
+        create_resp = auth_client.post('/vehicles/new', data={
+            'name': 'Bad Form Vehicle',
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'hybrid',
+            field: bad_value,
+        }, follow_redirects=True)
+        assert create_resp.status_code == 200
+        assert b'Capacity values must be nonnegative numbers.' in create_resp.data
+        assert Vehicle.query.filter_by(name='Bad Form Vehicle').first() is None
+
+        edit_resp = auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'hybrid',
+            'tank_capacity': '45',
+            'battery_capacity': '14.4',
+            field: bad_value,
+            'is_active': 'on',
+        }, follow_redirects=True)
+        assert edit_resp.status_code == 200
+        assert b'Capacity values must be nonnegative numbers.' in edit_resp.data
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(45.0)
+        assert sample_vehicle.battery_capacity == pytest.approx(14.4)
 
