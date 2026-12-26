@@ -466,8 +466,8 @@ def api_create_vehicle():
     for field_name in VEHICLE_CAPACITY_FIELDS:
         try:
             capacities[field_name] = _parse_api_capacity(data, field_name)
-        except ValueError as exc:
-            return jsonify({'error': str(exc), 'code': 'validation_error'}), 400
+        except ValueError:
+            return jsonify({'error': f'Invalid {field_name}', 'code': 'validation_error'}), 400
 
     vehicle = Vehicle(
         starting_odometer=starting_odometer,
@@ -545,8 +545,8 @@ def api_update_vehicle(vehicle_id):
         if field_name in data:
             try:
                 capacities[field_name] = _parse_api_capacity(data, field_name)
-            except ValueError as exc:
-                return jsonify({'error': str(exc), 'code': 'validation_error'}), 400
+            except ValueError:
+                return jsonify({'error': f'Invalid {field_name}', 'code': 'validation_error'}), 400
     for field_name, value in capacities.items():
         setattr(vehicle, field_name, value)
     if 'is_active' in data:
