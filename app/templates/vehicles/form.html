@@ -117,12 +117,14 @@
         <div class="ds-field" id="{{ cfg.id }}"{% if hidden %} hidden{% endif %}>
             <label class="ds-field__label" for="{{ name }}">{{ cfg.label }}</label>
             <div class="ds-affix">
-                <input type="number" name="{{ name }}" id="{{ name }}" class="ds-control" inputmode="decimal" step="0.1" min="0"
-                       value="{{ cfg.value }}" placeholder="{{ cfg.placeholder }}">
+                <input type="number" name="{{ name }}" id="{{ name }}" class="ds-control" inputmode="decimal" step="any" min="0"
+                       value="{{ cfg.value }}" placeholder="{{ cfg.placeholder }}"{% if hidden %} disabled{% endif %}>
                 <span class="ds-affix__unit">{{ cfg.unit }}</span>
             </div>
+            {% if vehicle %}<input type="hidden" name="initial_{{ name }}" value="{{ cfg.value }}">{% endif %}
         </div>
         {%- endmacro %}
+        <input type="hidden" name="capacity_volume_unit" value="{{ current_user.volume_unit }}">
         {% set active_capacity_fields = primary_capacity_fields + secondary_capacity_fields %}
         <div class="form-grid" id="capacity-fields-grid">
             <div class="form-stack" id="primary-capacity-slot">
@@ -308,21 +310,48 @@ document.addEventListener('DOMContentLoaded', function () {
         secondary_battery_capacity: document.getElementById('secondary-battery-capacity-field')
     };
     var batteryFuels = {{ battery_fuel_types|tojson }};
-    function syncCapacityFields() {
+    function computeSlotAssignment() {
         var primary = fuel ? fuel.value : '';
         var secondary = secondaryFuel ? secondaryFuel.value : '';
         var primaryTank = (Boolean(primary) && primary !== 'electric') || (!primary && !secondary);
         var primaryBattery = batteryFuels.indexOf(primary) !== -1;
         var secondaryTank = Boolean(secondary) && secondary !== 'electric';
         var secondaryBattery = batteryFuels.indexOf(secondary) !== -1;
+        return {
+            primaryTank: primaryTank ? 'tank_capacity' : null,
+            secondaryTank: secondaryTank ? (primaryTank ? 'secondary_tank_capacity' : 'tank_capacity') : null,
+            primaryBattery: primaryBattery ? 'battery_capacity' : null,
+            secondaryBattery: secondaryBattery ? (primaryBattery ? 'secondary_battery_capacity' : 'battery_capacity') : null
+        };
+    }
+    function capacityInput(name) {
+        return capacityEls[name] ? capacityEls[name].querySelector('input[type="number"]') : null;
+    }
+    function reconcileSlotKind(prevPrimary, prevSecondary, nextPrimary, nextSecondary) {
+        if (!prevSecondary || !nextSecondary || prevSecondary === nextSecondary) return;
+        var src = capacityInput(prevSecondary);
+        var dst = capacityInput(nextSecondary);
+        if (dst && src) dst.value = src.value;
+        if (src && (!nextPrimary || nextPrimary !== prevPrimary)) src.value = '';
+        if (nextPrimary && nextPrimary !== prevPrimary) {
+            var nextPrimaryInput = capacityInput(nextPrimary);
+            if (nextPrimaryInput) nextPrimaryInput.value = '';
+        }
+    }
+    var lastSlots = computeSlotAssignment();
+    function syncCapacityFields() {
+        var nextSlots = computeSlotAssignment();
+        reconcileSlotKind(lastSlots.primaryTank, lastSlots.secondaryTank, nextSlots.primaryTank, nextSlots.secondaryTank);
+        reconcileSlotKind(lastSlots.primaryBattery, lastSlots.secondaryBattery, nextSlots.primaryBattery, nextSlots.secondaryBattery);
+        lastSlots = nextSlots;
 
         var primaryNames = [];
-        if (primaryTank) primaryNames.push('tank_capacity');
-        if (primaryBattery) primaryNames.push('battery_capacity');
+        if (nextSlots.primaryTank) primaryNames.push(nextSlots.primaryTank);
+        if (nextSlots.primaryBattery) primaryNames.push(nextSlots.primaryBattery);
 
         var secondaryNames = [];
-        if (secondaryTank) secondaryNames.push(primaryTank ? 'secondary_tank_capacity' : 'tank_capacity');
-        if (secondaryBattery) secondaryNames.push(primaryBattery ? 'secondary_battery_capacity' : 'battery_capacity');
+        if (nextSlots.secondaryTank) secondaryNames.push(nextSlots.secondaryTank);
+        if (nextSlots.secondaryBattery) secondaryNames.push(nextSlots.secondaryBattery);
 
         var active = {};
         primaryNames.forEach(function (name) {
@@ -334,7 +363,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (secondarySlot && capacityEls[name]) secondarySlot.appendChild(capacityEls[name]);
         });
         Object.keys(capacityEls).forEach(function (name) {
-            if (capacityEls[name]) capacityEls[name].hidden = !active[name];
+            if (!capacityEls[name]) return;
+            var isActive = Boolean(active[name]);
+            capacityEls[name].hidden = !isActive;
+            var input = capacityInput(name);
+            if (input) input.disabled = !isActive;
         });
         if (secondarySlot) secondarySlot.hidden = secondaryNames.length === 0;
     }

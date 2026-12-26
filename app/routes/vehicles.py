@@ -10,13 +10,44 @@ from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from app import db
 from app.utils import parse_starting_odometer, parse_decimal, utcnow, consumption_trend, LOWER_IS_BETTER_UNITS
-from app.models import Vehicle, VehicleSpec, VehiclePart, FuelLog, Expense, ChargingSession, User, Reminder, MaintenanceSchedule, Attachment, VEHICLE_TYPES, FUEL_TYPES, VEHICLE_SPEC_TYPES, REMINDER_TYPES, PART_TYPES, TRACKING_UNITS, ODOMETER_UNITS, TRIP_PURPOSES, EXPENSE_CATEGORIES, AppSettings, BATTERY_FUEL_TYPES, _to_litres, capacity_fields_for, capacity_slots_for, volume_unit_label
+from app.models import Vehicle, VehicleSpec, VehiclePart, FuelLog, Expense, ChargingSession, User, Reminder, MaintenanceSchedule, Attachment, VEHICLE_TYPES, FUEL_TYPES, VEHICLE_SPEC_TYPES, REMINDER_TYPES, PART_TYPES, TRACKING_UNITS, ODOMETER_UNITS, TRIP_PURPOSES, EXPENSE_CATEGORIES, AppSettings, BATTERY_FUEL_TYPES, VOLUME_UNIT_LABELS, _to_litres, capacity_fields_for, capacity_slots_for, volume_unit_label
 from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
 
 bp = Blueprint('vehicles', __name__, url_prefix='/vehicles')
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+
+
+def _submitted_volume_unit(form, default_unit):
+    """Return the volume unit rendered on the form, falling back to ``default_unit``."""
+    submitted = form.get('capacity_volume_unit')
+    return submitted if submitted in VOLUME_UNIT_LABELS else default_unit
+
+
+def _same_capacity_slot(field_name, old_slots, new_slots):
+    """True when ``field_name`` stays owned by the same fuel selector slot."""
+    def _slot(slots):
+        for idx, slot_fields in enumerate(slots):
+            if field_name in slot_fields:
+                return idx
+        return None
+    old_idx = _slot(old_slots)
+    return old_idx is not None and old_idx == _slot(new_slots)
+
+
+def _unchanged_edit_value(form, field_name, enabled, existing, old_slots, new_slots):
+    """Return ``(True, stored)`` when an edited capacity field was left untouched."""
+    if not enabled or existing is None:
+        return False, None
+    initial_key = f'initial_{field_name}'
+    if initial_key not in form:
+        return False, None
+    if (form.get(field_name) or '').strip() != (form.get(initial_key) or '').strip():
+        return False, None
+    if not _same_capacity_slot(field_name, old_slots, new_slots):
+        return False, None
+    return True, getattr(existing, field_name)
 
 
 def _parse_tank_field(form, field_name, enabled, volume_unit):
@@ -34,15 +65,24 @@ def _parse_battery_field(form, field_name, enabled):
     return parse_decimal(form.get(field_name))
 
 
-def _parse_vehicle_capacities(form, fuel_type, secondary_fuel_type, volume_unit):
-    """Parse tank (litres) and battery (kWh) capacities for the vehicle's fuels."""
+def _parse_vehicle_capacities(form, fuel_type, secondary_fuel_type, default_volume_unit, existing=None):
+    """Parse tank (litres) and battery (kWh) capacities, preserving untouched edit values."""
+    volume_unit = _submitted_volume_unit(form, default_volume_unit)
     fields = capacity_fields_for(fuel_type, secondary_fuel_type)
-    return (
-        _parse_tank_field(form, 'tank_capacity', fields.tank, volume_unit),
-        _parse_tank_field(form, 'secondary_tank_capacity', fields.secondary_tank, volume_unit),
-        _parse_battery_field(form, 'battery_capacity', fields.battery),
-        _parse_battery_field(form, 'secondary_battery_capacity', fields.secondary_battery),
-    )
+    new_slots = capacity_slots_for(fuel_type, secondary_fuel_type)
+    old_slots = capacity_slots_for(existing.fuel_type, existing.secondary_fuel_type) if existing else ([], [])
+
+    tank_specs = (('tank_capacity', fields.tank), ('secondary_tank_capacity', fields.secondary_tank))
+    battery_specs = (('battery_capacity', fields.battery), ('secondary_battery_capacity', fields.secondary_battery))
+
+    results = []
+    for name, enabled in tank_specs:
+        unchanged, kept = _unchanged_edit_value(form, name, enabled, existing, old_slots, new_slots)
+        results.append(kept if unchanged else _parse_tank_field(form, name, enabled, volume_unit))
+    for name, enabled in battery_specs:
+        unchanged, kept = _unchanged_edit_value(form, name, enabled, existing, old_slots, new_slots)
+        results.append(kept if unchanged else _parse_battery_field(form, name, enabled))
+    return tuple(results)
 
 
 def _capacity_form_context(vehicle=None):
@@ -409,16 +449,18 @@ def edit(vehicle_id):
         vehicle.purchase_date = datetime.strptime(request.form.get('purchase_date'), '%Y-%m-%d').date() if request.form.get('purchase_date') else None
         vehicle.registration = request.form.get('registration')
         vehicle.vin = request.form.get('vin')
-        vehicle.fuel_type = request.form.get('fuel_type')
-        vehicle.secondary_fuel_type = request.form.get('secondary_fuel_type') or None
+        fuel_type = request.form.get('fuel_type')
+        secondary_fuel_type = request.form.get('secondary_fuel_type') or None
         (
             vehicle.tank_capacity,
             vehicle.secondary_tank_capacity,
             vehicle.battery_capacity,
             vehicle.secondary_battery_capacity,
         ) = _parse_vehicle_capacities(
-            request.form, vehicle.fuel_type, vehicle.secondary_fuel_type, current_user.volume_unit
+            request.form, fuel_type, secondary_fuel_type, current_user.volume_unit, existing=vehicle
         )
+        vehicle.fuel_type = fuel_type
+        vehicle.secondary_fuel_type = secondary_fuel_type
         vehicle.notes = request.form.get('notes')
         vehicle.annual_mileage_limit = parse_decimal(request.form.get('annual_mileage_limit')) if request.form.get('annual_mileage_limit') else None
         vehicle.annual_mileage_start_date = datetime.strptime(request.form.get('annual_mileage_start_date'), '%Y-%m-%d').date() if request.form.get('annual_mileage_start_date') else None

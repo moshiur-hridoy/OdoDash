@@ -1143,3 +1143,102 @@ class TestVehicleCapacities:
         assert 'Secondary Tank Capacity' in pdf_html
         assert '4.0 us_gal' in pdf_html
 
+    def test_edit_form_uses_step_any_and_disables_hidden_inputs(
+        self, auth_client, test_user, sample_vehicle
+    ):
+        import re
+
+        test_user.volume_unit = 'us_gal'
+        sample_vehicle.fuel_type = 'petrol'
+        sample_vehicle.secondary_fuel_type = None
+        sample_vehicle.tank_capacity = 50.0
+        db.session.commit()
+
+        page = auth_client.get(f'/vehicles/{sample_vehicle.id}/edit').get_data(as_text=True)
+        assert 'value="13.21"' in page
+        assert 'name="capacity_volume_unit" value="us_gal"' in page
+        assert 'reconcileSlotKind' in page
+
+        for field_id in (
+            'tank_capacity',
+            'secondary_tank_capacity',
+            'battery_capacity',
+            'secondary_battery_capacity',
+        ):
+            tag = re.search(rf'<input\b[^>]*id="{field_id}"[^>]*>', page)
+            assert tag is not None
+            assert 'step="any"' in tag.group(0)
+            if field_id == 'tank_capacity':
+                assert ' disabled' not in tag.group(0)
+            else:
+                assert ' disabled' in tag.group(0)
+
+    def test_unrelated_edit_preserves_exact_capacity_and_submitted_unit(
+        self, auth_client, test_user, sample_vehicle
+    ):
+        test_user.volume_unit = 'gal'
+        sample_vehicle.fuel_type = 'petrol'
+        sample_vehicle.tank_capacity = 50.0  # renders as '11' gal via round(2)
+        db.session.commit()
+
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': 'Renamed Car',
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'petrol',
+            'tank_capacity': '11',
+            'initial_tank_capacity': '11',
+            'capacity_volume_unit': 'gal',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.name == 'Renamed Car'
+        assert sample_vehicle.tank_capacity == 50.0
+
+        # Switching account preference after opening the form honours the form's unit
+        test_user.volume_unit = 'L'
+        db.session.commit()
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': 'US Gal Tab',
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'petrol',
+            'tank_capacity': '16',
+            'initial_tank_capacity': '11',
+            'capacity_volume_unit': 'us_gal',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(60.56656, rel=1e-4)
+
+    def test_slot_reassignment_does_not_reuse_previous_slot_stored_value(
+        self, auth_client, test_user, sample_vehicle
+    ):
+        test_user.volume_unit = 'gal'
+        sample_vehicle.fuel_type = 'petrol'
+        sample_vehicle.secondary_fuel_type = 'lpg'
+        sample_vehicle.tank_capacity = 50.0
+        sample_vehicle.secondary_tank_capacity = 49.9
+        db.session.commit()
+
+        # Both rendered as '11' gal; switching primary petrol -> electric reassigns
+        # tank_capacity to the secondary lpg slot, so 50.00699 L (11 * 4.54609) is
+        # parsed rather than wrongly keeping petrol's exact 50.0.
+        auth_client.post(f'/vehicles/{sample_vehicle.id}/edit', data={
+            'name': sample_vehicle.name,
+            'vehicle_type': 'car',
+            'tracking_unit': 'mileage',
+            'fuel_type': 'electric',
+            'secondary_fuel_type': 'lpg',
+            'tank_capacity': '11',
+            'initial_tank_capacity': '11',
+            'capacity_volume_unit': 'gal',
+            'is_active': 'on',
+        }, follow_redirects=True)
+
+        db.session.refresh(sample_vehicle)
+        assert sample_vehicle.tank_capacity == pytest.approx(50.00699, rel=1e-5)
+        assert sample_vehicle.secondary_tank_capacity is None
+
