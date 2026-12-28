@@ -40,14 +40,15 @@ class TestIsSafeUrl:
 
     def test_javascript_url_is_unsafe(self, app):
         with app.test_request_context('/'):
-            # javascript: has no netloc so urlparse won't flag it by netloc,
-            # but it doesn't start with // so it returns True — we test actual behavior
-            # The function returns True for javascript: because no netloc, no //
-            # That's expected for this implementation (it's a path-relative URL)
-            result = is_safe_url('javascript:alert(1)')
-            # The function's current implementation: no netloc, no // prefix -> True
-            # Document the actual behavior
-            assert isinstance(result, bool)
+            assert is_safe_url('javascript:alert(1)') is False
+
+    @pytest.mark.parametrize('target', [
+        ' //localhost/dashboard', '//localhost/dashboard', '/broken\\path',
+        '/broken\tpath', '/broken%00path', 'http://[invalid', 'https://localhost/dashboard',
+    ])
+    def test_ambiguous_or_different_origin_urls_are_unsafe(self, app, target):
+        with app.test_request_context('/'):
+            assert is_safe_url(target) is False
 
     def test_protocol_relative_url_is_unsafe(self, app):
         with app.test_request_context('/'):

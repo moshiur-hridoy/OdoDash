@@ -4,7 +4,7 @@ Security utilities for the OdoDash application.
 import re
 import ipaddress
 import socket
-from urllib.parse import urlparse, urljoin
+from urllib.parse import unquote, urlparse, urlsplit
 import math
 from functools import wraps
 from flask import request, redirect, url_for, flash
@@ -34,35 +34,21 @@ ALLOWED_MIME_TYPES = {
 
 
 def is_safe_url(target):
-    """
-    Validate that a redirect URL is safe (not an open redirect vulnerability).
-
-    A URL is considered safe if:
-    - It's a relative URL (no scheme or netloc)
-    - It's an absolute URL pointing to the same host
-
-    Args:
-        target: The URL to validate
-
-    Returns:
-        bool: True if the URL is safe for redirect, False otherwise
-    """
-    if not target:
+    """Accept unambiguous local paths and same-origin absolute URLs."""
+    if (not target or target != target.strip() or '\\' in target
+            or re.search(r'[\x00-\x1f\x7f]', target)):
         return False
-
-    # Parse the target URL
-    target_url = urlparse(target)
-
-    # If there's no netloc, it's a relative URL (safe)
-    if not target_url.netloc:
-        # But make sure it doesn't start with // (protocol-relative URL)
-        if target.startswith('//'):
-            return False
-        return True
-
-    # If there is a netloc, it must match the request host
-    request_url = urlparse(request.host_url)
-    return target_url.netloc == request_url.netloc
+    try:
+        parsed = urlsplit(target)
+    except ValueError:
+        return False
+    path = unquote(parsed.path)
+    if path.startswith('//') or '\\' in path or re.search(r'[\x00-\x1f\x7f]', path):
+        return False
+    if parsed.scheme or parsed.netloc:
+        origin = urlsplit(request.host_url)
+        return (parsed.scheme, parsed.netloc) == (origin.scheme, origin.netloc)
+    return target.startswith('/') and not target.startswith('//')
 
 
 def get_safe_redirect_url(target, default='main.dashboard'):

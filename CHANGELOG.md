@@ -13,6 +13,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 ### Security
 
 - Notifications connect only to verified destinations, including after redirects. Only admins can send ntfy or Gotify notifications to private network addresses.
+- Password and single sign-on logins use the normal start page when the requested return address is invalid or points outside the app.
 
 ## [0.59.0] - 2026-12-24
 
