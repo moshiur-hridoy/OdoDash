@@ -162,7 +162,9 @@ def test_notification():
         if not topic:
             return jsonify({'success': False, 'error': 'Please enter an ntfy topic'})
         token = request.form.get('ntfy_token') or current_user.ntfy_token or None
-        success, error = NotificationService.send_ntfy(topic, title, message, token=token)
+        success, error = NotificationService.send_ntfy(
+            topic, title, message, token=token, allow_lan=current_user.is_admin
+        )
     elif method == 'pushover':
         user_key = request.form.get('pushover_user_key')
         if not user_key:
@@ -173,7 +175,9 @@ def test_notification():
         if not server_url:
             return jsonify({'success': False, 'error': 'Please enter your Gotify server address'})
         token = request.form.get('gotify_token') or current_user.gotify_token or None
-        success, error = NotificationService.send_gotify(server_url, token, title, message)
+        success, error = NotificationService.send_gotify(
+            server_url, token, title, message, allow_lan=current_user.is_admin
+        )
     elif method == 'telegram':
         success, error = NotificationService.send_telegram(
             current_user.telegram_chat_id, title, message)

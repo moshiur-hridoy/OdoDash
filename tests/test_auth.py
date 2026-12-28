@@ -23,6 +23,19 @@ class TestLoginRoute:
         })
         assert response.status_code == 302
 
+    @pytest.mark.parametrize(('target', 'location'), [
+        ('/fuel/?tab=history', '/fuel/?tab=history'),
+        ('/broken\\path', '/dashboard'),
+        ('http://[invalid', '/dashboard'),
+    ])
+    def test_login_validates_return_address(self, client, test_user, target, location):
+        response = client.post('/auth/login', query_string={'next': target}, data={
+            'username': 'testuser',
+            'password': 'TestPass123!',
+        })
+        assert response.status_code == 302
+        assert response.headers['Location'] == location
+
     def test_invalid_password_shows_error(self, client, test_user):
         response = client.post('/auth/login', data={
             'username': 'testuser',

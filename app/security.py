@@ -4,7 +4,7 @@ Security utilities for the OdoDash application.
 import re
 import ipaddress
 import socket
-from urllib.parse import urlparse, urljoin
+from urllib.parse import unquote, urlparse, urlsplit
 import math
 from functools import wraps
 from flask import request, redirect, url_for, flash
@@ -34,35 +34,21 @@ ALLOWED_MIME_TYPES = {
 
 
 def is_safe_url(target):
-    """
-    Validate that a redirect URL is safe (not an open redirect vulnerability).
-
-    A URL is considered safe if:
-    - It's a relative URL (no scheme or netloc)
-    - It's an absolute URL pointing to the same host
-
-    Args:
-        target: The URL to validate
-
-    Returns:
-        bool: True if the URL is safe for redirect, False otherwise
-    """
-    if not target:
+    """Accept unambiguous local paths and same-origin absolute URLs."""
+    if (not target or target != target.strip() or '\\' in target
+            or re.search(r'[\x00-\x1f\x7f]', target)):
         return False
-
-    # Parse the target URL
-    target_url = urlparse(target)
-
-    # If there's no netloc, it's a relative URL (safe)
-    if not target_url.netloc:
-        # But make sure it doesn't start with // (protocol-relative URL)
-        if target.startswith('//'):
-            return False
-        return True
-
-    # If there is a netloc, it must match the request host
-    request_url = urlparse(request.host_url)
-    return target_url.netloc == request_url.netloc
+    try:
+        parsed = urlsplit(target)
+    except ValueError:
+        return False
+    path = unquote(parsed.path)
+    if path.startswith('//') or '\\' in path or re.search(r'[\x00-\x1f\x7f]', path):
+        return False
+    if parsed.scheme or parsed.netloc:
+        origin = urlsplit(request.host_url)
+        return (parsed.scheme, parsed.netloc) == (origin.scheme, origin.netloc)
+    return target.startswith('/') and not target.startswith('//')
 
 
 def get_safe_redirect_url(target, default='main.dashboard'):
@@ -150,71 +136,54 @@ def _always_blocked_address(ip):
     Loopback is the server itself, link-local holds the cloud metadata service
     (169.254.169.254) and the rest are not real destinations.
     """
-    mapped = getattr(ip, 'ipv4_mapped', None)
-    if mapped is not None:
-        ip = mapped
     return ip.is_loopback or ip.is_link_local or ip.is_unspecified or ip.is_multicast
 
 
-def is_lan_url(url):
-    """True when ``url`` points at a private (home network) address.
-
-    Used to decide whether a secret may travel over plain HTTP: on the home
-    network it stays inside the house, anywhere else it must be https.
-    """
-    try:
-        hostname = urlparse(url).hostname
-    except ValueError:
-        return False
-    if not hostname:
-        return False
-    try:
-        ip = ipaddress.ip_address(hostname)
-    except ValueError:
-        return _resolves_to_blocked_address(hostname)
-    return _is_blocked_address(ip) and not _always_blocked_address(ip)
+_NOTIFICATION_LAN_NETWORKS = tuple(map(ipaddress.ip_network, (
+    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7',
+)))
+_NOTIFICATION_CGNAT_NETWORK = ipaddress.ip_network('100.64.0.0/10')
 
 
-def check_outbound_url(url, allow_lan=False):
-    """Decide whether the server may send a notification to ``url``.
+class NotificationDestinationError(ValueError):
+    """A notification URL was refused by the destination policy."""
 
-    Returns ``(ok, error)``. With ``allow_lan`` a private network address such
-    as 192.168.1.20 is fine, which a self-hosted ntfy server needs; loopback,
-    link-local and similar addresses are always refused. The name is resolved
-    and every address it gives is checked. A name that does not resolve is left
-    to the request, which will fail.
-    """
+
+def resolve_notification_url(url, *, allow_lan=False, require_https=False, http_lan_only=False):
+    """Return checked socket addresses for a direct notification connection."""
     try:
         parsed = urlparse(url)
         hostname = parsed.hostname
+        port = parsed.port
     except ValueError:
-        return False, "Invalid URL"
+        raise NotificationDestinationError("Invalid URL") from None
     if parsed.scheme not in ('http', 'https') or not hostname:
-        return False, "URL must start with http:// or https://"
+        raise NotificationDestinationError("URL must start with http:// or https://")
+    if parsed.username is not None or port == 0:
+        raise NotificationDestinationError("Invalid URL")
+    if require_https and parsed.scheme != 'https':
+        raise NotificationDestinationError("Refusing to send the notification over plain HTTP")
 
-    try:
-        addresses = [ipaddress.ip_address(hostname)]
-    except ValueError:
-        try:
-            infos = socket.getaddrinfo(hostname, None)
-        except (socket.gaierror, UnicodeError, OSError):
-            return True, None
-        addresses = []
-        for info in infos:
-            try:
-                addresses.append(ipaddress.ip_address(info[4][0].split('%')[0]))
-            except ValueError:
-                continue
-
-    for ip in addresses:
+    if port is None:
+        port = 443 if parsed.scheme == 'https' else 80
+    addresses = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
+    if not addresses:
+        raise socket.gaierror("No addresses returned")
+    for _, _, _, _, address in addresses:
+        ip = ipaddress.ip_address(address[0].split('%', 1)[0])
+        ip = getattr(ip, 'ipv4_mapped', None) or ip
         if _always_blocked_address(ip):
-            return False, "URL cannot point to this server or to a link-local address"
-        if not allow_lan and _is_blocked_address(ip):
-            return False, "URL cannot point to private or reserved IP addresses"
-    return True, None
+            raise NotificationDestinationError("URL cannot point to this server or to a link-local address")
+        lan = any(ip in network for network in _NOTIFICATION_LAN_NETWORKS)
+        allowed_local_destination = allow_lan and (lan or ip in _NOTIFICATION_CGNAT_NETWORK)
+        if not (ip.is_global and not _is_blocked_address(ip)) and not allowed_local_destination:
+            raise NotificationDestinationError("URL cannot point to private or reserved IP addresses")
+        if http_lan_only and parsed.scheme == 'http' and not lan:
+            raise NotificationDestinationError("Refusing to send the Gotify token over plain HTTP")
+    return addresses
 
 
-def validate_webhook_url(url):
+def validate_webhook_url(url, *, resolve_hostname=True):
     """
     Validate a webhook URL to prevent SSRF attacks.
 
@@ -258,7 +227,7 @@ def validate_webhook_url(url):
             if hostname.endswith('.local') or hostname.endswith('.internal'):
                 return False, "Webhook URL cannot point to internal hostnames"
             # A public-looking name can still resolve to a private address.
-            if _resolves_to_blocked_address(hostname):
+            if resolve_hostname and _resolves_to_blocked_address(hostname):
                 return False, "Webhook URL cannot point to private or reserved IP addresses"
 
         return True, None

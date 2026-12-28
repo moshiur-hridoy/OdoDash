@@ -142,10 +142,15 @@ Save your favorite stations:
 ## Notifications
 Configure your preferred notification method:
 - **Email**: SMTP server configuration (admin)
-- **ntfy**: Free push notifications via ntfy.sh or self-hosted. A server on your home network (for example `http://192.168.1.20`) works; `localhost` and link-local addresses are refused
+- **ntfy**: Free push notifications via ntfy.sh or a self-hosted server. Access tokens require HTTPS
 - **Pushover**: iOS/Android push notifications
-- **Gotify**: Your own Gotify server. Enter its address and an application token. A server on your home network may use `http://`; anywhere else the address must be `https://`, because the token is sent with every message
+- **Gotify**: Your own Gotify server. Enter its address and an application token. Private LAN destinations may use plain HTTP. Shared CGNAT addresses (100.64.0.0/10) and public addresses require HTTPS
 - **Webhook**: HTTP POST for Home Assistant, Discord, Slack, etc. The address must be a public one: private and local addresses are refused
+
+Only administrators can send ntfy or Gotify notifications to private network
+destinations. Loopback and link-local destinations are blocked for all accounts.
+ntfy, Gotify, webhook, and Pushover notifications connect directly to their
+destination.
 
 ## Scheduled Backups
 An administrator can have backups made automatically under **Settings → Import /

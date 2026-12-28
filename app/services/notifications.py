@@ -1,36 +1,68 @@
 """Notification service for sending reminders via various methods."""
 import smtplib
 import json
+import socket
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from urllib.request import Request, HTTPRedirectHandler, build_opener
-from urllib.error import URLError, HTTPError
+from urllib.request import HTTPHandler, HTTPSHandler, ProxyHandler, Request, build_opener
 from app.models import AppSettings
-from app.security import check_outbound_url, is_lan_url
+from app.security import NotificationDestinationError, resolve_notification_url, validate_webhook_url
 from app.services.errors import describe_error
 from app.utils import utcnow
 
 
-class _CheckedRedirects(HTTPRedirectHandler):
-    """Follow a redirect only if its target passes the same check as the request."""
+class _NotificationHTTPHandler(HTTPHandler, HTTPSHandler):
+    """Resolve and validate each request, including requests created by redirects."""
 
-    def __init__(self, allow_lan):
-        self.allow_lan = allow_lan
+    def __init__(self, **policy):
+        super().__init__()
+        self.policy = policy
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        ok, error = check_outbound_url(newurl, self.allow_lan)
-        if not ok:
-            raise URLError(f'Redirect refused: {error}')
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+    def default_open(self, req):
+        # Run before urllib dispatches to any protocol handler.
+        if req.type not in ('http', 'https'):
+            raise NotificationDestinationError("URL must start with http:// or https://")
+
+    def do_open(self, connection_class, req, **kwargs):
+        addresses = resolve_notification_url(req.full_url, **self.policy)
+
+        def connect_to_address(_original_address, timeout, _source_address):
+            last_error = OSError('No notification address available')
+            for family, socktype, protocol, _, address in addresses:
+                try:
+                    sock = socket.socket(family, socktype, protocol)
+                except OSError as error:
+                    last_error = error
+                    continue
+                try:
+                    sock.settimeout(timeout)
+                    sock.connect(address)
+                    return sock
+                except OSError as error:
+                    sock.close()
+                    last_error = error
+            raise last_error
+
+        def connection_for_host(host, **options):
+            connection = connection_class(host, **options)
+            # Pin only the socket address. HTTP Host, TLS SNI and certificate
+            # verification still use the requested hostname.
+            connection._create_connection = connect_to_address
+            return connection
+
+        return super().do_open(connection_for_host, req, **kwargs)
 
 
-def urlopen(req, timeout=10, allow_lan=False):
-    """Open ``req``, refusing this server, link-local addresses and, unless
-    ``allow_lan``, private networks, at the start and on every redirect."""
-    ok, error = check_outbound_url(req.full_url, allow_lan)
-    if not ok:
-        raise URLError(error)
-    return build_opener(_CheckedRedirects(allow_lan)).open(req, timeout=timeout)
+def urlopen(req, timeout=10, **policy):
+    # A proxy could resolve the hostname independently of the validated connection.
+    opener = build_opener(ProxyHandler({}), _NotificationHTTPHandler(**policy))
+    return opener.open(req, timeout=timeout)
+
+
+def _notification_error(error, destination):
+    if isinstance(error, NotificationDestinationError):
+        return str(error)
+    return describe_error(error, destination)
 
 
 # Discord refuses a message over 2000 characters.
@@ -116,9 +148,7 @@ class NotificationService:
         if not webhook_url:
             return False, "Webhook URL not configured"
 
-        # The name may resolve differently now than when the URL was saved.
-        from app.security import validate_webhook_url
-        is_valid, error = validate_webhook_url(webhook_url)
+        is_valid, error = validate_webhook_url(webhook_url, resolve_hostname=False)
         if not is_valid:
             return False, error
 
@@ -131,10 +161,10 @@ class NotificationService:
             with urlopen(req, timeout=10) as response:
                 return True, None
         except Exception as e:
-            return False, describe_error(e, 'The webhook')
+            return False, _notification_error(e, 'The webhook')
 
     @staticmethod
-    def send_ntfy(topic, title, message, priority='default', token=None):
+    def send_ntfy(topic, title, message, priority='default', token=None, *, allow_lan=False):
         """Send a notification via ntfy.sh or self-hosted ntfy server.
 
         ``token`` is an optional ntfy access token for self-hosted servers
@@ -161,14 +191,13 @@ class NotificationService:
                 'Tags': 'car',
                 'User-Agent': 'OdoDash/1.0',
             }
-            if token:
-                headers['Authorization'] = f'Bearer {token}'
             req = Request(url, data=data, headers=headers)
-            # A self-hosted ntfy server is usually on the home network.
-            with urlopen(req, timeout=10, allow_lan=True) as response:
+            if token:
+                req.add_unredirected_header('Authorization', f'Bearer {token}')
+            with urlopen(req, timeout=10, allow_lan=allow_lan, require_https=bool(token)):
                 return True, None
         except Exception as e:
-            return False, describe_error(e, 'The ntfy server')
+            return False, _notification_error(e, 'The ntfy server')
 
     @staticmethod
     def send_pushover(user_key, title, message, priority=0):
@@ -197,10 +226,10 @@ class NotificationService:
             with urlopen(req, timeout=10) as response:
                 return True, None
         except Exception as e:
-            return False, describe_error(e, 'Pushover')
+            return False, _notification_error(e, 'Pushover')
 
     @staticmethod
-    def send_gotify(server_url, token, title, message, priority=5):
+    def send_gotify(server_url, token, title, message, priority=5, *, allow_lan=False):
         """Send a notification through a Gotify server (#28).
 
         Gotify always needs an application token, so a server on the public
@@ -211,22 +240,17 @@ class NotificationService:
             return False, "Gotify server address not configured"
         if not token:
             return False, "Gotify application token not configured"
-        if server_url.startswith('http://') and not is_lan_url(server_url):
-            return False, "Refusing to send the Gotify token over plain HTTP - use an https:// server address"
-
         try:
             data = json.dumps({'title': title, 'message': message, 'priority': priority}).encode('utf-8')
-            # The token goes in a header, not the address, so it stays out of logs.
             req = Request(server_url.rstrip('/') + '/message', data=data, headers={
                 'Content-Type': 'application/json',
-                'X-Gotify-Key': token,
                 'User-Agent': 'OdoDash/1.0',
             })
-            # A self-hosted Gotify server is usually on the home network.
-            with urlopen(req, timeout=10, allow_lan=True) as response:
+            req.add_unredirected_header('X-Gotify-Key', token)
+            with urlopen(req, timeout=10, allow_lan=allow_lan, http_lan_only=True):
                 return True, None
         except Exception as e:
-            return False, describe_error(e, 'The Gotify server')
+            return False, _notification_error(e, 'The Gotify server')
 
     @staticmethod
     def send_notification(user, title, message, reminder=None):
@@ -277,13 +301,17 @@ class NotificationService:
             return NotificationService.send_webhook(user.webhook_url, payload)
 
         elif method == 'ntfy':
-            return NotificationService.send_ntfy(user.ntfy_topic, title, message, token=user.ntfy_token)
+            return NotificationService.send_ntfy(
+                user.ntfy_topic, title, message, token=user.ntfy_token, allow_lan=user.is_admin
+            )
 
         elif method == 'pushover':
             return NotificationService.send_pushover(user.pushover_user_key, title, message)
 
         elif method == 'gotify':
-            return NotificationService.send_gotify(user.gotify_url, user.gotify_token, title, message)
+            return NotificationService.send_gotify(
+                user.gotify_url, user.gotify_token, title, message, allow_lan=user.is_admin
+            )
 
         elif method == 'telegram':
             return NotificationService.send_telegram(user.telegram_chat_id, title, message)
