@@ -144,7 +144,7 @@ Configure your preferred notification method:
 - **Email**: SMTP server configuration (admin)
 - **ntfy**: Free push notifications via ntfy.sh or a self-hosted server. Access tokens require HTTPS
 - **Pushover**: iOS/Android push notifications
-- **Gotify**: Your own Gotify server. Enter its address and an application token. Only private network destinations can use plain HTTP
+- **Gotify**: Your own Gotify server. Enter its address and an application token. Private LAN destinations may use plain HTTP. Shared CGNAT addresses (100.64.0.0/10) and public addresses require HTTPS
 - **Webhook**: HTTP POST for Home Assistant, Discord, Slack, etc. The address must be a public one: private and local addresses are refused
 
 Only administrators can send ntfy or Gotify notifications to private network

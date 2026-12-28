@@ -277,6 +277,33 @@ class TestSendGotify:
         assert 'plain HTTP' in error
         connect.assert_not_called()
 
+    def test_refuses_the_token_over_plain_http_on_cgnat(self):
+        address = ('100.64.0.2', 80)
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, '', address)]), \
+                patch('app.services.notifications.socket.socket') as connect:
+            success, error = NotificationService.send_gotify(
+                'http://gotify.example', 'tok', 'T', 'M', allow_lan=True
+            )
+
+        assert success is False
+        assert 'plain HTTP' in error
+        connect.assert_not_called()
+
+    def test_cgnat_server_can_use_https(self):
+        address = ('100.64.0.2', 443)
+        sock = _response_socket()
+        with patch('app.security.socket.getaddrinfo',
+                   return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, '', address)]), \
+                patch('app.services.notifications.socket.socket', return_value=sock), \
+                patch.object(ssl.SSLContext, 'wrap_socket', return_value=sock):
+            success, error = NotificationService.send_gotify(
+                'https://gotify.example', 'tok', 'T', 'M', allow_lan=True
+            )
+
+        assert success is True and error is None
+        sock.connect.assert_called_once_with(address)
+
     def test_needs_an_address_and_a_token(self, app):
         assert NotificationService.send_gotify('', 'tok', 'T', 'M')[0] is False
         assert NotificationService.send_gotify('https://g.example.com', '', 'T', 'M')[0] is False

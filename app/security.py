@@ -140,8 +140,9 @@ def _always_blocked_address(ip):
 
 
 _NOTIFICATION_LAN_NETWORKS = tuple(map(ipaddress.ip_network, (
-    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', 'fc00::/7',
+    '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7',
 )))
+_NOTIFICATION_CGNAT_NETWORK = ipaddress.ip_network('100.64.0.0/10')
 
 
 class NotificationDestinationError(ValueError):
@@ -174,7 +175,8 @@ def resolve_notification_url(url, *, allow_lan=False, require_https=False, http_
         if _always_blocked_address(ip):
             raise NotificationDestinationError("URL cannot point to this server or to a link-local address")
         lan = any(ip in network for network in _NOTIFICATION_LAN_NETWORKS)
-        if not (ip.is_global and not _is_blocked_address(ip)) and not (allow_lan and lan):
+        allowed_local_destination = allow_lan and (lan or ip in _NOTIFICATION_CGNAT_NETWORK)
+        if not (ip.is_global and not _is_blocked_address(ip)) and not allowed_local_destination:
             raise NotificationDestinationError("URL cannot point to private or reserved IP addresses")
         if http_lan_only and parsed.scheme == 'http' and not lan:
             raise NotificationDestinationError("Refusing to send the Gotify token over plain HTTP")
