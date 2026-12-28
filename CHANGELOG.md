@@ -10,10 +10,12 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.59.1] - 2026-12-28
+
 ### Security
 
-- Notifications connect only to verified destinations, including after redirects. Only admins can send ntfy or Gotify notifications to private network addresses.
-- Password and single sign-on logins use the normal start page when the requested return address is invalid or points outside the app.
+- Fixed server-side request forgery (SSRF) in HTTP notifications. Connections use verified destination addresses on every request and redirect. Only admins can send ntfy or Gotify notifications to private network addresses. Reported by @ucsurf.
+- Fixed an open redirect after password and single sign-on logins. Invalid or external return addresses now lead to the user's configured start page. Reported by @dutchteaa.
 
 ## [0.59.0] - 2026-12-24
 
