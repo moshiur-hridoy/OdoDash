@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Security
+
+- Notifications connect only to verified destinations, including after redirects. Only admins can send ntfy or Gotify notifications to private network addresses.
+
 ## [0.59.0] - 2026-12-24
 
 ### Security
