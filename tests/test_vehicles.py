@@ -1242,18 +1242,21 @@ class TestVehicleCapacities:
         assert sample_vehicle.tank_capacity == pytest.approx(50.00699, rel=1e-5)
         assert sample_vehicle.secondary_tank_capacity is None
 
-    @pytest.mark.parametrize('field,bad_value', [
-        ('tank_capacity', '-1'),
-        ('tank_capacity', 'abc'),
-        ('tank_capacity', 'nan'),
-        ('tank_capacity', 'inf'),
-        ('battery_capacity', '-2.5'),
+    @pytest.mark.parametrize('field,bad_value,volume_unit', [
+        ('tank_capacity', '-1', 'L'),
+        ('tank_capacity', 'abc', 'L'),
+        ('tank_capacity', 'nan', 'L'),
+        ('tank_capacity', 'inf', 'L'),
+        ('tank_capacity', '1e308', 'us_gal'),
+        ('tank_capacity', '1e308', 'gal'),
+        ('battery_capacity', '-2.5', 'L'),
     ])
     def test_invalid_capacities_rejected_on_create_and_edit(
-        self, auth_client, sample_vehicle, field, bad_value
+        self, auth_client, test_user, sample_vehicle, field, bad_value, volume_unit
     ):
         from app.models import Vehicle
 
+        test_user.volume_unit = volume_unit
         sample_vehicle.fuel_type = 'hybrid'
         sample_vehicle.tank_capacity = 45.0
         sample_vehicle.battery_capacity = 14.4
@@ -1264,6 +1267,7 @@ class TestVehicleCapacities:
             'vehicle_type': 'car',
             'tracking_unit': 'mileage',
             'fuel_type': 'hybrid',
+            'capacity_volume_unit': volume_unit,
             field: bad_value,
         }, follow_redirects=True)
         assert create_resp.status_code == 200
@@ -1277,6 +1281,7 @@ class TestVehicleCapacities:
             'fuel_type': 'hybrid',
             'tank_capacity': '45',
             'battery_capacity': '14.4',
+            'capacity_volume_unit': volume_unit,
             field: bad_value,
             'is_active': 'on',
         }, follow_redirects=True)

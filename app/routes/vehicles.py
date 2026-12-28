@@ -55,7 +55,12 @@ def _parse_tank_field(form, field_name, enabled, volume_unit):
     if not enabled:
         return None
     val = parse_capacity(form.get(field_name), field_name)
-    return _to_litres(val, volume_unit) if val is not None else None
+    if val is None:
+        return None
+    litres = _to_litres(val, volume_unit)
+    if litres == float('inf'):
+        raise ValueError(f'{field_name} must be a nonnegative finite number.')
+    return litres
 
 
 def _parse_battery_field(form, field_name, enabled):
