@@ -185,6 +185,14 @@ class TestCallback:
         location = client.get('/auth/oidc/callback').headers['Location']
         assert 'evil.example' not in location
 
+    def test_malformed_return_address_falls_back_after_oidc(self, oidc_on, client, test_user, monkeypatch):
+        use_client(monkeypatch, claims=claims())
+        client.get('/auth/oidc/login', query_string={'next': '/broken\\path'})
+        response = client.get('/auth/oidc/callback')
+        assert response.status_code == 302
+        assert response.headers['Location'] == '/dashboard'
+        assert signed_in_id(client) == str(test_user.id)
+
 
 class TestAutoCreate:
     def test_off_by_default(self, oidc_on, client, monkeypatch):

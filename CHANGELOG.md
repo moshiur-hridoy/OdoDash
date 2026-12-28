@@ -14,6 +14,13 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - The vehicle form now shows **Tank Capacity** in your account's volume unit (`L`, `gal`, or `US gal`), switches to **Battery Capacity (kWh)** for electric vehicles, offers **Secondary Tank Capacity** when both fuel selectors use liquid/gaseous fuels (such as Petrol + Mid-grade petrol, Petrol + LPG, or Diesel + AdBlue), offers **Secondary Battery Capacity (kWh)** when both fuel selectors are electric/hybrid (e.g. a hybrid or EV carrying an auxiliary power station), places each capacity input beneath its matching fuel selector, and offers both tank and battery capacity for hybrids and plug-in hybrids. **Run the database migration on upgrade**: it adds `secondary_tank_capacity` and `secondary_battery_capacity` to vehicles.
 
+## [0.59.1] - 2026-12-28
+
+### Security
+
+- Fixed server-side request forgery (SSRF) in HTTP notifications. Connections use verified destination addresses on every request and redirect. Only admins can send ntfy or Gotify notifications to private network addresses. Gotify requires HTTPS on shared CGNAT addresses. Reported by @ucsurf.
+- Fixed an open redirect after password and single sign-on logins. Invalid or external return addresses now lead to the user's configured start page. Reported by @dutchteaa.
+
 ## [0.59.0] - 2026-12-24
 
 ### Security
