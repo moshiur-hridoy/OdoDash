@@ -130,6 +130,7 @@ class TestV1Vehicles:
     ):
         sample_vehicle.tank_capacity = 50.0
         sample_vehicle.secondary_tank_capacity = 20.0
+        sample_vehicle.battery_capacity = 14.4
         _db_ext.session.commit()
 
         bad = client.patch(
@@ -156,6 +157,8 @@ class TestV1Vehicles:
         assert data['tank_capacity'] == pytest.approx(55.5)
         assert data['secondary_tank_capacity'] == pytest.approx(20.0)
         assert data['battery_capacity'] is None
+        _db_ext.session.expire_all()
+        assert sample_vehicle.battery_capacity is None
 
     def test_create_vehicle_missing_name(self, client, api_headers):
         resp = client.post(

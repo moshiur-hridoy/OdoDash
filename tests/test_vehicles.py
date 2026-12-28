@@ -1060,7 +1060,7 @@ class TestVehicleCapacities:
     def test_electric_twice_saves_both_batteries_and_clears_tanks(self, app, auth_client, sample_vehicle, test_user):
         from datetime import datetime
         from flask import render_template
-        from app.models import AppSettings
+        from app.models import AppSettings, capacity_fields_for
 
         sample_vehicle.tank_capacity = 50.0
         sample_vehicle.secondary_tank_capacity = 18.0
@@ -1099,7 +1099,9 @@ class TestVehicleCapacities:
                 stats={'total_fuel_cost': 0, 'total_expense_cost': 0, 'total_cost': 0,
                        'total_distance': 0, 'avg_consumption': None,
                        'fuel_logs_count': 0, 'expenses_count': 0},
-                user=test_user, branding=AppSettings.get_all_branding(),
+                user=test_user,
+                capacity_fields=capacity_fields_for(sample_vehicle.fuel_type, sample_vehicle.secondary_fuel_type),
+                branding=AppSettings.get_all_branding(),
                 include_receipts=False, receipts=[], receipts_omitted=[],
                 generated_at=datetime(2024, 3, 1, 12, 0),
             )
@@ -1112,7 +1114,7 @@ class TestVehicleCapacities:
     ):
         from datetime import datetime
         from flask import render_template
-        from app.models import AppSettings
+        from app.models import AppSettings, capacity_fields_for, volume_unit_label
 
         test_user.volume_unit = 'us_gal'
         sample_vehicle.secondary_fuel_type = 'adblue'
@@ -1135,13 +1137,16 @@ class TestVehicleCapacities:
                 stats={'total_fuel_cost': 0, 'total_expense_cost': 0, 'total_cost': 0,
                        'total_distance': 0, 'avg_consumption': None,
                        'fuel_logs_count': 0, 'expenses_count': 0},
-                user=test_user, branding=AppSettings.get_all_branding(),
+                user=test_user,
+                volume_unit_label=volume_unit_label(test_user.volume_unit),
+                capacity_fields=capacity_fields_for(sample_vehicle.fuel_type, sample_vehicle.secondary_fuel_type),
+                branding=AppSettings.get_all_branding(),
                 include_receipts=False, receipts=[], receipts_omitted=[],
                 generated_at=datetime(2024, 3, 1, 12, 0),
             )
-        assert '10.0 us_gal' in pdf_html
+        assert '10.0 US gal' in pdf_html
         assert 'Secondary Tank Capacity' in pdf_html
-        assert '4.0 us_gal' in pdf_html
+        assert '4.0 US gal' in pdf_html
 
     def test_edit_form_uses_step_any_and_disables_hidden_inputs(
         self, auth_client, test_user, sample_vehicle
