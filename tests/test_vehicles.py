@@ -1119,7 +1119,7 @@ class TestVehicleCapacities:
         test_user.volume_unit = 'us_gal'
         sample_vehicle.secondary_fuel_type = 'adblue'
         sample_vehicle.tank_capacity = 37.8541  # 10 US gal in litres
-        sample_vehicle.secondary_tank_capacity = 15.14164  # 4 US gal in litres
+        sample_vehicle.secondary_tank_capacity = 0.1514164  # 0.04 US gal in litres
         sample_trip.start_fuel_level = 80.0
         sample_trip.end_fuel_level = 30.0
         db.session.commit()
@@ -1144,9 +1144,9 @@ class TestVehicleCapacities:
                 include_receipts=False, receipts=[], receipts_omitted=[],
                 generated_at=datetime(2024, 3, 1, 12, 0),
             )
-        assert '10.0 US gal' in pdf_html
+        assert '10 US gal' in pdf_html
         assert 'Secondary Tank Capacity' in pdf_html
-        assert '4.0 US gal' in pdf_html
+        assert '0.04 US gal' in pdf_html
 
     def test_edit_form_uses_step_any_and_disables_hidden_inputs(
         self, auth_client, test_user, sample_vehicle

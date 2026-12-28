@@ -293,14 +293,14 @@
         {% set tank_cap = vehicle.get_tank_capacity(user.volume_unit) %}
         <tr>
             <td>Tank Capacity</td>
-            <td>{{ "%.1f"|format(tank_cap) if user.volume_unit != 'L' else ('%g'|format(tank_cap|round(2))) }} {{ volume_unit_label }}</td>
+            <td>{{ '%g'|format(tank_cap|round(2)) }} {{ volume_unit_label }}</td>
         </tr>
         {% endif %}
         {% if vehicle.secondary_tank_capacity and capacity_fields.secondary_tank %}
         {% set sec_tank_cap = vehicle.get_secondary_tank_capacity(user.volume_unit) %}
         <tr>
             <td>Secondary Tank Capacity</td>
-            <td>{{ "%.1f"|format(sec_tank_cap) if user.volume_unit != 'L' else ('%g'|format(sec_tank_cap|round(2))) }} {{ volume_unit_label }}</td>
+            <td>{{ '%g'|format(sec_tank_cap|round(2)) }} {{ volume_unit_label }}</td>
         </tr>
         {% endif %}
         {% if vehicle.battery_capacity and vehicle.is_electric() %}
