@@ -900,6 +900,8 @@ def report(vehicle_id):
         part_type_labels=dict(PART_TYPES),
         stats=stats,
         user=current_user,
+        volume_unit_label=volume_unit_label(current_user.volume_unit),
+        capacity_fields=capacity_fields_for(vehicle.fuel_type, vehicle.secondary_fuel_type),
         branding=branding,
         include_receipts=include_receipts,
         receipts=receipts,
