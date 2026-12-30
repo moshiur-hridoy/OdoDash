@@ -531,7 +531,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Tag chips: pressing one adds its tag to the box or takes it out, and each
 // chip shows whether the box holds its tag. Names match as they do on the
-// server (tag_key in app/services/tags.py): case and extra spaces are ignored.
+// server (parse_tag_names and tag_key in app/services/tags.py): case and extra
+// spaces are ignored. Python counts U+001C to U+001F and U+0085 as spaces but
+// not U+FEFF; the browser's \s is the other way round.
 // Going through upper case turns letters such as "ß" into the "ss" they equal;
 // the dotless "ı" stays as it is, since its upper case is that of "i".
 (function () {
@@ -539,9 +541,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!field) return;
     const input = field.querySelector('input[name="tags"]');
     const chips = field.querySelectorAll('[data-tag]');
-    const names = () => input.value.split(',').map(s => s.trim()).filter(Boolean);
+    const clean = name => name.replace(/\0/g, '').normalize('NFC')
+        .replace(/(?:(?!\uFEFF)[\s\x1C-\x1F\x85])+/g, ' ').replace(/^ | $/g, '');
+    const names = () => input.value.split(',').map(clean).filter(Boolean);
     const fold = letter => letter === 'ı' ? letter : letter.toLowerCase().toUpperCase().toLowerCase();
-    const key = name => Array.from(name.normalize('NFC').replace(/\s+/g, ' ').trim(), fold).join('').normalize('NFC');
+    const key = name => Array.from(clean(name), fold).join('').normalize('NFC');
     const sync = () => {
         const held = names().map(key);
         chips.forEach(chip => chip.setAttribute('aria-pressed',
