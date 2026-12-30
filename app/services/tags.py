@@ -67,9 +67,15 @@ def parse_tag_names(value, strict=True):
             name = name[:Tag.MAX_NAME_LENGTH].strip()
         if name:
             names.setdefault(tag_key(name), name)
-    if len(names) > MAX_TAGS_PER_RECORD and strict:
-        raise TagError(_('A record can have up to %(count)s tags.', count=MAX_TAGS_PER_RECORD))
+    if strict:
+        check_tag_count(names)
     return list(names.values())[:MAX_TAGS_PER_RECORD]
+
+
+def check_tag_count(tags):
+    """Raise :class:`TagError` if ``tags`` are more than one record can have."""
+    if len(tags) > MAX_TAGS_PER_RECORD:
+        raise TagError(_('A record can have up to %(count)s tags.', count=MAX_TAGS_PER_RECORD))
 
 
 def tags_for(names):

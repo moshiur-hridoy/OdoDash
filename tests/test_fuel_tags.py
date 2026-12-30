@@ -327,3 +327,142 @@ def test_migration_matches_the_models_and_can_be_repeated(monkeypatch):
                     == {(i.name, bool(i.unique)) for i in table.indexes})
         migration.downgrade()
         assert sa.inspect(connection).get_table_names() == ['fuel_logs']
+
+
+def _rows(client, query):
+    """The list below the filters, whose menus name every station and tag."""
+    page = client.get(f'/fuel/?{query}').data.decode()
+    return page.split('id="filter-tag"', 1)[1].split('</form>', 1)[1]
+
+
+class TestFilter:
+    @pytest.fixture
+    def logs(self, test_user, sample_vehicle):
+        return (_log(sample_vehicle, test_user, tags=['Été', 'Work'], station='Beach Fuel', total_cost=10.0),
+                _log(sample_vehicle, test_user, tags=['Work'], station='Office Fuel', total_cost=20.0,
+                     odometer=10500.0),
+                _log(sample_vehicle, test_user, station='Plain Fuel', total_cost=40.0, odometer=11000.0,
+                     date=date(2023, 3, 1)))
+
+    @pytest.mark.parametrize('query, shown, total', [
+        ('tag=Work', {'Beach Fuel', 'Office Fuel'}, '30.00'),
+        ('tag=%20work', {'Beach Fuel', 'Office Fuel'}, '30.00'),
+        ('tag=ÉTÉ', {'Beach Fuel'}, '10.00'),
+        ('tag=__untagged__', {'Plain Fuel'}, '40.00'),
+        ('tag=Work&station=Office+Fuel', {'Office Fuel'}, '20.00'),
+        ('tag=Work&year=2023', set(), None),
+        ('tag=Unknown', set(), None),
+    ])
+    def test_rows_and_total(self, auth_client, logs, query, shown, total):
+        rows = _rows(auth_client, query)
+        assert {name for name in ('Beach Fuel', 'Office Fuel', 'Plain Fuel') if name in rows} == shown
+        if total:
+            assert f'<dd>{total}<span>' in rows
+
+    @pytest.mark.parametrize('query, picked', [
+        ('tag=work', 'Work'), ('tag=__untagged__', '__untagged__'), ('tag=Unknown', 'Unknown'), ('', None)])
+    def test_the_menu_shows_what_is_filtered(self, auth_client, logs, query, picked):
+        menu = auth_client.get(f'/fuel/?{query}').data.decode().split('id="filter-tag"')[1].split('</select>')[0]
+        chosen = [part.split('"')[0] for part in menu.split('value="')[1:] if ' selected>' in part.split('</option>')[0]]
+        assert chosen == ([picked] if picked else [])
+
+    def test_no_menu_without_tags(self, auth_client, test_user, sample_vehicle):
+        _log(sample_vehicle, test_user)
+        assert 'id="filter-tag"' not in auth_client.get('/fuel/').data.decode()
+
+    def test_other_peoples_tags_are_neither_listed_nor_found(self, auth_client, logs):
+        other = _other_user()
+        _log(_vehicle_of(other), other, tags=['Secret Clinic', 'Work'], station='Hidden Fuel')
+        assert 'Secret Clinic' not in auth_client.get('/fuel/').data.decode()
+        assert 'Hidden Fuel' not in _rows(auth_client, 'tag=Work')
+
+    def test_the_filter_follows_the_pager_and_the_bulk_form(self, auth_client, logs, monkeypatch):
+        monkeypatch.setattr('app.routes.fuel.FUEL_LOGS_PER_PAGE', 1)
+        page = auth_client.get('/fuel/?tag=Work').data.decode()
+        assert 'page=2&amp;tag=Work' in page or 'tag=Work&amp;page=2' in page
+        assert '<input type="hidden" name="tag" value="Work">' in page
+
+
+class TestBulkTags:
+    def _apply(self, client, logs, **data):
+        data.setdefault('ids', ','.join(str(log.id) for log in logs))
+        return client.post('/fuel/bulk/apply', data={'action': 'edit', **data})
+
+    def test_add_keeps_other_tags(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Business'])
+        b = _log(sample_vehicle, test_user, odometer=10500.0)
+        assert self._apply(auth_client, [a, b], add_tag='Vacation, Yosemite').status_code == 302
+        assert _tags_of(a.id) == ['Business', 'Vacation', 'Yosemite']
+        assert _tags_of(b.id) == ['Vacation', 'Yosemite']
+
+    def test_remove_leaves_the_rest(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Business', 'Vacation'])
+        self._apply(auth_client, [a], remove_tag='Vacation')
+        assert _tags_of(a.id) == ['Business']
+
+    def test_swap_one_tag_for_another(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        self._apply(auth_client, [a], add_tag='Holiday', remove_tag='Vacation')
+        assert _tags_of(a.id) == ['Holiday']
+
+    def test_counts_only_logs_that_changed(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        b = _log(sample_vehicle, test_user, odometer=10500.0)
+        self._apply(auth_client, [a, b], add_tag='vacation')
+        assert 'Fuel logs updated: 1' in auth_client.get('/fuel/').data.decode()
+
+    def test_all_matching_respects_the_tag_filter(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        b = _log(sample_vehicle, test_user, odometer=10500.0)
+        self._apply(auth_client, [], all_matching='1', tag='__untagged__', add_tag='Personal')
+        assert (_tags_of(a.id), _tags_of(b.id)) == (['Vacation'], ['Personal'])
+
+    @pytest.mark.parametrize('data', [{'add_tag': 'Work'}, {'remove_tag': 'Vacation'}])
+    def test_the_result_is_not_hidden_by_the_tag_filter(
+            self, auth_client, test_user, sample_vehicle, data):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        resp = self._apply(auth_client, [a], next='/fuel/?tag=Vacation&year=2024', **data)
+        assert resp.headers['Location'].endswith('/fuel/?year=2024')
+
+    @pytest.mark.parametrize('typed', ['x' * (Tag.MAX_NAME_LENGTH + 1), 'one more'])
+    def test_what_does_not_fit_is_refused_and_changes_nothing(
+            self, auth_client, test_user, sample_vehicle, typed):
+        full = [f't{i:02}' for i in range(MAX_TAGS_PER_RECORD)]
+        a = _log(sample_vehicle, test_user, odometer=10500.0)
+        b = _log(sample_vehicle, test_user, tags=full)
+        resp = self._apply(auth_client, [a, b], add_tag=typed, station='Shell')
+        assert resp.status_code == 422
+        assert 'role="alert"' in resp.data.decode()
+        assert _tags_of(a.id) == [] and _tags_of(b.id) == full
+        assert db.session.get(FuelLog, a.id).station is None
+        assert Tag.query.count() == MAX_TAGS_PER_RECORD
+
+    def test_blank_tag_is_not_a_change(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        assert self._apply(auth_client, [a], add_tag=' , ').status_code == 422
+        assert _tags_of(a.id) == ['Vacation']
+
+    def test_setting_only_a_no_is_still_a_change(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, is_full_tank=True)
+        assert self._apply(auth_client, [a], is_full_tank='no').status_code == 302
+        db.session.expire_all()
+        assert db.session.get(FuelLog, a.id).is_full_tank is False
+
+    def test_review_offers_known_tags(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user, tags=['Vacation'])
+        _log(sample_vehicle, test_user, tags=['Work'], odometer=10500.0)
+        other = _other_user()
+        _log(_vehicle_of(other), other, tags=['Secret Clinic'])
+        page = auth_client.post('/fuel/bulk', data={'action': 'edit', 'ids': str(a.id)}).data.decode()
+        assert '<option value="Work">' in page.split('id="bulk-add_tag-list"')[1].split('</datalist>')[0]
+        remove = page.split('id="bulk-remove_tag"')[1].split('</select>')[0]
+        assert 'Vacation' in remove and 'Work' not in remove
+        assert 'Secret Clinic' not in page
+
+    def test_a_viewer_cannot_tag_in_bulk(self, app, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user)
+        viewer = _other_user(role='viewer')
+        sample_vehicle.shared_users.append(viewer)
+        db.session.commit()
+        self._apply(_login(app, viewer), [a], add_tag='Mine')
+        assert _tags_of(a.id) == []
