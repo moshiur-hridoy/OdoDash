@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import re
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -167,6 +168,17 @@ class TestFuelForm:
         page = resp.data.decode()
         assert 'id="tags-error"' in page and 'value="Shell"' in page
         assert FuelLog.query.count() == 1
+        assert _tags_of(log.id) == ['Vacation']
+
+    @pytest.mark.parametrize('sent, shown', [({}, 'Vacation'), ({'tags': ''}, ''), ({'tags': 'New'}, 'New')])
+    def test_refused_edit_shows_the_tags_sent_or_else_the_saved_ones(
+            self, auth_client, test_user, sample_vehicle, sent, shown):
+        log = _log(sample_vehicle, test_user, ['Vacation'])
+        resp = auth_client.post(f'/fuel/{log.id}/edit',
+                                data=_form(sample_vehicle, odometer='-5', **sent))
+        assert resp.status_code == 422
+        box = re.search(r'<input type="text" name="tags"[^>]*?value="([^"]*)"', resp.get_data(as_text=True))
+        assert box.group(1) == shown
         assert _tags_of(log.id) == ['Vacation']
 
     def test_edit_form_shows_tags_and_suggestions(self, auth_client, test_user, sample_vehicle):

@@ -192,8 +192,9 @@ data-bi-fuel="{{ 'true' if vehicle.declares_second_fuel() else 'false' }}"
         </label>
 
         {#- Tags are typed comma-separated; the chips below toggle a known tag in
-            or out of the box, so a tag is spelt the same way every time. -#}
-        {%- set tag_text = posted.get('tags', '') if posted else (log.tag_names|join(', ') if log else '') -%}
+            or out of the box, so a tag is spelt the same way every time. A save sent
+            without the field keeps the tags, so if refused it shows the saved ones. -#}
+        {%- set tag_text = posted.get('tags') if posted and 'tags' in posted else (log.tag_names|join(', ') if log else '') -%}
         <div class="ds-field" data-tag-field>
             <label class="ds-field__label" for="tags">{{ _('Tags') }}</label>
             <input type="text" name="tags" id="tags" class="ds-control" autocomplete="off"
