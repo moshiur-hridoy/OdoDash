@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Tags on fuel logs, to record what a fill-up was for: Vacation, Business, Yosemite 2026, or any name you choose, several per fill-up (#88). Type them comma-separated on the fuel form or tap one already used on your vehicles; the fuel list shows them beside each fill-up. On a shared vehicle everyone sees the same tags, and anyone who can edit the fill-up can change them. Full backups include tags, and a restore brings them back. New tables `tags` and `fuel_log_tags`; `tags` is not fuel-specific, so other records can be tagged later.
+
 ### Fixed
 
 - Annual Mileage uses odometer readings from fuel logs, trips, charging sessions, and expenses through today (#94).

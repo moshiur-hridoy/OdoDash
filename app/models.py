@@ -89,6 +89,13 @@ vehicle_users = db.Table('vehicle_users',
     db.Column('vehicle_id', db.Integer, db.ForeignKey('vehicles.id'), primary_key=True)
 )
 
+# Which tags each fuel log carries. Other record types can get their own join
+# table against the same ``tags`` table later (#65, #88).
+fuel_log_tags = db.Table('fuel_log_tags',
+    db.Column('fuel_log_id', db.Integer, db.ForeignKey('fuel_logs.id', ondelete='CASCADE'), primary_key=True),
+    db.Column('tag_id', db.Integer, db.ForeignKey('tags.id', ondelete='CASCADE'), primary_key=True, index=True),
+)
+
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -1296,6 +1303,14 @@ class FuelLog(db.Model):
     # Relationships
     attachments = db.relationship('Attachment', backref='fuel_log', lazy='dynamic',
                                   cascade='all, delete-orphan')
+    # What the fill-up was for (vacation, business, ...). Loaded for a whole
+    # list of logs in one extra query rather than one per row.
+    tags = db.relationship('Tag', secondary=fuel_log_tags, lazy='selectin',
+                           order_by='Tag.name_key')
+
+    @property
+    def tag_names(self):
+        return [tag.name for tag in self.tags]
 
     @property
     def effective_fuel_type(self):
@@ -1439,6 +1454,28 @@ class FuelLog(db.Model):
             'consumption': round(consumption, 2) if consumption else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
+
+
+class Tag(db.Model):
+    """A label on records, such as "Vacation" or "Business".
+
+    A tag describes the record, not whoever added it, so it has no owner:
+    everyone who can see a fuel log sees the same tags on it. Names are matched
+    ignoring case through ``name_key``; the spelling first used is kept.
+    Create and look up tags through app/services/tags.py.
+    """
+    __tablename__ = 'tags'
+
+    MAX_NAME_LENGTH = 50
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(MAX_NAME_LENGTH), nullable=False)
+    # Longer than the name: ignoring case can turn one letter into several.
+    name_key = db.Column(db.String(200), nullable=False, unique=True, index=True)
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    def __repr__(self):
+        return f'<Tag {self.name!r}>'
 
 
 class Expense(db.Model):

@@ -26,6 +26,7 @@ from datetime import datetime, date, time
 from werkzeug.utils import secure_filename
 
 from app import db
+from app.services.tags import parse_tag_names, tags_for
 from app.services.uploads import extension_of, upload_references
 from app.models import (
     Vehicle, FuelLog, Expense, Trip, ChargingSession, Reminder,
@@ -716,6 +717,10 @@ def _restore_child_records(section, records, vehicle, user, files, fitment_count
         row = section.model(vehicle_id=vehicle.id, **values)
         if hasattr(section.model, 'user_id'):
             row.user_id = user.id
+        if section.name == 'fuel_logs':
+            # Absent from a backup made before tags existed. Tags the form
+            # would refuse are cut down to fit rather than losing the log.
+            row.tags = tags_for(parse_tag_names(record.get('tags'), strict=False))
         db.session.add(row)
         seen.add(key)
         added += 1

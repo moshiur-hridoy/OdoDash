@@ -190,6 +190,24 @@ data-bi-fuel="{{ 'true' if vehicle.declares_second_fuel() else 'false' }}"
                    {% if posted %}{% if posted.get('is_full_tank') %}checked{% endif %}{% elif log and log.is_full_tank %}checked{% elif not log %}checked{% endif %}>
             <span>{{ _('Full tank fill-up') }}</span>
         </label>
+
+        {#- Tags are typed comma-separated; the chips below toggle a known tag in
+            or out of the box, so a tag is spelt the same way every time. -#}
+        {%- set tag_text = posted.get('tags', '') if posted else (log.tag_names|join(', ') if log else '') -%}
+        <div class="ds-field" data-tag-field>
+            <label class="ds-field__label" for="tags">{{ _('Tags') }}</label>
+            <input type="text" name="tags" id="tags" class="ds-control" autocomplete="off"
+                   value="{{ tag_text }}" placeholder="{{ _('e.g. Vacation, Business') }}"{{ invalid('tags') }}>
+            {{ error_for('tags') }}
+            {% if tag_suggestions %}
+            <div class="ds-tag-chips" role="group" aria-label="{{ _('Tags') }}">
+                {% for name in tag_suggestions %}
+                <button type="button" class="ds-tag-chip" data-tag="{{ name }}" aria-pressed="false">{{ name }}</button>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <p class="form-hint">{{ _('What the fill-up was for. Separate tags with commas.') }}</p>
+        </div>
     </section>
 
     {# ---- Optional extras ---- #}
@@ -510,5 +528,29 @@ document.addEventListener('DOMContentLoaded', function() {
     const stationChoice = document.getElementById('station_choice');
     if (stationChoice) stationChoice.addEventListener('change', chooseStation);
 });
+
+// Tag chips: pressing one adds its tag to the box or takes it out, and each
+// chip shows whether the box holds its tag. Names match ignoring case.
+(function () {
+    const field = document.querySelector('[data-tag-field]');
+    if (!field) return;
+    const input = field.querySelector('input[name="tags"]');
+    const chips = field.querySelectorAll('[data-tag]');
+    const names = () => input.value.split(',').map(s => s.trim()).filter(Boolean);
+    const sync = () => {
+        const held = names().map(n => n.toLowerCase());
+        chips.forEach(chip => chip.setAttribute('aria-pressed',
+            held.includes(chip.dataset.tag.toLowerCase()) ? 'true' : 'false'));
+    };
+    chips.forEach(chip => chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag;
+        const current = names();
+        const kept = current.filter(n => n.toLowerCase() !== tag.toLowerCase());
+        input.value = (kept.length === current.length ? current.concat(tag) : kept).join(', ');
+        sync();
+    }));
+    input.addEventListener('input', sync);
+    sync();
+})();
 </script>
 {% endblock %}
