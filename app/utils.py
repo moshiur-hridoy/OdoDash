@@ -18,6 +18,21 @@ def parse_starting_odometer(value):
     return number
 
 
+def parse_capacity(value, label='Capacity'):
+    """Parse an optional capacity into a nonnegative finite float or ``None``."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    if isinstance(value, (list, dict)):
+        raise ValueError(f'{label} must be a nonnegative finite number.')
+    try:
+        number = parse_decimal(value)
+    except OverflowError as exc:
+        raise ValueError(f'{label} must be a nonnegative finite number.') from exc
+    if number is None or not math.isfinite(number) or number < 0:
+        raise ValueError(f'{label} must be a nonnegative finite number.')
+    return number
+
+
 def parse_decimal(value, default=None):
     """Parse a user-entered number into a float, tolerating locale variations.
 

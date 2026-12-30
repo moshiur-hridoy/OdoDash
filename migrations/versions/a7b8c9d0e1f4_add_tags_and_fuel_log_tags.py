@@ -6,14 +6,14 @@ owner: everyone who can see a fuel log sees the same tags on it. The ``tags``
 table is generic so other record types can be tagged later.
 
 Revision ID: a7b8c9d0e1f4
-Revises: d5e6f7a8b9c1
+Revises: f9a0b1c2d3e4
 Create Date: 2026-12-29
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = 'a7b8c9d0e1f4'
-down_revision = 'd5e6f7a8b9c1'
+down_revision = 'f9a0b1c2d3e4'
 branch_labels = None
 depends_on = None
 
