@@ -283,6 +283,44 @@ class TestDistanceFromEverySource:
         assert ev.get_distance_between(datetime(2026, 12, 1), datetime(2027, 1, 1)) == 0
 
 
+class TestAnnualMileage:
+    def test_uses_readings_from_every_source_and_ignores_future_readings(self, test_user, sample_vehicle):
+        today = date.today()
+        start = today - timedelta(days=60)
+        sample_vehicle.annual_mileage_limit = 10000
+        sample_vehicle.annual_mileage_start_date = start
+        vehicle_id = sample_vehicle.id
+        user_id = test_user.id
+        db.session.add_all([
+            Expense(vehicle_id=vehicle_id, user_id=user_id, date=start - timedelta(days=8),
+                    category='maintenance', description='Service', cost=90, odometer=246190),
+            FuelLog(vehicle_id=vehicle_id, user_id=user_id, date=start + timedelta(days=20),
+                    odometer=248007, volume=40, is_full_tank=True),
+            Trip(vehicle_id=vehicle_id, user_id=user_id, date=start + timedelta(days=30),
+                 start_odometer=248200, end_odometer=249100, purpose='personal'),
+            ChargingSession(vehicle_id=vehicle_id, user_id=user_id, date=today,
+                            odometer=249430, kwh_added=20),
+            FuelLog(vehicle_id=vehicle_id, user_id=user_id, date=today + timedelta(days=7),
+                    odometer=252000, volume=40, is_full_tank=True),
+        ])
+        db.session.commit()
+
+        stats = sample_vehicle.get_annual_mileage_stats()
+        assert stats['driven'] == 3240
+        assert stats['remaining'] == 6760
+
+    def test_uses_both_trip_readings_without_a_baseline_or_fuel_logs(self, test_user, sample_vehicle):
+        start = date.today() - timedelta(days=60)
+        sample_vehicle.fuel_type = 'electric'
+        sample_vehicle.annual_mileage_limit = 10000
+        sample_vehicle.annual_mileage_start_date = start
+        db.session.add(Trip(vehicle_id=sample_vehicle.id, user_id=test_user.id, date=start,
+                            start_odometer=10000, end_odometer=10400, purpose='personal'))
+        db.session.commit()
+
+        assert sample_vehicle.get_annual_mileage_stats()['driven'] == 400
+
+
 class TestLastOdometerSources:
     """#286 — an odometer recorded against a maintenance expense counts too."""
 
