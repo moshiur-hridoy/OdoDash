@@ -1103,9 +1103,7 @@ class Vehicle(db.Model):
         if not self.annual_mileage_limit or not self.annual_mileage_start_date:
             return None
 
-        from datetime import date as date_type
-
-        today = date_type.today()
+        today = date.today()
         limit = self.annual_mileage_limit
         start = self.annual_mileage_start_date
 
@@ -1132,28 +1130,13 @@ class Vehicle(db.Model):
         days_elapsed = max(0, (today - period_start).days)
         days_remaining = max(0, (period_end - today).days)
 
-        # Baseline: last odometer reading before this period
-        baseline_log = (self.fuel_logs
-                        .filter(FuelLog.date < period_start)
-                        .order_by(FuelLog.date.desc(), FuelLog.odometer.desc())
-                        .first())
-        current_log = (self.fuel_logs
-                       .order_by(FuelLog.date.desc(), FuelLog.odometer.desc())
-                       .first())
-
-        if not current_log:
-            driven = 0.0
-        elif baseline_log:
-            driven = max(0.0, current_log.odometer - baseline_log.odometer)
-        else:
-            first_log = (self.fuel_logs
-                         .filter(FuelLog.date >= period_start)
-                         .order_by(FuelLog.date.asc(), FuelLog.odometer.asc())
-                         .first())
-            if first_log and current_log.id != first_log.id:
-                driven = max(0.0, current_log.odometer - first_log.odometer)
-            else:
-                driven = 0.0
+        readings = self.get_odometer_readings(end=today + timedelta(days=1))
+        before_period = [reading for day, reading in readings if day < period_start]
+        in_period = [reading for day, reading in readings if day >= period_start]
+        driven = 0.0
+        if in_period:
+            baseline = before_period[-1] if before_period else in_period[0]
+            driven = max(0.0, in_period[-1] - baseline)
 
         remaining = max(0.0, limit - driven)
         progress_pct = min(100.0, round(driven / limit * 100, 1)) if limit > 0 else 0.0

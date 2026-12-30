@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Fixed
+
+- Annual Mileage uses odometer readings from fuel logs, trips, charging sessions, and expenses through today (#94).
+
 ## [0.59.1] - 2026-12-28
 
 ### Security
