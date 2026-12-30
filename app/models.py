@@ -1542,6 +1542,7 @@ class FuelLog(db.Model):
             'is_missed': self.is_missed,
             'station': self.station,
             'notes': self.notes,
+            'tags': self.tag_names,
             'consumption': round(consumption, 2) if consumption else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }

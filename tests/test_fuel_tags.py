@@ -1,4 +1,5 @@
 """Tags on fuel logs: what a fill-up was for (vacation, business, ...) (#88)."""
+import csv
 import importlib.util
 import io
 import json
@@ -493,3 +494,99 @@ class TestBulkTags:
         db.session.commit()
         self._apply(_login(app, viewer), [a], add_tag='Mine')
         assert _tags_of(a.id) == []
+
+
+def _headers(user):
+    key = user.generate_api_key()
+    db.session.commit()
+    return {'X-API-Key': key}
+
+
+class TestApi:
+    def test_create_with_tags(self, client, api_headers, sample_vehicle):
+        resp = client.post(f'/api/v1/vehicles/{sample_vehicle.id}/fuel', headers=api_headers, json={
+            'date': '2024-03-01', 'odometer': 15000, 'tags': ['Vacation', ' business ', 'VACATION']})
+        assert resp.status_code == 201
+        assert resp.get_json()['tags'] == ['business', 'Vacation']
+        assert _tags_of(resp.get_json()['id']) == ['business', 'Vacation']
+
+    @pytest.mark.parametrize('body', [{}, {'tags': None}, {'tags': []}])
+    def test_create_without_tags(self, client, api_headers, sample_vehicle, body):
+        resp = client.post(f'/api/v1/vehicles/{sample_vehicle.id}/fuel', headers=api_headers,
+                           json={'date': '2024-03-01', 'odometer': 15000, **body})
+        assert resp.status_code == 201
+        assert resp.get_json()['tags'] == []
+
+    @pytest.mark.parametrize('body, expected', [
+        ({'notes': 'x'}, ['Vacation']),
+        ({'tags': ['Business']}, ['Business']),
+        ({'tags': []}, []),
+        ({'tags': None}, []),
+    ])
+    def test_update_replaces_tags_only_when_sent(
+            self, client, api_headers, test_user, sample_vehicle, body, expected):
+        log = _log(sample_vehicle, test_user, ['Vacation'])
+        resp = client.patch(f'/api/v1/fuel/{log.id}', headers=api_headers, json=body)
+        assert resp.status_code == 200
+        assert resp.get_json()['tags'] == expected
+        assert _tags_of(log.id) == expected
+
+    @pytest.mark.parametrize('tags', [
+        'Vacation', {'name': 'Vacation'}, 5, False, ['ok', 5], ['ok', None], ['x' * 51],
+        [f'tag {n}' for n in range(MAX_TAGS_PER_RECORD + 1)],
+    ])
+    def test_bad_tags_are_refused_and_change_nothing(
+            self, client, api_headers, test_user, sample_vehicle, tags):
+        log = _log(sample_vehicle, test_user, ['Vacation'], notes='before')
+        update = client.patch(f'/api/v1/fuel/{log.id}', headers=api_headers,
+                              json={'notes': 'after', 'tags': tags})
+        create = client.post(f'/api/v1/vehicles/{sample_vehicle.id}/fuel', headers=api_headers,
+                             json={'date': '2024-03-02', 'odometer': 15000, 'tags': tags})
+        for resp in (update, create):
+            assert resp.status_code == 400
+            assert resp.get_json()['code'] == 'validation_error'
+        assert _tags_of(log.id) == ['Vacation']
+        assert db.session.get(FuelLog, log.id).notes == 'before'
+        assert FuelLog.query.count() == 1
+        assert Tag.query.count() == 1
+
+    def test_list_and_get_include_tags(self, client, api_headers, test_user, sample_vehicle):
+        log = _log(sample_vehicle, test_user, ['Vacation'])
+        listed = client.get(f'/api/v1/vehicles/{sample_vehicle.id}/fuel', headers=api_headers)
+        assert listed.get_json()['fuel_logs'][0]['tags'] == ['Vacation']
+        assert client.get(f'/api/v1/fuel/{log.id}', headers=api_headers).get_json()['tags'] == ['Vacation']
+
+    def test_a_shared_vehicle_has_the_same_tags_for_everyone(self, client, test_user, sample_vehicle):
+        log = _log(sample_vehicle, test_user, ['Vacation'])
+        other = _other_user()
+        sample_vehicle.shared_users.append(other)
+        db.session.commit()
+        headers = _headers(other)
+        assert client.get(f'/api/v1/fuel/{log.id}', headers=headers).get_json()['tags'] == ['Vacation']
+        client.patch(f'/api/v1/fuel/{log.id}', headers=headers, json={'tags': ['Business']})
+        assert _tags_of(log.id) == ['Business']
+
+    def test_a_viewer_cannot_change_tags(self, client, test_user, sample_vehicle):
+        log = _log(sample_vehicle, test_user, ['Vacation'])
+        viewer = _other_user(role='viewer')
+        sample_vehicle.shared_users.append(viewer)
+        db.session.commit()
+        resp = client.patch(f'/api/v1/fuel/{log.id}', headers=_headers(viewer), json={'tags': []})
+        assert resp.status_code == 403
+        assert _tags_of(log.id) == ['Vacation']
+
+
+class TestExports:
+    def test_csv_has_a_tags_column_at_the_end(self, auth_client, test_user, sample_vehicle):
+        _log(sample_vehicle, test_user, ['Vacation', 'Business'])
+        _log(sample_vehicle, test_user, date=date(2024, 2, 1))
+        resp = auth_client.get('/api/export/csv')
+        with zipfile.ZipFile(io.BytesIO(resp.data)) as archive:
+            reader = csv.DictReader(io.StringIO(archive.read('fuel_logs.csv').decode()))
+            assert [row['tags'] for row in reader] == ['Business, Vacation', '']
+        assert reader.fieldnames[-1] == 'tags'
+
+    def test_json_lists_tags(self, auth_client, test_user, sample_vehicle):
+        _log(sample_vehicle, test_user, ['Vacation', 'Business'])
+        data = json.loads(auth_client.get('/api/export/json').data)
+        assert data['vehicles'][0]['fuel_logs'][0]['tags'] == ['Business', 'Vacation']
