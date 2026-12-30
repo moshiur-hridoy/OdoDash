@@ -124,6 +124,11 @@ class TestTagsFor:
         assert [t.name for t in tags_for(['Vacation'])] == ['VACATION']
         assert Tag.query.count() == 1
 
+    def test_new_names_are_added_in_a_fixed_order(self, app):
+        """Otherwise two saves of "b, a" and "a, b" can deadlock on PostgreSQL."""
+        assert [t.name for t in tags_for(['b', 'C', 'a'])] == ['b', 'C', 'a']
+        assert [t.name for t in Tag.query.order_by(Tag.id)] == ['a', 'b', 'C']
+
 
 class TestFuelForm:
     def test_new_log_saves_its_tags(self, auth_client, sample_vehicle):

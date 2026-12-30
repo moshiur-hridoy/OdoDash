@@ -530,22 +530,25 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Tag chips: pressing one adds its tag to the box or takes it out, and each
-// chip shows whether the box holds its tag. Names match ignoring case.
+// chip shows whether the box holds its tag. Names match as they do on the
+// server (tag_key in app/services/tags.py): case and extra spaces are ignored.
+// Upper case first turns letters such as "ß" into the "ss" they equal.
 (function () {
     const field = document.querySelector('[data-tag-field]');
     if (!field) return;
     const input = field.querySelector('input[name="tags"]');
     const chips = field.querySelectorAll('[data-tag]');
     const names = () => input.value.split(',').map(s => s.trim()).filter(Boolean);
+    const key = name => name.normalize('NFC').replace(/\s+/g, ' ').trim().toUpperCase().toLowerCase();
     const sync = () => {
-        const held = names().map(n => n.toLowerCase());
+        const held = names().map(key);
         chips.forEach(chip => chip.setAttribute('aria-pressed',
-            held.includes(chip.dataset.tag.toLowerCase()) ? 'true' : 'false'));
+            held.includes(key(chip.dataset.tag)) ? 'true' : 'false'));
     };
     chips.forEach(chip => chip.addEventListener('click', () => {
         const tag = chip.dataset.tag;
         const current = names();
-        const kept = current.filter(n => n.toLowerCase() !== tag.toLowerCase());
+        const kept = current.filter(n => key(n) !== key(tag));
         input.value = (kept.length === current.length ? current.concat(tag) : kept).join(', ');
         sync();
     }));

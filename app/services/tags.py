@@ -82,7 +82,9 @@ def tags_for(names):
     if not wanted:
         return []
     found = _tags_by_key(wanted)
-    missing = [{'name': name, 'name_key': key} for key, name in wanted.items() if key not in found]
+    # In a fixed order, so two saves adding the same names in a different order
+    # cannot each hold one and wait for the other (a deadlock on PostgreSQL).
+    missing = [{'name': wanted[key], 'name_key': key} for key in sorted(wanted) if key not in found]
     if missing:
         # Someone else may be adding the same name at this moment. Skipping
         # the conflict lets both saves go through and share the one tag.
