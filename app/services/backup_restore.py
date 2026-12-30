@@ -140,6 +140,15 @@ def _parse_starting_odometer(value):
         raise BackupError('Starting odometer must be a nonnegative finite number.') from exc
 
 
+def _parse_capacity(value):
+    """Reject invalid backup capacities instead of restoring negative or non-finite values."""
+    from app.utils import parse_capacity
+    try:
+        return parse_capacity(value)
+    except ValueError as exc:
+        raise BackupError('Capacity must be a nonnegative finite number.') from exc
+
+
 
 def _parse_int(value):
     if value in (None, ''):
@@ -163,6 +172,7 @@ PARSERS = {
     'time': _parse_time,
     'bool': _parse_bool,
     'float': _parse_float,
+    'capacity': _parse_capacity,
     'starting_odometer': _parse_starting_odometer,
     'int': _parse_int,
     'str': _parse_str,
@@ -217,8 +227,10 @@ VEHICLE_SECTION = Section(
         'year': 'int', 'purchase_date': 'date', 'registration': 'str', 'vin': 'str',
         'tracking_unit': 'str', 'odometer_unit': 'str', 'fuel_type': 'str',
         'secondary_fuel_type': 'str', 'tank_capacity': 'float',
+        'secondary_tank_capacity': 'capacity',
         'starting_odometer': 'starting_odometer',
-        'battery_capacity': 'float', 'is_active': 'bool', 'notes': 'str',
+        'battery_capacity': 'float', 'secondary_battery_capacity': 'capacity',
+        'is_active': 'bool', 'notes': 'str',
         'image_filename': 'str', 'mot_status': 'str', 'mot_expiry': 'date',
         'tax_status': 'str', 'tax_due': 'date', 'created_at': 'datetime',
     },
