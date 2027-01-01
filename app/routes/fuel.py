@@ -34,8 +34,9 @@ bp = Blueprint('fuel', __name__, url_prefix='/fuel')
 MAX_UNIT_PRICE = 1_000_000
 MAX_AMOUNT = 1_000_000_000  # total cost / sales tax
 FUEL_LOGS_PER_PAGE = 50
-# The Tag filter's choice for logs with no tag at all.
-UNTAGGED = '__untagged__'
+# The Tag filter's choice for logs with no tag at all. The comma keeps it apart
+# from every real tag: parse_tag_names never leaves one in a name.
+UNTAGGED = ',untagged'
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf'}
 

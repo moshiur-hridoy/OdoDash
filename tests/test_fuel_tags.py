@@ -6,6 +6,7 @@ import re
 import zipfile
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 import sqlalchemy as sa
@@ -15,6 +16,7 @@ from flask import g
 
 from app import db
 from app.models import FuelLog, Tag, User, Vehicle, fuel_log_tags
+from app.routes.fuel import UNTAGGED
 from app.services import tags as tag_service
 from app.services.backup_export import build_full_backup
 from app.services.tags import (
@@ -348,7 +350,7 @@ class TestFilter:
         ('tag=Work', {'Beach Fuel', 'Office Fuel'}, '30.00'),
         ('tag=%20work', {'Beach Fuel', 'Office Fuel'}, '30.00'),
         ('tag=ÉTÉ', {'Beach Fuel'}, '10.00'),
-        ('tag=__untagged__', {'Plain Fuel'}, '40.00'),
+        (f'tag={UNTAGGED}', {'Plain Fuel'}, '40.00'),
         ('tag=Work&station=Office+Fuel', {'Office Fuel'}, '20.00'),
         ('tag=Work&year=2023', set(), None),
         ('tag=Unknown', set(), None),
@@ -360,11 +362,22 @@ class TestFilter:
             assert f'<dd>{total}<span>' in rows
 
     @pytest.mark.parametrize('query, picked', [
-        ('tag=work', 'Work'), ('tag=__untagged__', '__untagged__'), ('tag=Unknown', 'Unknown'), ('', None)])
+        ('tag=work', 'Work'), (f'tag={UNTAGGED}', UNTAGGED), ('tag=Unknown', 'Unknown'), ('', None)])
     def test_the_menu_shows_what_is_filtered(self, auth_client, logs, query, picked):
         menu = auth_client.get(f'/fuel/?{query}').data.decode().split('id="filter-tag"')[1].split('</select>')[0]
         chosen = [part.split('"')[0] for part in menu.split('value="')[1:] if ' selected>' in part.split('</option>')[0]]
         assert chosen == ([picked] if picked else [])
+
+    @pytest.mark.parametrize('name', ['__untagged__', UNTAGGED, 'No tags'])
+    def test_a_tag_by_any_name_is_apart_from_no_tags(self, auth_client, logs, sample_vehicle, name):
+        auth_client.post('/fuel/new', data=_form(
+            sample_vehicle, odometer='12000', station='Odd Fuel', tags=name))
+        saved = FuelLog.query.filter_by(station='Odd Fuel').one().tag_names
+        assert saved and UNTAGGED not in saved
+        odd = [_rows(auth_client, urlencode({'tag': tag})) for tag in saved]
+        assert all('Odd Fuel' in rows and 'Plain Fuel' not in rows for rows in odd)
+        untagged = _rows(auth_client, urlencode({'tag': UNTAGGED}))
+        assert 'Plain Fuel' in untagged and 'Odd Fuel' not in untagged
 
     def test_no_menu_without_tags(self, auth_client, test_user, sample_vehicle):
         _log(sample_vehicle, test_user)
@@ -414,7 +427,7 @@ class TestBulkTags:
     def test_all_matching_respects_the_tag_filter(self, auth_client, test_user, sample_vehicle):
         a = _log(sample_vehicle, test_user, tags=['Vacation'])
         b = _log(sample_vehicle, test_user, odometer=10500.0)
-        self._apply(auth_client, [], all_matching='1', tag='__untagged__', add_tag='Personal')
+        self._apply(auth_client, [], all_matching='1', tag=UNTAGGED, add_tag='Personal')
         assert (_tags_of(a.id), _tags_of(b.id)) == (['Vacation'], ['Personal'])
 
     @pytest.mark.parametrize('data', [{'add_tag': 'Work'}, {'remove_tag': 'Vacation'}])
