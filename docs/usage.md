@@ -38,6 +38,11 @@ Track every fill-up with:
 
 Saving a fuel log returns you to the fuel log list, unless you started from a vehicle page, in which case you go back to that vehicle. Deleting one does the same: from the fuel log list you stay on the list, from a vehicle page you return to that vehicle. Notes behave the same way.
 
+#### Log an AdBlue refill
+
+1. Edit your diesel vehicle. Keep **Fuel Type** set to **Diesel**, set **Secondary Fuel Type** to **AdBlue/DEF**, and save.
+2. Go to **Fuel Logs → Add Fuel Log** and choose the vehicle. Select **AdBlue/DEF** under **Fuel Type**, enter the AdBlue amount and cost, and save the refill.
+
 #### Dual-fuel vehicles (petrol + LPG)
 Give the vehicle a secondary fuel type and each fill-up gets a **Fuel Type**
 selector. OdoDash then keeps the two fuels apart: each fuel gets its own average on the
