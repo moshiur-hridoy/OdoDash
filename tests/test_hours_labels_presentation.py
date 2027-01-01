@@ -208,7 +208,8 @@ class TestTotalsDoNotMixUnits:
         self._two_trips(test_user, sample_vehicle, tractor)
 
         assert 'mixed units' in auth_client.get('/trips/').get_data(as_text=True)
-        assert 'mixed units' in auth_client.get('/trips/report').get_data(as_text=True)
+        report = auth_client.get('/trips/report?year=2026').get_data(as_text=True)
+        assert 'mixed units' in report
 
     def test_trip_rows_carry_their_own_vehicle_unit(
             self, auth_client, sample_vehicle, tractor, test_user):
