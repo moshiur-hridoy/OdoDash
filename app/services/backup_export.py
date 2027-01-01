@@ -134,6 +134,7 @@ def build_full_backup(user, upload_folder, out):
                 'is_missed': log.is_missed,
                 'station': log.station,
                 'notes': log.notes,
+                'tags': log.tag_names,
                 'created_at': log.created_at.isoformat() if log.created_at else None,
                 'attachments': []
             }
