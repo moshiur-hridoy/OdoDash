@@ -59,7 +59,9 @@
         {%- endset -%}
         {% call field(item.label, 'bulk-' ~ item.name, help=item.help) %}
             {% if item.options is none %}
-            <input type="text" id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control" maxlength="{{ item.maxlength or 100 }}"
+            {#- A field with its own parse says what is wrong with a long value; a limit
+                here would cut it short without a word. #}
+            <input type="text" id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control"{% if not item.parse %} maxlength="100"{% endif %}
                    list="bulk-{{ item.name }}-list" autocomplete="off" value="{{ typed }}" placeholder="{{ _('Keep as is') }}"
                    data-from="{{ old|striptags }}" data-back="{{ way_back|striptags }}"{% if same and olds[0] != blank %} data-same="{{ olds[0] }}"{% endif %}>
             <datalist id="bulk-{{ item.name }}-list">{% for value in item.suggestions %}<option value="{{ value }}"></option>{% endfor %}</datalist>

@@ -459,16 +459,17 @@ class TestBulkTags:
         assert 'Vacation' in remove and 'Work' not in remove
         assert 'Secret Clinic' not in page
 
-    def test_the_box_holds_a_full_list_of_the_longest_tags(self, auth_client, test_user, sample_vehicle):
+    def test_the_box_never_cuts_a_list_of_tags_short(self, auth_client, test_user, sample_vehicle):
         a = _log(sample_vehicle, test_user)
         page = auth_client.post('/fuel/bulk', data={'action': 'edit', 'ids': str(a.id)}).data.decode()
 
-        def limit(name):
-            return int(re.search(rf'id="bulk-{name}"[^>]*? maxlength="(\d+)"', page).group(1))
+        def box(name):
+            return re.search(rf'<input[^>]* id="bulk-{name}"[^>]*>', page).group()
 
+        # The server refuses a list that is too long; the browser would drop its end.
+        assert 'maxlength' not in box('add_tag')
+        assert 'maxlength="100"' in box('station')
         longest = [f'{i:02}'.ljust(Tag.MAX_NAME_LENGTH, 'x') for i in range(MAX_TAGS_PER_RECORD)]
-        assert limit('add_tag') >= len(', '.join(longest))
-        assert limit('station') == 100
         self._apply(auth_client, [a], add_tag=', '.join(longest))
         assert _tags_of(a.id) == longest
 

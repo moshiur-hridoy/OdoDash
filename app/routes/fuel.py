@@ -21,9 +21,7 @@ from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
 from app.services.record_deletion import delete_fuel_log, delete_fuel_logs, unlinked_price_rows
 from app.services.bulk_changes import edit_fuel_logs
-from app.services.tags import (
-    MAX_TAGS_PER_RECORD, TagError, clean_tag_name, fuel_tag_names, parse_tag_names, tag_key, tags_for,
-)
+from app.services.tags import TagError, clean_tag_name, fuel_tag_names, parse_tag_names, tag_key, tags_for
 from app.routes import bulk as bulk_actions
 from app.routes.log_helpers import (
     month_start as _month_start, group_by_month as _group_by_month,
@@ -822,8 +820,6 @@ def _bulk_fields(logs):
         # one value, so there is no current value to show as replaced.
         {'name': 'add_tag', 'label': _('Add tag'), 'options': None, 'current': [],
          'suggestions': fuel_tag_names(ids), 'parse': parse_tag_names, 'filter': 'tag',
-         # Room for as many of the longest tags as a log can have, with ", " between.
-         'maxlength': MAX_TAGS_PER_RECORD * (Tag.MAX_NAME_LENGTH + 2),
          'help': _('Added to every selected log. Their other tags stay.')},
     ]
     on_logs = {tag.name_key: tag.name for log in logs for tag in log.tags}
