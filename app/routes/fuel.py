@@ -21,6 +21,7 @@ from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
 from app.services.record_deletion import delete_fuel_log, delete_fuel_logs, unlinked_price_rows
 from app.services.bulk_changes import edit_fuel_logs
+from app.services.tags import TagError, fuel_tag_names, parse_tag_names, tags_for
 from app.routes import bulk as bulk_actions
 from app.routes.log_helpers import (
     month_start as _month_start, group_by_month as _group_by_month,
@@ -50,6 +51,11 @@ def _stations():
     ).all()
 
 
+def _tag_suggestions(vehicles):
+    """Tag names the form offers: those on fuel logs of the user's vehicles."""
+    return fuel_tag_names([vehicle.id for vehicle in vehicles])
+
+
 def _form_rejected(vehicles, field, message, log=None):
     """Show the fuel form again with what was typed and why it was refused.
 
@@ -62,6 +68,7 @@ def _form_rejected(vehicles, field, message, log=None):
                            vehicles=vehicles,
                            stations=_stations(),
                            fuel_types=FUEL_TYPES,
+                           tag_suggestions=_tag_suggestions(vehicles),
                            selected_vehicle_id=request.form.get('vehicle_id', type=int),
                            form=request.form,
                            error_field=field,
@@ -315,6 +322,11 @@ def new():
             if err:
                 return _form_rejected(vehicles, 'fuel_distance', err)
 
+        try:
+            tag_names = parse_tag_names(request.form.get('tags'))
+        except TagError as err:
+            return _form_rejected(vehicles, 'tags', str(err))
+
         # Derive the unit price from the amount paid when it was omitted.
         # Add the discount back because total_cost represents the amount paid
         # after the per-unit discount has been applied (#209).
@@ -344,6 +356,7 @@ def new():
             station=request.form.get('station'),
             notes=request.form.get('notes')
         )
+        log.tags = tags_for(tag_names)
 
         # Calculate total cost if not provided, applying any per-unit discount (#209)
         if log.volume and log.price_per_unit and not log.total_cost:
@@ -406,6 +419,7 @@ def new():
                            vehicles=vehicles,
                            stations=stations,
                            fuel_types=FUEL_TYPES,
+                           tag_suggestions=_tag_suggestions(vehicles),
                            selected_vehicle_id=selected_vehicle_id)
 
 
@@ -421,6 +435,14 @@ def edit(log_id):
         return redirect(url_for('fuel.index'))
 
     if request.method == 'POST':
+        # A request without the field leaves the tags alone; an empty one clears them.
+        tag_names = None
+        if 'tags' in request.form:
+            try:
+                tag_names = parse_tag_names(request.form['tags'])
+            except TagError as err:
+                return _form_rejected(vehicles, 'tags', str(err), log=log)
+
         # Validate a derived price before mutating the log or its station history.
         derived_price = None
         # An explicit blank still means clear the price (and its history).
@@ -471,6 +493,8 @@ def edit(log_id):
         log.is_missed = request.form.get('is_missed') == 'on'
         log.station = request.form.get('station')
         log.notes = request.form.get('notes')
+        if tag_names is not None:
+            log.tags = tags_for(tag_names)
 
         # Calculate total cost if not provided, applying any per-unit discount (#209)
         if log.volume and log.price_per_unit and not log.total_cost:
@@ -562,6 +586,7 @@ def edit(log_id):
                            vehicles=vehicles,
                            stations=stations,
                            fuel_types=FUEL_TYPES,
+                           tag_suggestions=_tag_suggestions(vehicles),
                            selected_vehicle_id=log.vehicle_id)
 
 

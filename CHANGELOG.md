@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Added
+
+- Tags on fuel logs, to record what a fill-up was for: Vacation, Business, Yosemite 2026, or any name you choose, several per fill-up (#88). Type them comma-separated on the fuel form or tap one already used on your vehicles; the fuel list shows them beside each fill-up. On a shared vehicle everyone sees the same tags, and anyone who can edit the fill-up can change them. Full backups include tags, and a restore brings them back. New tables `tags` and `fuel_log_tags`; `tags` is not fuel-specific, so other records can be tagged later.
+
 ### Changed
 
 - The vehicle form now shows **Tank Capacity** in your account's volume unit (`L`, `gal`, or `US gal`), switches to **Battery Capacity (kWh)** for electric vehicles, offers **Secondary Tank Capacity** when both fuel selectors use liquid/gaseous fuels (such as Petrol + Mid-grade petrol, Petrol + LPG, or Diesel + AdBlue), offers **Secondary Battery Capacity (kWh)** when both fuel selectors are electric/hybrid (e.g. a hybrid or EV carrying an auxiliary power station), places each capacity input beneath its matching fuel selector, and offers both tank and battery capacity for hybrids and plug-in hybrids. **Run the database migration on upgrade**: it adds `secondary_tank_capacity` and `secondary_battery_capacity` to vehicles.

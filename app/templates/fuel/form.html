@@ -190,6 +190,25 @@ data-bi-fuel="{{ 'true' if vehicle.declares_second_fuel() else 'false' }}"
                    {% if posted %}{% if posted.get('is_full_tank') %}checked{% endif %}{% elif log and log.is_full_tank %}checked{% elif not log %}checked{% endif %}>
             <span>{{ _('Full tank fill-up') }}</span>
         </label>
+
+        {#- Tags are typed comma-separated; the chips below toggle a known tag in
+            or out of the box, so a tag is spelt the same way every time. A save sent
+            without the field keeps the tags, so if refused it shows the saved ones. -#}
+        {%- set tag_text = posted.get('tags') if posted and 'tags' in posted else (log.tag_names|join(', ') if log else '') -%}
+        <div class="ds-field" data-tag-field>
+            <label class="ds-field__label" for="tags">{{ _('Tags') }}</label>
+            <input type="text" name="tags" id="tags" class="ds-control" autocomplete="off"
+                   value="{{ tag_text }}" placeholder="{{ _('e.g. Vacation, Business') }}"{{ invalid('tags') }}>
+            {{ error_for('tags') }}
+            {% if tag_suggestions %}
+            <div class="ds-tag-chips" role="group" aria-label="{{ _('Tags') }}">
+                {% for name in tag_suggestions %}
+                <button type="button" class="ds-tag-chip" data-tag="{{ name }}" aria-pressed="false">{{ name }}</button>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <p class="form-hint">{{ _('What the fill-up was for. Separate tags with commas.') }}</p>
+        </div>
     </section>
 
     {# ---- Optional extras ---- #}
@@ -510,5 +529,38 @@ document.addEventListener('DOMContentLoaded', function() {
     const stationChoice = document.getElementById('station_choice');
     if (stationChoice) stationChoice.addEventListener('change', chooseStation);
 });
+
+// Tag chips: pressing one adds its tag to the box or takes it out, and each
+// chip shows whether the box holds its tag. Names match as they do on the
+// server (parse_tag_names and tag_key in app/services/tags.py): case and extra
+// spaces are ignored. Python counts U+001C to U+001F and U+0085 as spaces but
+// not U+FEFF; the browser's \s is the other way round.
+// Going through upper case turns letters such as "ß" into the "ss" they equal;
+// the dotless "ı" stays as it is, since its upper case is that of "i".
+(function () {
+    const field = document.querySelector('[data-tag-field]');
+    if (!field) return;
+    const input = field.querySelector('input[name="tags"]');
+    const chips = field.querySelectorAll('[data-tag]');
+    const clean = name => name.replace(/\0/g, '').normalize('NFC')
+        .replace(/(?:(?!\uFEFF)[\s\x1C-\x1F\x85])+/g, ' ').replace(/^ | $/g, '');
+    const names = () => input.value.split(',').map(clean).filter(Boolean);
+    const fold = letter => letter === 'ı' ? letter : letter.toLowerCase().toUpperCase().toLowerCase();
+    const key = name => Array.from(clean(name), fold).join('').normalize('NFC');
+    const sync = () => {
+        const held = names().map(key);
+        chips.forEach(chip => chip.setAttribute('aria-pressed',
+            held.includes(key(chip.dataset.tag)) ? 'true' : 'false'));
+    };
+    chips.forEach(chip => chip.addEventListener('click', () => {
+        const tag = chip.dataset.tag;
+        const current = names();
+        const kept = current.filter(n => key(n) !== key(tag));
+        input.value = (kept.length === current.length ? current.concat(tag) : kept).join(', ');
+        sync();
+    }));
+    input.addEventListener('input', sync);
+    sync();
+})();
 </script>
 {% endblock %}

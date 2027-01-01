@@ -164,6 +164,7 @@
                         {{- log.station or fuel_label -}}
                         {%- if not log.is_full_tank %} {{ badge(_('Partial'), 'neutral') }}{% endif -%}
                         {%- if log.is_missed %} {{ badge(_('Missed'), 'warning') }}{% endif -%}
+                        {%- for name in log.tag_names %} {{ badge(name, 'accent') }}{% endfor -%}
                     </span>
                     {% if sub %}<span class="ds-log__sub">{{ sub }}</span>{% endif %}
                     <span class="ds-log__phone-meta">
