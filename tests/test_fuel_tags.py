@@ -459,6 +459,19 @@ class TestBulkTags:
         assert 'Vacation' in remove and 'Work' not in remove
         assert 'Secret Clinic' not in page
 
+    def test_the_box_holds_a_full_list_of_the_longest_tags(self, auth_client, test_user, sample_vehicle):
+        a = _log(sample_vehicle, test_user)
+        page = auth_client.post('/fuel/bulk', data={'action': 'edit', 'ids': str(a.id)}).data.decode()
+
+        def limit(name):
+            return int(re.search(rf'id="bulk-{name}"[^>]*? maxlength="(\d+)"', page).group(1))
+
+        longest = [f'{i:02}'.ljust(Tag.MAX_NAME_LENGTH, 'x') for i in range(MAX_TAGS_PER_RECORD)]
+        assert limit('add_tag') >= len(', '.join(longest))
+        assert limit('station') == 100
+        self._apply(auth_client, [a], add_tag=', '.join(longest))
+        assert _tags_of(a.id) == longest
+
     def test_a_viewer_cannot_tag_in_bulk(self, app, test_user, sample_vehicle):
         a = _log(sample_vehicle, test_user)
         viewer = _other_user(role='viewer')

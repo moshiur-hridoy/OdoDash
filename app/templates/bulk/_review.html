@@ -59,7 +59,7 @@
         {%- endset -%}
         {% call field(item.label, 'bulk-' ~ item.name, help=item.help) %}
             {% if item.options is none %}
-            <input type="text" id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control" maxlength="100"
+            <input type="text" id="bulk-{{ item.name }}" name="{{ item.name }}" class="ds-control" maxlength="{{ item.maxlength or 100 }}"
                    list="bulk-{{ item.name }}-list" autocomplete="off" value="{{ typed }}" placeholder="{{ _('Keep as is') }}"
                    data-from="{{ old|striptags }}" data-back="{{ way_back|striptags }}"{% if same and olds[0] != blank %} data-same="{{ olds[0] }}"{% endif %}>
             <datalist id="bulk-{{ item.name }}-list">{% for value in item.suggestions %}<option value="{{ value }}"></option>{% endfor %}</datalist>
