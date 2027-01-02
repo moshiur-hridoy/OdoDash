@@ -9,7 +9,7 @@ from sqlalchemy.orm import joinedload
 from app import db
 from app.utils import parse_decimal, consumption_trend, LOWER_IS_BETTER_UNITS
 from app.models import (
-    Vehicle, FuelLog, Attachment, FuelStation, FuelPriceHistory, FUEL_TYPES,
+    Vehicle, FuelLog, Attachment, FuelStation, FuelPriceHistory, FUEL_TYPES, Tag,
     resolve_price_fuel_type, fuel_type_label,
 )
 from app.security import (
@@ -21,7 +21,7 @@ from app.services.tessie import TessieService
 from app.services.uploads import remove_unused_upload
 from app.services.record_deletion import delete_fuel_log, delete_fuel_logs, unlinked_price_rows
 from app.services.bulk_changes import edit_fuel_logs
-from app.services.tags import TagError, fuel_tag_names, parse_tag_names, tags_for
+from app.services.tags import TagError, clean_tag_name, fuel_tag_names, parse_tag_names, tag_key, tags_for
 from app.routes import bulk as bulk_actions
 from app.routes.log_helpers import (
     month_start as _month_start, group_by_month as _group_by_month,
@@ -34,6 +34,9 @@ bp = Blueprint('fuel', __name__, url_prefix='/fuel')
 MAX_UNIT_PRICE = 1_000_000
 MAX_AMOUNT = 1_000_000_000  # total cost / sales tax
 FUEL_LOGS_PER_PAGE = 50
+# The Tag filter's choice for logs with no tag at all. The comma keeps it apart
+# from every real tag: parse_tag_names never leaves one in a name.
+UNTAGGED = ',untagged'
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf'}
 
@@ -116,17 +119,25 @@ def _fuel_rows(logs):
 
 
 def _log_filters(args):
-    """The station and year filters: ``(criteria, station, year)``."""
+    """The station, year and tag filters: ``(criteria, station, year, tag)``.
+
+    ``tag`` is a tag name, matched ignoring case, or :data:`UNTAGGED`.
+    """
     station = args.get('station') or None
     year = args.get('year', type=int)
     if year is not None and not 1 <= year <= 9998:
         year = None
+    tag = clean_tag_name(args.get('tag') or '') or None
     criteria = []
     if station:
         criteria.append(FuelLog.station == station)
     if year:
         criteria += [FuelLog.date >= date(year, 1, 1), FuelLog.date < date(year + 1, 1, 1)]
-    return criteria, station, year
+    if tag == UNTAGGED:
+        criteria.append(~FuelLog.tags.any())
+    elif tag:
+        criteria.append(FuelLog.tags.any(Tag.name_key == tag_key(tag)))
+    return criteria, station, year, tag
 
 
 def _matching_logs(vehicles, args):
@@ -159,7 +170,7 @@ def index():
     this_year = date(now.year, 1, 1)
 
     fuel_count = FuelLog.query.filter(FuelLog.vehicle_id.in_(vehicle_ids)).count()
-    criteria, selected_station, selected_year = _log_filters(request.args)
+    criteria, selected_station, selected_year, selected_tag = _log_filters(request.args)
 
     # One page of fuel logs. Each row's consumption figure costs a few
     # queries, so rendering every log made the page grow without bound
@@ -240,6 +251,14 @@ def index():
     years = sorted({int(y) for (y,) in db.session.query(year).filter(
         FuelLog.vehicle_id.in_(vehicle_ids), FuelLog.date.isnot(None)).distinct().all()},
         reverse=True)
+    tags = fuel_tag_names(vehicle_ids)
+    if selected_tag and selected_tag != UNTAGGED:
+        # The menu's own spelling, or the name as given when no log here has
+        # it (after switching vehicle), so the menu still says what is filtered.
+        known = {tag_key(name): name for name in tags}
+        if tag_key(selected_tag) not in known:
+            tags.append(selected_tag)
+        selected_tag = known.get(tag_key(selected_tag), selected_tag)
     filtered_total = None
     if criteria:
         filtered_total = db.session.query(func.sum(FuelLog.total_cost)).filter(
@@ -251,6 +270,9 @@ def index():
                            years=years,
                            selected_station=selected_station,
                            selected_year=selected_year,
+                           tags=tags,
+                           selected_tag=selected_tag,
+                           untagged=UNTAGGED,
                            filtered_total=filtered_total,
                            groups=_group_by_month(rows, lambda row: row['log'].date, totals),
                            pagination=pagination,
@@ -786,7 +808,7 @@ def _bulk_fields(logs):
     suggestions = sorted({name for (name,) in used} | {station.name for station in _stations()})
     in_use = bulk_actions.values_in_use
     yes_no = {'options': [('yes', _('Yes')), ('no', _('No'))], 'values': {'yes': True, 'no': False}}
-    return [
+    fields = [
         {'name': 'station', 'label': _('Station'), 'options': None, 'suggestions': suggestions,
          'current': in_use(logs, lambda log: log.station)},
         {'name': 'fuel_type', 'label': _('Fuel Type'), 'options': FUEL_TYPES,
@@ -795,7 +817,17 @@ def _bulk_fields(logs):
          'current': in_use(logs, lambda log: _('Yes') if log.is_full_tank else _('No'))},
         {'name': 'is_missed', 'label': _('Missed fill-up (incomplete data)'), **yes_no,
          'current': in_use(logs, lambda log: _('Yes') if log.is_missed else _('No'))},
+        # Tags are added to or taken from what each log has rather than set to
+        # one value, so there is no current value to show as replaced.
+        {'name': 'add_tag', 'label': _('Add tag'), 'options': None, 'current': [],
+         'suggestions': fuel_tag_names(ids), 'parse': parse_tag_names, 'filter': 'tag',
+         'help': _('Added to every selected log. Their other tags stay.')},
     ]
+    on_logs = {tag.name_key: tag.name for log in logs for tag in log.tags}
+    if on_logs:
+        fields.append({'name': 'remove_tag', 'label': _('Remove tag'), 'current': [], 'filter': 'tag',
+                       'options': [(name, name) for _key, name in sorted(on_logs.items())]})
+    return fields
 
 
 BULK = bulk_actions.Kind(

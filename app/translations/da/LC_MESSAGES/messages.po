@@ -59,7 +59,7 @@ msgstr "Motortimer"
 #: app/templates/charging/form.html:101 app/templates/dashboard.html:184
 #: app/templates/dashboard.html:214 app/templates/expenses/form.html:71
 #: app/templates/fuel/_quick_form.html:33 app/templates/fuel/form.html:81
-#: app/templates/fuel/index.html:135 app/templates/maintenance/form.html:113
+#: app/templates/fuel/index.html:145 app/templates/maintenance/form.html:113
 #: app/templates/notes/form.html:25 app/templates/notes/index.html:35
 #: app/templates/tires/index.html:58 app/templates/tires/index.html:76
 #: app/templates/trips/index.html:80 app/templates/vehicles/index.html:71
@@ -599,8 +599,8 @@ msgstr "Adgangskoden skal indeholde mindst ét lille bogstav"
 msgid "Password must contain at least one digit"
 msgstr "Adgangskoden skal indeholde mindst ét ciffer"
 
-#: app/routes/allowance.py:62 app/routes/expenses.py:281 app/routes/fuel.py:271
-#: app/routes/fuel.py:670 app/routes/notes.py:44 app/routes/reminders.py:77
+#: app/routes/allowance.py:62 app/routes/expenses.py:281 app/routes/fuel.py:292
+#: app/routes/fuel.py:691 app/routes/notes.py:44 app/routes/reminders.py:77
 #: app/routes/tires.py:77 app/routes/trips.py:97
 #: app/templates/fuel/_quick_no_vehicle.html:3
 msgid "Please add a vehicle first"
@@ -613,9 +613,9 @@ msgstr "Tilføj venligst et køretøj først"
 #: app/routes/documents.py:168 app/routes/documents.py:208
 #: app/routes/expenses.py:290 app/routes/expenses.py:381
 #: app/routes/expenses.py:438 app/routes/expenses.py:462
-#: app/routes/expenses.py:467 app/routes/fuel.py:280 app/routes/fuel.py:434
-#: app/routes/fuel.py:601 app/routes/fuel.py:627 app/routes/fuel.py:632
-#: app/routes/fuel.py:682 app/routes/fuel.py:683 app/routes/maintenance.py:232
+#: app/routes/expenses.py:467 app/routes/fuel.py:301 app/routes/fuel.py:455
+#: app/routes/fuel.py:622 app/routes/fuel.py:648 app/routes/fuel.py:653
+#: app/routes/fuel.py:703 app/routes/fuel.py:704 app/routes/maintenance.py:232
 #: app/routes/maintenance.py:281 app/routes/maintenance.py:340
 #: app/routes/notes.py:53 app/routes/notes.py:100 app/routes/notes.py:141
 #: app/routes/reminders.py:85 app/routes/reminders.py:144
@@ -1016,29 +1016,29 @@ msgstr ""
 msgid "Backup deleted"
 msgstr "Sikkerhedskopi slettet"
 
-#: app/routes/bulk.py:58 app/templates/auth/settings/_units.html:74
+#: app/routes/bulk.py:59 app/templates/auth/settings/_units.html:74
 #: app/templates/bulk/_review.html:39 app/templates/vehicles/form.html:99
 msgid "None"
 msgstr "Ingen"
 
-#: app/routes/bulk.py:108
+#: app/routes/bulk.py:109
 msgid ""
 "Some of the selected records are not available. Please select them again."
 msgstr "Nogle af de valgte poster er ikke tilgængelige. Vælg dem igen."
 
-#: app/routes/bulk.py:110
+#: app/routes/bulk.py:111
 msgid "Select at least one record first."
 msgstr "Vælg først mindst én post."
 
-#: app/routes/bulk.py:187
+#: app/routes/bulk.py:202
 msgid "Fill in at least one field to change."
 msgstr "Udfyld mindst ét felt, der skal ændres."
 
-#: app/routes/bulk.py:200 app/routes/bulk.py:203
+#: app/routes/bulk.py:214 app/routes/bulk.py:217
 msgid "Choose a vehicle to move to."
 msgstr "Vælg et køretøj at flytte til."
 
-#: app/routes/bulk.py:207
+#: app/routes/bulk.py:221
 msgid "Choose what to do with the odometer readings."
 msgstr "Vælg, hvad der skal ske med kilometerstandene."
 
@@ -1107,7 +1107,7 @@ msgstr "Udgift opdateret"
 msgid "Expense deleted successfully"
 msgstr "Udgift slettet"
 
-#: app/routes/expenses.py:474 app/routes/fuel.py:639
+#: app/routes/expenses.py:474 app/routes/fuel.py:660
 msgid "Attachment deleted"
 msgstr "Vedhæftning slettet"
 
@@ -1183,86 +1183,98 @@ msgstr "Udgifter flyttet til %(vehicle)s: %(count)s"
 msgid "Expenses deleted: %(count)s"
 msgstr "Slettede udgifter: %(count)s"
 
-#: app/routes/fuel.py:403
+#: app/routes/fuel.py:424
 msgid "Fuel log added successfully"
 msgstr "Brændstoflog tilføjet"
 
-#: app/routes/fuel.py:573
+#: app/routes/fuel.py:594
 msgid "Fuel log updated successfully"
 msgstr "Brændstoflog opdateret"
 
-#: app/routes/fuel.py:606
+#: app/routes/fuel.py:627
 msgid "Fuel log deleted successfully"
 msgstr "Brændstoflog slettet"
 
-#: app/routes/fuel.py:741 app/routes/fuel.py:744
+#: app/routes/fuel.py:762 app/routes/fuel.py:765
 msgid "Fuel log added!"
 msgstr "Brændstoflog tilføjet!"
 
-#: app/routes/fuel.py:788 app/routes/fuel.py:795 app/routes/fuel.py:797
+#: app/routes/fuel.py:809 app/routes/fuel.py:816 app/routes/fuel.py:818
 msgid "Yes"
 msgstr "Ja"
 
-#: app/routes/fuel.py:788 app/routes/fuel.py:795 app/routes/fuel.py:797
+#: app/routes/fuel.py:809 app/routes/fuel.py:816 app/routes/fuel.py:818
 msgid "No"
 msgstr "Nej"
 
-#: app/routes/fuel.py:790 app/templates/fuel/_quick_form.html:75
+#: app/routes/fuel.py:811 app/templates/fuel/_quick_form.html:75
 #: app/templates/fuel/_quick_form.html:87 app/templates/fuel/form.html:139
-#: app/templates/fuel/form.html:162 app/templates/fuel/index.html:39
-#: app/templates/fuel/index.html:131
+#: app/templates/fuel/form.html:162 app/templates/fuel/index.html:40
+#: app/templates/fuel/index.html:141
 msgid "Station"
 msgstr "Station"
 
-#: app/routes/fuel.py:792 app/templates/fuel/form.html:172
+#: app/routes/fuel.py:813 app/templates/fuel/form.html:172
 #: app/templates/stations/prices.html:42 app/templates/vehicles/form.html:88
 msgid "Fuel Type"
 msgstr "Brændstoftype"
 
-#: app/routes/fuel.py:794 app/templates/fuel/_quick_form.html:71
+#: app/routes/fuel.py:815 app/templates/fuel/_quick_form.html:71
 #: app/templates/vehicles/view.html:170
 msgid "Full tank"
 msgstr "Fuld tank"
 
-#: app/routes/fuel.py:796 app/templates/fuel/form.html:248
+#: app/routes/fuel.py:817 app/templates/fuel/form.html:248
 msgid "Missed fill-up (incomplete data)"
 msgstr "Manglet optankning (ufuldstændige data)"
 
-#: app/routes/fuel.py:804 app/services/account_deletion.py:17
+#: app/routes/fuel.py:821
+msgid "Add tag"
+msgstr "Tilføj tag"
+
+#: app/routes/fuel.py:823
+msgid "Added to every selected log. Their other tags stay."
+msgstr "Tilføjes til hver valgt log. Deres andre tags bevares."
+
+#: app/routes/fuel.py:827
+msgid "Remove tag"
+msgstr "Fjern tag"
+
+#: app/routes/fuel.py:835 app/services/account_deletion.py:17
 #: app/templates/auth/settings/_menu.html:5
 #: app/templates/auth/settings/_menu.html:9 app/templates/base.html:541
-#: app/templates/fuel/index.html:5 app/templates/fuel/index.html:21
-#: app/templates/fuel/index.html:123 app/templates/import/csv_upload.html:18
+#: app/templates/fuel/index.html:5 app/templates/fuel/index.html:22
+#: app/templates/fuel/index.html:133 app/templates/import/csv_upload.html:18
 #: app/templates/search/index.html:64 app/templates/vehicles/view.html:582
 msgid "Fuel Logs"
 msgstr "Brændstoflogger"
 
-#: app/routes/fuel.py:813
+#: app/routes/fuel.py:844
 #, python-format
 msgid "Edit fuel logs (%(count)s)"
 msgstr "Rediger tankninger (%(count)s)"
 
-#: app/routes/fuel.py:814
+#: app/routes/fuel.py:845
 #, python-format
 msgid "Move fuel logs (%(count)s)"
 msgstr "Flyt tankninger (%(count)s)"
 
-#: app/routes/fuel.py:815
+#: app/routes/fuel.py:846
 #, python-format
 msgid "Delete fuel logs (%(count)s)"
 msgstr "Slet tankninger (%(count)s)"
 
-#: app/routes/fuel.py:816
+#: app/routes/fuel.py:847
 #, python-format
 msgid "Fuel logs updated: %(count)s"
 msgstr "Opdaterede tankninger: %(count)s"
 
-#: app/routes/fuel.py:817
+#: app/routes/fuel.py:848
 #, python-format
 msgid "Fuel logs moved to %(vehicle)s: %(count)s"
 msgstr "Tankninger flyttet til %(vehicle)s: %(count)s"
 
-#: app/routes/fuel.py:818
+#: app/routes/fuel.py:849
 #, python-format
 msgid "Fuel logs deleted: %(count)s"
 msgstr "Slettede tankninger: %(count)s"
@@ -1889,7 +1901,7 @@ msgstr "Dette login er allerede knyttet til en anden konto."
 msgid "A tag can be up to %(count)s characters long."
 msgstr "Et tag kan højst være %(count)s tegn langt."
 
-#: app/services/tags.py:71
+#: app/services/tags.py:78
 #, python-format
 msgid "A record can have up to %(count)s tags."
 msgstr "En post kan højst have %(count)s tags."
@@ -2108,13 +2120,13 @@ msgid "Good evening, %(name)s"
 msgstr "God aften, %(name)s"
 
 #: app/templates/charging/_log.html:8 app/templates/dashboard.html:26
-#: app/templates/expenses/index.html:87 app/templates/fuel/index.html:76
+#: app/templates/expenses/index.html:87 app/templates/fuel/index.html:86
 msgid "This month"
 msgstr "Denne måned"
 
 #: app/templates/allowance/index.html:30 app/templates/charging/_log.html:13
 #: app/templates/dashboard.html:27 app/templates/dashboard.html:155
-#: app/templates/fuel/index.html:80
+#: app/templates/fuel/index.html:90
 msgid "This year"
 msgstr "I år"
 
@@ -2277,7 +2289,7 @@ msgstr "Seneste aktivitet"
 #: app/templates/charging/_log.html:36 app/templates/charging/form.html:26
 #: app/templates/dashboard.html:210 app/templates/expenses/form.html:66
 #: app/templates/expenses/index.html:107 app/templates/fuel/form.html:74
-#: app/templates/fuel/index.html:130 app/templates/maintenance/form.html:107
+#: app/templates/fuel/index.html:140 app/templates/maintenance/form.html:107
 #: app/templates/maintenance/history.html:52 app/templates/notes/form.html:20
 #: app/templates/notes/index.html:33 app/templates/stations/prices.html:41
 #: app/templates/timeline/index.html:32 app/templates/tires/index.html:55
@@ -2301,7 +2313,7 @@ msgstr "Type"
 #: app/templates/documents/index.html:14 app/templates/expenses/form.html:36
 #: app/templates/expenses/form.html:52 app/templates/expenses/index.html:29
 #: app/templates/fuel/_quick_form.html:16 app/templates/fuel/form.html:47
-#: app/templates/fuel/form.html:63 app/templates/fuel/index.html:31
+#: app/templates/fuel/form.html:63 app/templates/fuel/index.html:32
 #: app/templates/import/csv_mapping.html:19
 #: app/templates/import/csv_upload.html:29
 #: app/templates/maintenance/history.html:14 app/templates/notes/index.html:14
@@ -2455,7 +2467,7 @@ msgstr ""
 
 #: app/templates/allowance/index.html:16 app/templates/charging/index.html:18
 #: app/templates/documents/index.html:16 app/templates/documents/index.html:64
-#: app/templates/expenses/index.html:31 app/templates/fuel/index.html:33
+#: app/templates/expenses/index.html:31 app/templates/fuel/index.html:34
 #: app/templates/maintenance/history.html:16 app/templates/notes/index.html:16
 #: app/templates/reminders/index.html:32 app/templates/trips/index.html:30
 msgid "All Vehicles"
@@ -2463,7 +2475,7 @@ msgstr "Alle køretøjer"
 
 #: app/templates/allowance/index.html:21 app/templates/charging/index.html:23
 #: app/templates/documents/index.html:21 app/templates/expenses/index.html:74
-#: app/templates/fuel/index.html:54 app/templates/maintenance/history.html:35
+#: app/templates/fuel/index.html:64 app/templates/maintenance/history.html:35
 #: app/templates/notes/index.html:21 app/templates/reminders/index.html:47
 #: app/templates/trips/index.html:49 app/templates/trips/report.html:24
 msgid "Filter"
@@ -2472,7 +2484,7 @@ msgstr "Filtrer"
 #: app/templates/allowance/index.html:34 app/templates/allowance/index.html:62
 #: app/templates/charging/_log.html:51 app/templates/expenses/index.html:83
 #: app/templates/expenses/index.html:118 app/templates/expenses/index.html:244
-#: app/templates/fuel/index.html:145
+#: app/templates/fuel/index.html:155
 #: app/templates/import/backup_preview.html:41
 #: app/templates/maintenance/history.html:61
 #: app/templates/timeline/index.html:43 app/templates/trips/index.html:91
@@ -2485,7 +2497,7 @@ msgid "Entries"
 msgstr "Poster"
 
 #: app/templates/allowance/index.html:54 app/templates/charging/_log.html:43
-#: app/templates/expenses/index.html:110 app/templates/fuel/index.html:137
+#: app/templates/expenses/index.html:110 app/templates/fuel/index.html:147
 #: app/templates/notes/index.html:36 app/templates/stations/prices.html:44
 #: app/templates/trips/index.html:83 app/templates/vehicles/view.html:242
 #: app/templates/vehicles/view.html:494
@@ -2495,7 +2507,7 @@ msgstr "Handlinger"
 #: app/templates/allowance/index.html:88 app/templates/auth/_user_list.html:21
 #: app/templates/bulk/_select.html:44 app/templates/charging/_log.html:84
 #: app/templates/documents/view.html:11 app/templates/expenses/index.html:164
-#: app/templates/fuel/index.html:193 app/templates/maintenance/index.html:49
+#: app/templates/fuel/index.html:203 app/templates/maintenance/index.html:49
 #: app/templates/notes/index.html:77 app/templates/recurring/index.html:49
 #: app/templates/reminders/_reminder_row.html:50
 #: app/templates/stations/index.html:45 app/templates/tires/index.html:115
@@ -2516,7 +2528,7 @@ msgstr "Slet denne godtgørelsespost?"
 #: app/templates/auth/settings/_backups.html:44
 #: app/templates/bulk/_select.html:48 app/templates/components/forms.html:56
 #: app/templates/expenses/form.html:176 app/templates/expenses/index.html:169
-#: app/templates/fuel/form.html:265 app/templates/fuel/index.html:198
+#: app/templates/fuel/form.html:265 app/templates/fuel/index.html:208
 #: app/templates/notes/index.html:82
 #: app/templates/reminders/_reminder_row.html:55
 #: app/templates/tires/index.html:105 app/templates/tires/index.html:119
@@ -4353,7 +4365,7 @@ msgstr "DD.MM.ÅÅÅÅ"
 
 #: app/templates/auth/settings/_units.html:40
 #: app/templates/fuel/_quick_form.html:46 app/templates/fuel/form.html:105
-#: app/templates/fuel/index.html:132
+#: app/templates/fuel/index.html:142
 msgid "Volume"
 msgstr "Volumen"
 
@@ -4681,7 +4693,7 @@ msgid "kWh"
 msgstr "kWh"
 
 #: app/templates/charging/_log.html:42 app/templates/expenses/form.html:124
-#: app/templates/expenses/index.html:109 app/templates/fuel/index.html:136
+#: app/templates/expenses/index.html:109 app/templates/fuel/index.html:146
 #: app/templates/maintenance/history.html:54
 #: app/templates/timeline/index.html:35 app/templates/tires/form.html:61
 #: app/templates/tires/index.html:45 app/templates/vehicles/view.html:493
@@ -4993,13 +5005,13 @@ msgstr ""
 msgid "All Categories"
 msgstr "Alle kategorier"
 
-#: app/templates/expenses/index.html:43 app/templates/fuel/index.html:47
+#: app/templates/expenses/index.html:43 app/templates/fuel/index.html:48
 #: app/templates/trips/index.html:42 app/templates/trips/report.html:20
 #: app/templates/vehicles/form.html:59
 msgid "Year"
 msgstr "År"
 
-#: app/templates/expenses/index.html:45 app/templates/fuel/index.html:49
+#: app/templates/expenses/index.html:45 app/templates/fuel/index.html:50
 #: app/templates/trips/index.html:44
 msgid "All Years"
 msgstr "Alle år"
@@ -5020,14 +5032,14 @@ msgid "All Parts"
 msgstr "Alle dele"
 
 #: app/templates/expenses/index.html:76 app/templates/expenses/index.html:205
-#: app/templates/fuel/index.html:56 app/templates/fuel/index.html:217
+#: app/templates/fuel/index.html:66 app/templates/fuel/index.html:227
 #: app/templates/maintenance/history.html:36
 #: app/templates/reminders/index.html:49 app/templates/reminders/index.html:61
 #: app/templates/trips/index.html:51 app/templates/trips/index.html:153
 msgid "Clear filters"
 msgstr "Ryd filtre"
 
-#: app/templates/expenses/index.html:83 app/templates/fuel/index.html:65
+#: app/templates/expenses/index.html:83 app/templates/fuel/index.html:75
 #: app/templates/maintenance/history.html:44
 msgid "Filtered total"
 msgstr "Filtreret total"
@@ -5107,8 +5119,8 @@ msgid "Edit Fuel Log"
 msgstr "Rediger brændstoflog"
 
 #: app/templates/fuel/form.html:4 app/templates/fuel/form.html:38
-#: app/templates/fuel/form.html:285 app/templates/fuel/index.html:24
-#: app/templates/fuel/index.html:222 app/templates/partials/mobile_nav.html:59
+#: app/templates/fuel/form.html:285 app/templates/fuel/index.html:25
+#: app/templates/fuel/index.html:232 app/templates/partials/mobile_nav.html:59
 #: app/templates/vehicles/view.html:72 app/templates/vehicles/view.html:576
 msgid "Add Fuel Log"
 msgstr "Tilføj brændstoflog"
@@ -5204,72 +5216,84 @@ msgstr ""
 msgid "Receipt / Attachment"
 msgstr "Kvittering/vedhæftning"
 
-#: app/templates/fuel/index.html:21
+#: app/templates/fuel/index.html:22
 msgid "Track your fuel fill-ups and consumption"
 msgstr "Registrer dine optankninger og dit brændstofforbrug"
 
-#: app/templates/fuel/index.html:41
+#: app/templates/fuel/index.html:42
 msgid "All Stations"
 msgstr "Alle tankstationer"
 
-#: app/templates/fuel/index.html:69
+#: app/templates/fuel/index.html:56
+msgid "Tag"
+msgstr "Tag"
+
+#: app/templates/fuel/index.html:58
+msgid "All Tags"
+msgstr "Alle tags"
+
+#: app/templates/fuel/index.html:60
+msgid "No tags"
+msgstr "Ingen tags"
+
+#: app/templates/fuel/index.html:79
 msgid "Fill-ups"
 msgstr "Tankninger"
 
-#: app/templates/fuel/index.html:85 app/templates/vehicles/view.html:108
+#: app/templates/fuel/index.html:95 app/templates/vehicles/view.html:108
 msgid "Avg. Consumption"
 msgstr "Gnsn. forbrug"
 
-#: app/templates/fuel/index.html:91 app/templates/vehicles/view.html:169
+#: app/templates/fuel/index.html:101 app/templates/vehicles/view.html:169
 msgid "Last fill"
 msgstr "Seneste tankning"
 
-#: app/templates/fuel/index.html:112
+#: app/templates/fuel/index.html:122
 msgid "Sales Tax Paid"
 msgstr "Betalt moms"
 
-#: app/templates/fuel/index.html:133 app/templates/stations/prices.html:43
+#: app/templates/fuel/index.html:143 app/templates/stations/prices.html:43
 msgid "Price/Unit"
 msgstr "Pris/enhed"
 
-#: app/templates/fuel/index.html:134
+#: app/templates/fuel/index.html:144
 msgid "Consumption"
 msgstr "Forbrug"
 
-#: app/templates/fuel/index.html:155
+#: app/templates/fuel/index.html:165
 msgid "Better than average"
 msgstr "Bedre end gennemsnittet"
 
-#: app/templates/fuel/index.html:155
+#: app/templates/fuel/index.html:165
 msgid "Worse than average"
 msgstr "Dårligere end gennemsnittet"
 
-#: app/templates/fuel/index.html:165
+#: app/templates/fuel/index.html:175
 msgid "Partial"
 msgstr "Delvis"
 
-#: app/templates/fuel/index.html:166
+#: app/templates/fuel/index.html:176
 msgid "Missed"
 msgstr "Manglet"
 
-#: app/templates/fuel/index.html:188
+#: app/templates/fuel/index.html:198
 #, python-format
 msgid "incl. tax %(amount)s"
 msgstr "inkl. moms %(amount)s"
 
-#: app/templates/fuel/index.html:195 app/templates/vehicles/view.html:519
+#: app/templates/fuel/index.html:205 app/templates/vehicles/view.html:519
 msgid "Delete this fuel log?"
 msgstr "Slet denne brændstoflog?"
 
-#: app/templates/fuel/index.html:217 app/templates/fuel/index.html:221
+#: app/templates/fuel/index.html:227 app/templates/fuel/index.html:231
 msgid "No fuel logs"
 msgstr "Ingen brændstoflogs"
 
-#: app/templates/fuel/index.html:217
+#: app/templates/fuel/index.html:227
 msgid "No fuel logs match these filters."
 msgstr "Ingen tankninger matcher disse filtre."
 
-#: app/templates/fuel/index.html:221
+#: app/templates/fuel/index.html:231
 msgid "Start tracking your fuel fill-ups."
 msgstr "Begynd at registrere dine optankninger."
 

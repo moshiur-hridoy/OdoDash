@@ -13,7 +13,8 @@
 {%- if selected_vehicle %}{% set _v = scope_args.update(vehicle=selected_vehicle.id) %}{% endif -%}
 {%- if selected_station %}{% set _s = scope_args.update(station=selected_station) %}{% endif -%}
 {%- if selected_year %}{% set _y = scope_args.update(year=selected_year) %}{% endif -%}
-{%- set narrowed = selected_station or selected_year -%}
+{%- if selected_tag %}{% set _t = scope_args.update(tag=selected_tag) %}{% endif -%}
+{%- set narrowed = selected_station or selected_year or selected_tag -%}
 {%- set selectable = can_write('fuel') -%}
 {%- set multi_vehicle = vehicles|length > 1 and not selected_vehicle -%}
 <div class="ds log-page">
@@ -25,7 +26,7 @@
     {% endif %}
 {% endcall %}
 
-{% if vehicles|length > 1 or stations or years|length > 1 or narrowed %}
+{% if vehicles|length > 1 or stations or years|length > 1 or tags or narrowed %}
 <form method="GET" class="ds-card ds-filters exp-filters{% if vehicles|length > 1 %} exp-filters--vehicle{% endif %}">
     {% if vehicles|length > 1 %}
     {% call field(_('Vehicle'), 'log-vehicle') %}
@@ -48,6 +49,15 @@
     <select id="filter-year" name="year" class="ds-control" onchange="this.form.submit()">
         <option value="">{{ _('All Years') }}</option>
         {% for y in years %}<option value="{{ y }}"{% if selected_year == y %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% endif %}
+    {% if tags or selected_tag %}
+    {% call field(_('Tag'), 'filter-tag') %}
+    <select id="filter-tag" name="tag" class="ds-control" onchange="this.form.submit()">
+        <option value="">{{ _('All Tags') }}</option>
+        {% for name in tags %}<option value="{{ name }}"{% if selected_tag == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        <option value="{{ untagged }}"{% if selected_tag == untagged %} selected{% endif %}>{{ _('No tags') }}</option>
     </select>
     {% endcall %}
     {% endif %}

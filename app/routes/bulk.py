@@ -23,6 +23,7 @@ from app.models import Attachment, Vehicle
 from app.security import get_safe_redirect_url
 from app.services.bulk_changes import move_option, move_records
 from app.services.scheduled_backup import get_frequency
+from app.services.tags import TagError
 
 ACTIONS = ('edit', 'move', 'delete')
 PREVIEW_ROWS = 5
@@ -153,13 +154,21 @@ def review(kind):
 
 
 def _changes(fields):
-    """Only the fields the user filled in."""
+    """Only the fields the user filled in.
+
+    A typed field may bring its own ``parse``, which raises
+    :class:`~app.services.tags.TagError` for a value it refuses.
+    """
     changes = {}
     for field in fields:
         value = (request.form.get(field['name']) or '').strip()
         if not value:
             continue
-        if field['options'] is None:
+        if 'parse' in field:
+            parsed = field['parse'](value)
+            if parsed:
+                changes[field['name']] = parsed
+        elif field['options'] is None:
             changes[field['name']] = value[:MAX_TEXT]
         else:
             allowed = {str(key): key for key, _label in field['options']}
@@ -181,15 +190,20 @@ def apply(kind):
         return _leave(_return_url(kind, drop=('page',)))
 
     if action == 'edit':
-        changes = _changes(kind.fields(records))
-        if not changes:
+        fields = kind.fields(records)
+        try:
+            changes = _changes(fields)
+            changed = kind.edit(records, changes) if changes else None
+        except TagError as error:
+            db.session.rollback()
+            return _page(kind, action, vehicles, records, error=str(error))
+        if changed is None:
             return _page(kind, action, vehicles, records,
                          error=_('Fill in at least one field to change.'))
-        changed = kind.edit(records, changes)
         db.session.commit()
         flash(kind.done[action] % {'count': changed}, 'success')
         # A filter on a field that just changed would now hide the result.
-        drop = set(changes)
+        drop = {field.get('filter', field['name']) for field in fields if field['name'] in changes}
         if 'category' in drop:
             drop |= {'maintenance_group', 'maintenance_part'}
         return _leave(_return_url(kind, drop=drop))
