@@ -1,4 +1,6 @@
 """Tests for auth and admin routes in app/routes/auth.py."""
+from unittest.mock import patch
+
 import pytest
 from app.models import (User, AppSettings, FuelLog, FuelStation, MaintenanceEvent,
                         Vehicle, vehicle_users)
@@ -134,6 +136,7 @@ class TestForgotPasswordRoute:
         assert response.status_code == 302
 
     def test_get_forgot_password_renders_when_smtp_configured(self, client, app):
+        app.config['APP_URL'] = 'https://cars.example.com'
         with app.app_context():
             AppSettings.set('smtp_enabled', 'true')
             AppSettings.set('smtp_host', 'smtp.example.com')
@@ -143,6 +146,7 @@ class TestForgotPasswordRoute:
         assert response.status_code == 200
 
     def test_post_forgot_password_accepts_valid_email(self, client, test_user, app):
+        app.config['APP_URL'] = 'https://cars.example.com'
         with app.app_context():
             AppSettings.set('smtp_enabled', 'true')
             AppSettings.set('smtp_host', 'smtp.example.com')
@@ -156,6 +160,7 @@ class TestForgotPasswordRoute:
         assert b'If an account with that email exists' in response.data
 
     def test_post_forgot_password_nonexistent_email(self, client, app):
+        app.config['APP_URL'] = 'https://cars.example.com'
         with app.app_context():
             AppSettings.set('smtp_enabled', 'true')
             AppSettings.set('smtp_host', 'smtp.example.com')
@@ -199,13 +204,22 @@ class TestResetLinkHost:
         assert 'https://cars.example.com/auth/reset-password/' in body
         assert 'example.com//auth' not in body
 
-    def test_without_app_url_the_request_host_is_still_used(self, client, test_user, app):
-        body = self._request_reset(client, app, 'garage.local:5050')
-        assert 'http://garage.local:5050/auth/reset-password/' in body
-
-    def test_app_url_without_a_scheme_is_ignored(self, client, test_user, app):
-        body = self._request_reset(client, app, 'garage.local', APP_URL='cars.example.com')
-        assert 'http://garage.local/auth/reset-password/' in body
+    @pytest.mark.parametrize('app_url', ['', 'cars.example.com'])
+    def test_without_a_usable_app_url_nothing_is_sent(self, client, test_user, app, app_url):
+        app.config['APP_URL'] = app_url
+        with app.app_context():
+            AppSettings.set('smtp_host', 'smtp.example.com')
+            AppSettings.set('smtp_username', 'mailer@example.com')
+        with patch('app.routes.auth.NotificationService.send_email') as send:
+            response = client.post('/auth/forgot-password',
+                                   data={'email': 'test@example.com'},
+                                   headers={'Host': 'attacker.example'},
+                                   follow_redirects=True)
+        send.assert_not_called()
+        assert b'Password reset by email is not available' in response.data
+        assert b'/auth/forgot-password' not in response.data
+        with app.app_context():
+            assert db.session.get(User, test_user.id).password_reset_token is None
 
 
 class TestLogoutRoute:
