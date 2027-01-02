@@ -366,6 +366,7 @@ class TestLastOdometerSources:
     def test_tessie_vehicle_ignores_expenses(self, app, test_user, monkeypatch):
         from app.services.tessie import TessieService
         monkeypatch.setattr(TessieService, 'is_configured', staticmethod(lambda: True))
+        test_user.is_admin = True  # Tessie works only on an administrator's vehicle
         v = Vehicle(owner_id=test_user.id, name='Tesla', vehicle_type='car',
                     fuel_type='electric', odometer_unit='km',
                     tessie_enabled=True, tessie_vin='5YJ3TEST',
@@ -381,6 +382,7 @@ class TestTessieOdometerUnit:
     def _tessie_vehicle(self, test_user, monkeypatch, unit):
         from app.services.tessie import TessieService
         monkeypatch.setattr(TessieService, 'is_configured', staticmethod(lambda: True))
+        test_user.is_admin = True  # Tessie works only on an administrator's vehicle
         v = Vehicle(
             owner_id=test_user.id,
             name='Tesla', vehicle_type='car', fuel_type='electric',

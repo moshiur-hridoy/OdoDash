@@ -195,6 +195,7 @@ class TestHaVehicleStats:
     ):
         from app.services.tessie import TessieService
 
+        ha_vehicle.owner.is_admin = True  # Tessie needs an administrator's vehicle
         monkeypatch.setattr(
             TessieService, 'is_configured', staticmethod(lambda: True)
         )

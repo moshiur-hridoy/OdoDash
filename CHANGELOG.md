@@ -10,6 +10,12 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.60.0] - 2027-01-02
+
+### Security
+
+- Tessie can only be used by an administrator, on vehicles an administrator owns. Before, any account could reach cars on the administrator's Tessie account, including charging locations. Reported by @ooclaar (GHSA-jw4g-9757-wq8f). Vehicles owned by other accounts no longer sync with Tessie, and charging sessions they already imported are not removed.
+
 ### Added
 
 - Tags on fuel logs, to record what a fill-up was for: Vacation, Business, Yosemite 2026, or any name you choose, several per fill-up (#88). Type them comma-separated on the fuel form or tap one already used on your vehicles; the fuel list shows them beside each fill-up. On a shared vehicle everyone sees the same tags, and anyone who can edit the fill-up can change them. Full backups include tags, and a restore brings them back. New tables `tags` and `fuel_log_tags`; `tags` is not fuel-specific, so other records can be tagged later.

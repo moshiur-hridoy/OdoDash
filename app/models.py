@@ -924,11 +924,21 @@ class Vehicle(db.Model):
             for fuel_type in self.get_propulsion_fuel_types() or [self.get_primary_fuel_type()]
         ]
 
+    def tessie_allowed(self):
+        """Whether the instance's Tessie token may be used for this vehicle.
+
+        The token opens every car on the administrator's Tessie account, so only
+        a vehicle an administrator owns may use it. Checked at use time, so a
+        VIN stored by an earlier version or a restored backup stays inert.
+        """
+        return bool(self.owner and self.owner.is_admin)
+
     def uses_tessie_odometer(self):
         """Check if this vehicle uses Tessie for odometer tracking"""
         from app.services.tessie import TessieService
         return (self.tessie_enabled and
                 self.tessie_vin and
+                self.tessie_allowed() and
                 TessieService.is_configured())
 
     def get_last_odometer(self, distance_unit=None):

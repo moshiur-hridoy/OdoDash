@@ -190,7 +190,7 @@
     </section>
     {% endif %}
 
-    {% if tessie_configured %}
+    {% if tessie_configured and current_user.is_admin and (not vehicle or vehicle.tessie_allowed()) %}
     <section class="ds-card form-section" id="tessie-section"{% if not vehicle or vehicle.fuel_type != 'electric' %} hidden{% endif %} aria-labelledby="tessie-title">
         <h2 class="form-section__title" id="tessie-title">{{ icon('bolt', 16) }} {{ _('Tessie Integration') }} {{ badge('Tesla') }}</h2>
         <p class="form-hint">{{ _('Link this vehicle to Tessie for automatic odometer and battery tracking. When enabled, manual odometer entry will be disabled.') }}</p>

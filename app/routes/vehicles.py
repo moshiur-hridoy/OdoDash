@@ -485,8 +485,11 @@ def edit(vehicle_id):
             vehicle.default_trip_purpose = submitted_purpose
 
         # Handle Tessie integration fields
-        vehicle.tessie_vin = request.form.get('tessie_vin') or None
-        vehicle.tessie_enabled = request.form.get('tessie_enabled') == 'on'
+        # The form shows these only to an administrator, on a vehicle that may
+        # use the shared token; anyone else's submission leaves them alone.
+        if current_user.is_admin and vehicle.tessie_allowed():
+            vehicle.tessie_vin = request.form.get('tessie_vin') or None
+            vehicle.tessie_enabled = request.form.get('tessie_enabled') == 'on'
 
         # Handle image upload
         replaced_image = None

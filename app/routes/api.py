@@ -1634,6 +1634,9 @@ def tessie_vehicles():
     """Get list of vehicles from Tessie account (for linking)"""
     from app.services.tessie import TessieService
 
+    if not current_user.is_admin:
+        return jsonify({'success': False, 'error': 'Access denied'}), 403
+
     if not TessieService.is_configured():
         return jsonify({'success': False, 'error': 'Tessie not configured'}), 400
 
@@ -1656,7 +1659,7 @@ def refresh_vehicle_tessie(vehicle_id):
 
     vehicle = db.get_or_404(Vehicle, vehicle_id)
 
-    if vehicle not in current_user.get_all_vehicles():
+    if vehicle not in current_user.get_all_vehicles() or not vehicle.tessie_allowed():
         return jsonify({'success': False, 'error': 'Access denied'}), 403
 
     if not vehicle.tessie_vin:
@@ -1702,7 +1705,7 @@ def import_tessie_charges(vehicle_id):
     vehicle = db.get_or_404(Vehicle, vehicle_id)
 
     # Check access
-    if vehicle not in current_user.get_all_vehicles():
+    if vehicle not in current_user.get_all_vehicles() or not vehicle.tessie_allowed():
         return jsonify({'success': False, 'error': 'Access denied'}), 403
 
     # Check Tessie is configured for this vehicle

@@ -391,7 +391,7 @@
 </section>
 {% endif %}
 
-{% if vehicle.tessie_enabled and vehicle.tessie_vin and tessie_configured %}
+{% if vehicle.tessie_enabled and vehicle.tessie_vin and tessie_configured and vehicle.tessie_allowed() %}
 <section class="ds-card" id="tessie-section">
     <div class="ds-card__header">
         <h2 class="ds-card__title">{{ _('Tessie Status') }} {{ badge(_('Live'), 'success') }}</h2>
