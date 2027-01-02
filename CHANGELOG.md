@@ -14,6 +14,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - Tags on fuel logs, to record what a fill-up was for: Vacation, Business, Yosemite 2026, or any name you choose, several per fill-up (#88). Type them comma-separated on the fuel form or tap one already used on your vehicles; the fuel list shows them beside each fill-up. On a shared vehicle everyone sees the same tags, and anyone who can edit the fill-up can change them. Full backups include tags, and a restore brings them back. New tables `tags` and `fuel_log_tags`; `tags` is not fuel-specific, so other records can be tagged later.
 - A **Tag** filter on the fuel list, with **No tags** for fill-ups that have none (#88). Its filtered total answers "what did this trip cost in fuel?", and it combines with the vehicle, station and year filters. Bulk edit can add a tag to many fill-ups at once or remove one, leaving their other tags alone.
+- Tags in the REST API and exports (#88). Fuel logs from `/api/v1` list their `tags`, and creating or updating one accepts a list of names; an update that leaves `tags` out keeps them. `fuel_logs.csv` gains a `tags` column at the end, separated by commas, and the JSON export lists them on each fill-up.
 
 ### Changed
 

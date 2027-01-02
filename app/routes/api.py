@@ -23,6 +23,7 @@ from app.models import (
 from app.services.acar_import import AcarImportError, import_acar, parse_upload
 from app.services.backup_export import build_full_backup
 from app.services.record_deletion import delete_expense, delete_fuel_log
+from app.services.tags import TagError, parse_tag_names, tags_for
 from app.services.tessie import TessieService
 from app.services.uploads import INLINE_EXTENSIONS, SCRIPTLESS_EXTENSIONS, extension_of
 from app.services.backup_restore import (
@@ -573,6 +574,19 @@ def api_delete_vehicle(vehicle_id):
 # Public API v1 - Fuel Logs
 # =============================================================================
 
+def _api_tag_names(value):
+    """The tag names in a request's ``tags``; null means none.
+
+    Raises :class:`TagError` for anything but a list of strings, which
+    ``parse_tag_names`` would otherwise skip without a word.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(name, str) for name in value):
+        raise TagError('tags must be a list of names')
+    return parse_tag_names(value)
+
+
 @bp.route('/v1/vehicles/<int:vehicle_id>/fuel', methods=['GET'])
 @api_auth_required
 def api_list_fuel_logs(vehicle_id):
@@ -620,7 +634,7 @@ def api_create_fuel_log(vehicle_id):
 
     Required fields: date, odometer
     Optional fields: volume, price_per_unit, total_cost, sales_tax, fuel_type,
-    fuel_distance, is_full_tank, is_missed, station, notes
+    fuel_distance, is_full_tank, is_missed, station, notes, tags
     """
     user = get_api_user()
     vehicle = db.get_or_404(Vehicle, vehicle_id)
@@ -643,6 +657,11 @@ def api_create_fuel_log(vehicle_id):
     except ValueError:
         return jsonify({'error': 'Invalid date format. Use YYYY-MM-DD', 'code': 'validation_error'}), 400
 
+    try:
+        tag_names = _api_tag_names(data.get('tags'))
+    except TagError as error:
+        return jsonify({'error': str(error), 'code': 'validation_error'}), 400
+
     log = FuelLog(
         vehicle_id=vehicle_id,
         user_id=user.id,
@@ -659,6 +678,7 @@ def api_create_fuel_log(vehicle_id):
         station=data.get('station'),
         notes=data.get('notes')
     )
+    log.tags = tags_for(tag_names)
 
     # Auto-calculate total cost if not provided
     if log.volume and log.price_per_unit and not log.total_cost:
@@ -697,6 +717,14 @@ def api_update_fuel_log(log_id):
     if not data:
         return jsonify({'error': 'JSON body required', 'code': 'invalid_request'}), 400
 
+    # Checked before anything changes. Sending "tags" replaces the log's tags.
+    tag_names = None
+    if 'tags' in data:
+        try:
+            tag_names = _api_tag_names(data['tags'])
+        except TagError as error:
+            return jsonify({'error': str(error), 'code': 'validation_error'}), 400
+
     if 'date' in data:
         try:
             log.date = datetime.strptime(data['date'], '%Y-%m-%d').date()
@@ -731,6 +759,8 @@ def api_update_fuel_log(log_id):
         log.station = data['station']
     if 'notes' in data:
         log.notes = data['notes']
+    if tag_names is not None:
+        log.tags = tags_for(tag_names)
 
     db.session.commit()
     return jsonify(log.to_dict())
@@ -1737,6 +1767,16 @@ def import_tessie_charges(vehicle_id):
 # Data Export (Web UI routes, session-authenticated)
 # =============================================================================
 
+def _csv_text(value):
+    """``value`` with a leading apostrophe if a spreadsheet would run it.
+
+    Excel and others treat a cell starting with one of these as a formula, and
+    on a shared vehicle someone else may have typed it. Only for columns the
+    CSV importer does not read, as the apostrophe would be imported too.
+    """
+    return "'" + value if value.startswith(('=', '+', '-', '@')) else value
+
+
 @bp.route('/export/csv')
 @login_required
 def export_csv():
@@ -1789,7 +1829,7 @@ def export_csv():
             'id', 'vehicle_id', 'vehicle_name', 'date', 'odometer', 'odometer_unit',
             'volume', 'price_per_unit', 'total_cost', 'sales_tax', 'fuel_type',
             'fuel_distance', 'is_full_tank', 'is_missed', 'station', 'notes',
-            'created_at'
+            'created_at', 'tags'
         ])
         for vehicle in current_user.get_all_vehicles():
             # Each row states the unit its own vehicle meters in, so a
@@ -1803,7 +1843,8 @@ def export_csv():
                     log.volume, log.price_per_unit, log.total_cost, log.sales_tax,
                     log.fuel_type, log.fuel_distance,
                     log.is_full_tank, log.is_missed, log.station, log.notes,
-                    log.created_at.isoformat() if log.created_at else ''
+                    log.created_at.isoformat() if log.created_at else '',
+                    _csv_text(', '.join(log.tag_names))
                 ])
         zip_file.writestr('fuel_logs.csv', fuel_csv.getvalue())
 
@@ -2040,7 +2081,7 @@ def export_csv():
 def export_json():
     """
     Export all user data as a single JSON file.
-    Complete backup including all vehicles and related data.
+    Includes all vehicles and related data, but not uploaded files.
     """
     export_data = {
         'export_info': {
@@ -2128,6 +2169,7 @@ def export_json():
                 'is_missed': log.is_missed,
                 'station': log.station,
                 'notes': log.notes,
+                'tags': log.tag_names,
                 'created_at': log.created_at.isoformat() if log.created_at else None
             })
 
