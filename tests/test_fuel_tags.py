@@ -586,6 +586,17 @@ class TestExports:
             assert [row['tags'] for row in reader] == ['Business, Vacation', '']
         assert reader.fieldnames[-1] == 'tags'
 
+    @pytest.mark.parametrize('tag', ['=1+1', '+1', '-1', '@SUM(A1)'])
+    def test_csv_keeps_a_tag_from_running_as_a_formula(self, auth_client, test_user, sample_vehicle, tag):
+        log = _log(sample_vehicle, test_user, [tag])
+        resp = auth_client.get('/api/export/csv')
+        with zipfile.ZipFile(io.BytesIO(resp.data)) as archive:
+            row = next(csv.DictReader(io.StringIO(archive.read('fuel_logs.csv').decode())))
+        assert row['tags'] == "'" + tag
+        assert _tags_of(log.id) == [tag]
+        data = json.loads(auth_client.get('/api/export/json').data)
+        assert data['vehicles'][0]['fuel_logs'][0]['tags'] == [tag]
+
     def test_json_lists_tags(self, auth_client, test_user, sample_vehicle):
         _log(sample_vehicle, test_user, ['Vacation', 'Business'])
         data = json.loads(auth_client.get('/api/export/json').data)

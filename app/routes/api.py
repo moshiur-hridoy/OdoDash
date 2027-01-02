@@ -1767,6 +1767,16 @@ def import_tessie_charges(vehicle_id):
 # Data Export (Web UI routes, session-authenticated)
 # =============================================================================
 
+def _csv_text(value):
+    """``value`` with a leading apostrophe if a spreadsheet would run it.
+
+    Excel and others treat a cell starting with one of these as a formula, and
+    on a shared vehicle someone else may have typed it. Only for columns the
+    CSV importer does not read, as the apostrophe would be imported too.
+    """
+    return "'" + value if value.startswith(('=', '+', '-', '@')) else value
+
+
 @bp.route('/export/csv')
 @login_required
 def export_csv():
@@ -1834,7 +1844,7 @@ def export_csv():
                     log.fuel_type, log.fuel_distance,
                     log.is_full_tank, log.is_missed, log.station, log.notes,
                     log.created_at.isoformat() if log.created_at else '',
-                    ', '.join(log.tag_names)
+                    _csv_text(', '.join(log.tag_names))
                 ])
         zip_file.writestr('fuel_logs.csv', fuel_csv.getvalue())
 
@@ -2071,7 +2081,7 @@ def export_csv():
 def export_json():
     """
     Export all user data as a single JSON file.
-    Complete backup including all vehicles and related data.
+    Includes all vehicles and related data, but not uploaded files.
     """
     export_data = {
         'export_info': {
