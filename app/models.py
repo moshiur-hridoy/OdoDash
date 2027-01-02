@@ -1,6 +1,7 @@
 import calendar
 import secrets
 from datetime import date, datetime, timedelta
+from typing import NamedTuple
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 from flask_babel import lazy_gettext as _l
@@ -87,6 +88,13 @@ ROLE_WRITE_SCOPES = {
 vehicle_users = db.Table('vehicle_users',
     db.Column('user_id', db.Integer, db.ForeignKey('users.id'), primary_key=True),
     db.Column('vehicle_id', db.Integer, db.ForeignKey('vehicles.id'), primary_key=True)
+)
+
+# Which tags each fuel log carries. Other record types can get their own join
+# table against the same ``tags`` table later (#65, #88).
+fuel_log_tags = db.Table('fuel_log_tags',
+    db.Column('fuel_log_id', db.Integer, db.ForeignKey('fuel_logs.id', ondelete='CASCADE'), primary_key=True),
+    db.Column('tag_id', db.Integer, db.ForeignKey('tags.id', ondelete='CASCADE'), primary_key=True, index=True),
 )
 
 
@@ -356,7 +364,9 @@ class Vehicle(db.Model):
     fuel_type = db.Column(db.String(20), default='petrol')  # petrol, diesel, electric, hybrid, lpg
     secondary_fuel_type = db.Column(db.String(20), nullable=True)  # e.g. adblue, lpg
     tank_capacity = db.Column(db.Float)  # in liters
+    secondary_tank_capacity = db.Column(db.Float)  # in liters
     battery_capacity = db.Column(db.Float)  # in kWh for EVs
+    secondary_battery_capacity = db.Column(db.Float)  # in kWh for auxiliary batteries or power stations
 
     # Status
     is_active = db.Column(db.Boolean, default=True)
@@ -914,11 +924,21 @@ class Vehicle(db.Model):
             for fuel_type in self.get_propulsion_fuel_types() or [self.get_primary_fuel_type()]
         ]
 
+    def tessie_allowed(self):
+        """Whether the instance's Tessie token may be used for this vehicle.
+
+        The token opens every car on the administrator's Tessie account, so only
+        a vehicle an administrator owns may use it. Checked at use time, so a
+        VIN stored by an earlier version or a restored backup stays inert.
+        """
+        return bool(self.owner and self.owner.is_admin)
+
     def uses_tessie_odometer(self):
         """Check if this vehicle uses Tessie for odometer tracking"""
         from app.services.tessie import TessieService
         return (self.tessie_enabled and
                 self.tessie_vin and
+                self.tessie_allowed() and
                 TessieService.is_configured())
 
     def get_last_odometer(self, distance_unit=None):
@@ -1088,24 +1108,22 @@ class Vehicle(db.Model):
 
     def is_electric(self):
         """Check if vehicle uses any electric propulsion"""
-        return self.fuel_type in ('electric', 'plugin_hybrid', 'hybrid')
+        return bool({self.fuel_type, self.secondary_fuel_type} & BATTERY_FUEL_TYPES)
 
     def uses_charging(self):
         """Check if vehicle can be plugged in for charging (pure EV or plug-in hybrid)"""
-        return self.fuel_type in ('electric', 'plugin_hybrid')
+        return bool({self.fuel_type, self.secondary_fuel_type} & {'electric', 'plugin_hybrid'})
 
     def uses_fuel(self):
         """Check if vehicle uses liquid fuel (not pure electric)"""
-        return self.fuel_type != 'electric'
+        return capacity_fields_for(self.fuel_type, self.secondary_fuel_type).tank
 
     def get_annual_mileage_stats(self):
         """Return mileage tracking stats for the current annual period, or None if not configured."""
         if not self.annual_mileage_limit or not self.annual_mileage_start_date:
             return None
 
-        from datetime import date as date_type
-
-        today = date_type.today()
+        today = date.today()
         limit = self.annual_mileage_limit
         start = self.annual_mileage_start_date
 
@@ -1132,28 +1150,13 @@ class Vehicle(db.Model):
         days_elapsed = max(0, (today - period_start).days)
         days_remaining = max(0, (period_end - today).days)
 
-        # Baseline: last odometer reading before this period
-        baseline_log = (self.fuel_logs
-                        .filter(FuelLog.date < period_start)
-                        .order_by(FuelLog.date.desc(), FuelLog.odometer.desc())
-                        .first())
-        current_log = (self.fuel_logs
-                       .order_by(FuelLog.date.desc(), FuelLog.odometer.desc())
-                       .first())
-
-        if not current_log:
-            driven = 0.0
-        elif baseline_log:
-            driven = max(0.0, current_log.odometer - baseline_log.odometer)
-        else:
-            first_log = (self.fuel_logs
-                         .filter(FuelLog.date >= period_start)
-                         .order_by(FuelLog.date.asc(), FuelLog.odometer.asc())
-                         .first())
-            if first_log and current_log.id != first_log.id:
-                driven = max(0.0, current_log.odometer - first_log.odometer)
-            else:
-                driven = 0.0
+        readings = self.get_odometer_readings(end=today + timedelta(days=1))
+        before_period = [reading for day, reading in readings if day < period_start]
+        in_period = [reading for day, reading in readings if day >= period_start]
+        driven = 0.0
+        if in_period:
+            baseline = before_period[-1] if before_period else in_period[0]
+            driven = max(0.0, in_period[-1] - baseline)
 
         remaining = max(0.0, limit - driven)
         progress_pct = min(100.0, round(driven / limit * 100, 1)) if limit > 0 else 0.0
@@ -1178,6 +1181,20 @@ class Vehicle(db.Model):
             'expected': expected,
         }
 
+    def _volume_capacity(self, litres, volume_unit='L'):
+        """Convert a stored tank capacity in litres to ``volume_unit``."""
+        if litres is None:
+            return None
+        return _litres_to(litres, volume_unit)
+
+    def get_tank_capacity(self, volume_unit='L'):
+        """Tank capacity converted from stored litres to ``volume_unit``."""
+        return self._volume_capacity(self.tank_capacity, volume_unit)
+
+    def get_secondary_tank_capacity(self, volume_unit='L'):
+        """Secondary tank capacity converted from stored litres to ``volume_unit``."""
+        return self._volume_capacity(self.secondary_tank_capacity, volume_unit)
+
     def to_dict(self):
         """Serialize vehicle to dictionary for API"""
         return {
@@ -1194,6 +1211,9 @@ class Vehicle(db.Model):
             'fuel_type': self.fuel_type,
             'secondary_fuel_type': self.secondary_fuel_type,
             'tank_capacity': self.tank_capacity,
+            'secondary_tank_capacity': self.secondary_tank_capacity,
+            'battery_capacity': self.battery_capacity,
+            'secondary_battery_capacity': self.secondary_battery_capacity,
             'is_active': self.is_active,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'stats': {
@@ -1247,12 +1267,83 @@ FUEL_CO2_KG_PER_LITRE = {
 }
 
 
+BATTERY_FUEL_TYPES = {'electric', 'hybrid', 'plugin_hybrid'}
+
+
+class CapacityFields(NamedTuple):
+    """Which capacity inputs apply to a vehicle's primary and secondary fuels."""
+
+    tank: bool
+    secondary_tank: bool
+    battery: bool
+    secondary_battery: bool
+
+
+def _fuel_uses_tank(fuel_type):
+    """True when ``fuel_type`` stores fuel in a tank or cylinder."""
+    return bool(fuel_type) and fuel_type != 'electric'
+
+
+def capacity_slots_for(fuel_type, secondary_fuel_type=None):
+    """Return ``(primary_fields, secondary_fields)`` placed under each fuel selector."""
+    primary_tank = _fuel_uses_tank(fuel_type) or (not fuel_type and not secondary_fuel_type)
+    primary_battery = fuel_type in BATTERY_FUEL_TYPES
+    secondary_tank = _fuel_uses_tank(secondary_fuel_type)
+    secondary_battery = secondary_fuel_type in BATTERY_FUEL_TYPES
+
+    primary_fields = []
+    if primary_tank:
+        primary_fields.append('tank_capacity')
+    if primary_battery:
+        primary_fields.append('battery_capacity')
+
+    secondary_fields = []
+    if secondary_tank:
+        secondary_fields.append('secondary_tank_capacity' if primary_tank else 'tank_capacity')
+    if secondary_battery:
+        secondary_fields.append('secondary_battery_capacity' if primary_battery else 'battery_capacity')
+
+    return primary_fields, secondary_fields
+
+
+def capacity_fields_for(fuel_type, secondary_fuel_type=None):
+    """Return ``CapacityFields`` for a primary and secondary fuel pair."""
+    primary_fields, secondary_fields = capacity_slots_for(fuel_type, secondary_fuel_type)
+    active = set(primary_fields) | set(secondary_fields)
+    return CapacityFields(
+        'tank_capacity' in active,
+        'secondary_tank_capacity' in active,
+        'battery_capacity' in active,
+        'secondary_battery_capacity' in active,
+    )
+
+
+VOLUME_UNIT_LABELS = {
+    'L': 'L',
+    'gal': 'gal',
+    'us_gal': 'US gal',
+}
+
+
+def volume_unit_label(volume_unit):
+    """Short display label for a stored volume_unit code."""
+    return VOLUME_UNIT_LABELS.get(volume_unit, volume_unit or 'L')
+
+
 def _to_litres(volume, volume_unit):
     if volume_unit == 'gal':
         return volume * 4.54609
     if volume_unit == 'us_gal':
         return volume * 3.78541
     return volume  # already litres
+
+
+def _litres_to(litres, volume_unit):
+    if volume_unit == 'gal':
+        return litres / 4.54609
+    if volume_unit == 'us_gal':
+        return litres / 3.78541
+    return litres
 
 
 def _to_uk_gallons(volume, volume_unit):
@@ -1313,6 +1404,14 @@ class FuelLog(db.Model):
     # Relationships
     attachments = db.relationship('Attachment', backref='fuel_log', lazy='dynamic',
                                   cascade='all, delete-orphan')
+    # What the fill-up was for (vacation, business, ...). Loaded for a whole
+    # list of logs in one extra query rather than one per row.
+    tags = db.relationship('Tag', secondary=fuel_log_tags, lazy='selectin',
+                           order_by='Tag.name_key')
+
+    @property
+    def tag_names(self):
+        return [tag.name for tag in self.tags]
 
     @property
     def effective_fuel_type(self):
@@ -1453,9 +1552,32 @@ class FuelLog(db.Model):
             'is_missed': self.is_missed,
             'station': self.station,
             'notes': self.notes,
+            'tags': self.tag_names,
             'consumption': round(consumption, 2) if consumption else None,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
+
+
+class Tag(db.Model):
+    """A label on records, such as "Vacation" or "Business".
+
+    A tag describes the record, not whoever added it, so it has no owner:
+    everyone who can see a fuel log sees the same tags on it. Names are matched
+    ignoring case through ``name_key``; the spelling first used is kept.
+    Create and look up tags through app/services/tags.py.
+    """
+    __tablename__ = 'tags'
+
+    MAX_NAME_LENGTH = 50
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(MAX_NAME_LENGTH), nullable=False)
+    # Longer than the name: ignoring case can turn one letter into several.
+    name_key = db.Column(db.String(200), nullable=False, unique=True, index=True)
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    def __repr__(self):
+        return f'<Tag {self.name!r}>'
 
 
 class Expense(db.Model):
@@ -2485,23 +2607,27 @@ class Trip(db.Model):
             return 0
         return self.end_odometer - self.start_odometer
 
-    @property
-    def fuel_used(self):
-        """Approximate fuel burnt on the trip from the gauge readings.
+    def get_fuel_used(self, volume_unit='L'):
+        """Approximate fuel burnt on the trip in ``volume_unit`` from gauge readings.
 
-        Returned in the same unit as the vehicle's tank capacity. ``None`` when
-        either reading or the tank capacity is missing, or when the tank ended
-        fuller than it started (a fill-up mid-trip makes the figure meaningless).
+        ``None`` when either reading or the tank capacity is missing, or when
+        the tank ended fuller than it started (a fill-up mid-trip makes the
+        figure meaningless).
         """
         if self.start_fuel_level is None or self.end_fuel_level is None:
             return None
-        capacity = self.vehicle.tank_capacity if self.vehicle else None
+        capacity = self.vehicle.get_tank_capacity(volume_unit) if self.vehicle else None
         if not capacity:
             return None
         used = (self.start_fuel_level - self.end_fuel_level) / 100 * capacity
         if used < 0:
             return None
         return used
+
+    @property
+    def fuel_used(self):
+        """Approximate fuel burnt on the trip in litres."""
+        return self.get_fuel_used('L')
 
     def to_dict(self):
         """Serialize trip to dictionary for API"""

@@ -289,10 +289,30 @@
             <td>Fuel Type</td>
             <td style="text-transform: capitalize;">{{ vehicle.fuel_type or '-' }}</td>
         </tr>
-        {% if vehicle.tank_capacity %}
+        {% if vehicle.tank_capacity is not none and vehicle.uses_fuel() %}
+        {% set tank_cap = vehicle.get_tank_capacity(user.volume_unit) %}
         <tr>
             <td>Tank Capacity</td>
-            <td>{{ vehicle.tank_capacity }} {{ user.volume_unit }}</td>
+            <td>{{ '%g'|format(tank_cap|round(2)) }} {{ volume_unit_label }}</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.secondary_tank_capacity is not none and capacity_fields.secondary_tank %}
+        {% set sec_tank_cap = vehicle.get_secondary_tank_capacity(user.volume_unit) %}
+        <tr>
+            <td>Secondary Tank Capacity</td>
+            <td>{{ '%g'|format(sec_tank_cap|round(2)) }} {{ volume_unit_label }}</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.battery_capacity is not none and vehicle.is_electric() %}
+        <tr>
+            <td>Battery Capacity</td>
+            <td>{{ '%g'|format(vehicle.battery_capacity|round(2)) }} kWh</td>
+        </tr>
+        {% endif %}
+        {% if vehicle.secondary_battery_capacity is not none and capacity_fields.secondary_battery %}
+        <tr>
+            <td>Secondary Battery Capacity</td>
+            <td>{{ '%g'|format(vehicle.secondary_battery_capacity|round(2)) }} kWh</td>
         </tr>
         {% endif %}
     </table>

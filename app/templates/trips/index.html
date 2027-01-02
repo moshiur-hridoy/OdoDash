@@ -118,8 +118,9 @@
                 </td>
                 <td class="ds-num ds-muted ds-log__wide">{{ trip.start_odometer|groupnum }} → {{ trip.end_odometer|groupnum if trip.end_odometer is not none else '?' }} <span class="ds-log__unit">{{ unit }}</span></td>
                 {% if show_fuel %}
+                {% set trip_fuel_used = trip.get_fuel_used(current_user.volume_unit) %}
                 <td class="ds-num ds-log__wide">
-                    {%- if trip.fuel_used is not none %}{{ "%.1f"|format(trip.fuel_used) }} <span class="ds-log__unit">{{ current_user.volume_unit }}</span>
+                    {%- if trip_fuel_used is not none %}{{ "%.1f"|format(trip_fuel_used) }} <span class="ds-log__unit">{{ current_user.volume_unit }}</span>
                     {%- elif trip.start_fuel_level is not none or trip.end_fuel_level is not none %}{{ "%.0f%%"|format(trip.start_fuel_level) if trip.start_fuel_level is not none else '?' }} → {{ "%.0f%%"|format(trip.end_fuel_level) if trip.end_fuel_level is not none else '?' }}
                     {%- else %}<span class="ds-muted">&mdash;</span>{% endif -%}
                 </td>

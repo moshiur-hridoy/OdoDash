@@ -10,6 +10,29 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+## [0.60.0] - 2027-01-02
+
+### Security
+
+- Tessie can only be used by an administrator, on vehicles an administrator owns. Before, any account could reach cars on the administrator's Tessie account, including charging locations. Reported by @ooclaar (GHSA-jw4g-9757-wq8f). Vehicles owned by other accounts no longer sync with Tessie, and charging sessions they already imported are not removed.
+
+### Added
+
+- Tags on fuel logs, to record what a fill-up was for: Vacation, Business, Yosemite 2026, or any name you choose, several per fill-up (#88). Type them comma-separated on the fuel form or tap one already used on your vehicles; the fuel list shows them beside each fill-up. On a shared vehicle everyone sees the same tags, and anyone who can edit the fill-up can change them. Full backups include tags, and a restore brings them back. New tables `tags` and `fuel_log_tags`; `tags` is not fuel-specific, so other records can be tagged later.
+- A **Tag** filter on the fuel list, with **No tags** for fill-ups that have none (#88). Its filtered total answers "what did this trip cost in fuel?", and it combines with the vehicle, station and year filters. Bulk edit can add a tag to many fill-ups at once or remove one, leaving their other tags alone.
+- Tags in the REST API and exports (#88). Fuel logs from `/api/v1` list their `tags`, and creating or updating one accepts a list of names; an update that leaves `tags` out keeps them. `fuel_logs.csv` gains a `tags` column at the end, separated by commas, and the JSON export lists them on each fill-up.
+
+### Changed
+
+- The vehicle form now shows **Tank Capacity** in your account's volume unit (`L`, `gal`, or `US gal`), switches to **Battery Capacity (kWh)** for electric vehicles, offers **Secondary Tank Capacity** when both fuel selectors use liquid/gaseous fuels (such as Petrol + Mid-grade petrol, Petrol + LPG, or Diesel + AdBlue), offers **Secondary Battery Capacity (kWh)** when both fuel selectors are electric/hybrid (e.g. a hybrid or EV carrying an auxiliary power station), places each capacity input beneath its matching fuel selector, and offers both tank and battery capacity for hybrids and plug-in hybrids. **Run the database migration on upgrade**: it adds `secondary_tank_capacity` and `secondary_battery_capacity` to vehicles.
+
+### Fixed
+
+- Single sign-on works with providers whose issuer ends in a slash, such as Authentik (#99).
+- The fuel log form calculates a missing volume from the unit price and total cost, including any per-unit discount.
+- Annual Mileage uses odometer readings from fuel logs, trips, charging sessions, and expenses through today (#94).
+- The calendar feed no longer fails when a maintenance schedule has a due date, and event details now show real line breaks instead of `\n` (#93).
+
 ## [0.59.1] - 2026-12-28
 
 ### Security

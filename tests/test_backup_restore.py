@@ -316,6 +316,22 @@ class TestBackupRestoreJson:
         assert Vehicle.query.filter_by(owner_id=admin_user.id).count() == 0
         assert Vehicle.query.filter_by(owner_id=test_user.id).count() == 1
 
+    @pytest.mark.parametrize('field,value', [
+        ('secondary_tank_capacity', -5),
+        ('secondary_tank_capacity', float('inf')),
+        ('secondary_battery_capacity', -2.5),
+        ('secondary_battery_capacity', float('nan')),
+        ('secondary_battery_capacity', True),
+        ('secondary_battery_capacity', 'bad'),
+    ])
+    def test_rejects_invalid_secondary_capacities(self, app, test_user, field, value):
+        from app.services.backup_restore import BackupError
+
+        data = {'vehicles': [{'name': 'Invalid cap', field: value}]}
+        with pytest.raises(BackupError, match='Capacity'):
+            restore_backup(data, test_user)
+        assert Vehicle.query.filter_by(name='Invalid cap').count() == 0
+
 
 class TestBackupRestoreZip:
     def test_restores_documents_and_files_from_zip(self, auth_client, test_user, app):

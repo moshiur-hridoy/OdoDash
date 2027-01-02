@@ -9,6 +9,7 @@ from app.models import (
     FuelPriceHistory, FuelStation, _distance_in, fuel_family, resolve_price_fuel_type,
 )
 from app.services.record_deletion import unlinked_price_rows
+from app.services.tags import check_tag_count, tag_key, tags_for
 
 
 def edit_expenses(expenses, changes):
@@ -32,15 +33,34 @@ def edit_expenses(expenses, changes):
 
 
 def edit_fuel_logs(logs, changes, user_id):
-    """Apply ``changes`` (station, fuel_type, is_full_tank, is_missed) to ``logs``."""
+    """Apply ``changes`` to ``logs``; return how many actually changed.
+
+    ``changes`` may set station, fuel_type, is_full_tank and is_missed. It may
+    also hold ``add_tag``, a list of tag names to put on every log, and
+    ``remove_tag``, one name to take off; each log's other tags stay. Raises
+    :class:`~app.services.tags.TagError`, before changing any log, if one would
+    end up with too many tags.
+    """
+    changes = dict(changes)
+    add = tags_for(changes.pop('add_tag', []))
+    remove = tag_key(changes.pop('remove_tag', ''))
+    tags = {}
+    if add or remove:
+        for log in logs:
+            kept = [tag for tag in log.tags if tag.name_key != remove]
+            tags[log] = kept + [tag for tag in add if tag not in kept]
+            if len(tags[log]) > len(log.tags):
+                check_tag_count(tags[log])
     station = _saved_station(changes['station'], user_id) if 'station' in changes else None
     changed = 0
     for log in logs:
-        if not _assign(log, changes):
-            continue
-        changed += 1
-        if 'station' in changes or 'fuel_type' in changes:
+        differs = _assign(log, changes)
+        if differs and ('station' in changes or 'fuel_type' in changes):
             _sync_price_row(log, station, user_id)
+        if log in tags and set(tags[log]) != set(log.tags):
+            log.tags = tags[log]
+            differs = True
+        changed += differs
     return changed
 
 
