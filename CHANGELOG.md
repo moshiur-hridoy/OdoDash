@@ -22,6 +22,7 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 - The fuel log form calculates a missing volume from the unit price and total cost, including any per-unit discount.
 - Annual Mileage uses odometer readings from fuel logs, trips, charging sessions, and expenses through today (#94).
+- The calendar feed no longer fails when a maintenance schedule has a due date, and event details now show real line breaks instead of `\n` (#93).
 
 ## [0.59.1] - 2026-12-28
 
