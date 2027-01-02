@@ -107,7 +107,7 @@ class TestRedirectUri:
         with oidc_on.test_request_context('/'):
             assert oidc.redirect_uri() == 'https://other.example/cb'
 
-    def test_client_uses_pkce_and_discovery(self, oidc_on):
+    def test_client_uses_pkce_and_discovery(self, oidc_on, provider):
         with oidc_on.test_request_context('/'):
             client = oidc.get_client()
         assert client.client_kwargs['code_challenge_method'] == 'S256'
@@ -245,6 +245,7 @@ ISSUER = 'https://idp.example'
 
 class FakeProvider:
     def __init__(self):
+        self.issuer = ISSUER
         self.key = RSAKey.generate_key(2048, parameters={'kid': 'k1'})
         self.token_requests = []
         self.sign_with = self.key
@@ -257,7 +258,7 @@ class FakeProvider:
 
     def id_token(self, client_id='client-id', nonce=None, aud=None):
         now = int(time.time())
-        payload = {'iss': ISSUER, 'sub': 'sub-1', 'aud': aud or client_id, 'iat': now, 'exp': now + 300,
+        payload = {'iss': self.issuer, 'sub': 'sub-1', 'aud': aud or client_id, 'iat': now, 'exp': now + 300,
                    'nonce': nonce or self.nonce, 'preferred_username': 'tester'}
         if self.email_in_id_token:
             payload.update(email=self.email, email_verified=True)
@@ -268,7 +269,7 @@ class FakeProvider:
         response.status_code = 200
         response.headers['Content-Type'] = 'application/json'
         if url.endswith('/.well-known/openid-configuration'):
-            body = {'issuer': ISSUER, 'authorization_endpoint': ISSUER + '/authorize',
+            body = {'issuer': self.issuer, 'authorization_endpoint': ISSUER + '/authorize',
                     'token_endpoint': ISSUER + '/token', 'jwks_uri': ISSUER + '/jwks',
                     'userinfo_endpoint': ISSUER + '/userinfo',
                     'id_token_signing_alg_values_supported': ['RS256']}
@@ -305,6 +306,28 @@ def start(client):
 
 
 class TestFullFlow:
+    @pytest.mark.parametrize('configured, published', [
+        (ISSUER + '/', ISSUER + '/'),  # Authentik (#99)
+        (ISSUER, ISSUER + '/'),
+        (ISSUER + '/', ISSUER),
+    ])
+    def test_trailing_slash_does_not_matter(self, provider, client, test_user, configured, published):
+        client.application.config['OIDC_ISSUER'] = configured
+        provider.issuer = published
+        query = start(client)
+        provider.nonce = query['nonce']
+        client.get('/auth/oidc/callback', query_string={'code': 'abc', 'state': query['state']})
+        assert signed_in_id(client) == str(test_user.id)
+        registry = client.application.extensions['oidc_oauth']._registry['oidc'][1]
+        assert registry['issuer'] == published
+        assert registry['server_metadata_url'] == ISSUER + '/.well-known/openid-configuration'
+
+    def test_a_different_issuer_is_not_adopted(self, provider, client):
+        provider.issuer = 'https://other.example'
+        client.get('/auth/oidc/login')
+        registry = client.application.extensions['oidc_oauth']._registry['oidc'][1]
+        assert registry['issuer'] == ISSUER
+
     def test_sign_in_succeeds_and_sends_state_nonce_and_pkce(self, provider, client, test_user):
         query = start(client)
         assert query['response_type'] == 'code'

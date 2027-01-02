@@ -15,6 +15,7 @@ import hashlib
 import re
 import secrets
 
+import requests
 from authlib.integrations.flask_client import OAuth
 from flask import current_app, url_for
 from flask_babel import lazy_gettext as _l
@@ -58,11 +59,14 @@ def get_client():
     if oauth is None:
         oauth = OAuth(app)
         issuer = app.config['OIDC_ISSUER']
+        discovery_url = f"{issuer.rstrip('/')}/.well-known/openid-configuration"
         oauth.register(
             name='oidc',
             client_id=app.config['OIDC_CLIENT_ID'],
             client_secret=app.config['OIDC_CLIENT_SECRET'],
-            server_metadata_url=f'{issuer}/.well-known/openid-configuration',
+            server_metadata_url=discovery_url,
+            # Authlib compares this with the provider's own issuer exactly.
+            issuer=_expected_issuer(issuer, discovery_url),
             client_kwargs={
                 'scope': app.config.get('OIDC_SCOPES') or 'openid email profile',
                 # PKCE on top of state and nonce.
@@ -71,6 +75,20 @@ def get_client():
         )
         app.extensions['oidc_oauth'] = oauth
     return oauth.oidc
+
+
+def _expected_issuer(configured, discovery_url):
+    """The issuer to require: the provider's spelling of the configured one.
+
+    Providers differ on the trailing slash (Authentik has one, most do not), so
+    that alone is forgiven. Any other difference is left for Authlib to refuse.
+    """
+    response = requests.get(discovery_url, timeout=10)
+    response.raise_for_status()
+    published = response.json().get('issuer')
+    if isinstance(published, str) and published.rstrip('/') == configured.rstrip('/'):
+        return published
+    return configured
 
 
 def redirect_uri():
