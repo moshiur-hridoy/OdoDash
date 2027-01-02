@@ -155,34 +155,43 @@ def oidc_callback():
 
 def _login_page_context():
     registration_enabled = AppSettings.get('registration_enabled', 'true') == 'true'
-    smtp_configured = bool(
-        AppSettings.get('smtp_enabled', 'true') == 'true' and
-        AppSettings.get('smtp_host') and
-        AppSettings.get('smtp_username')
-    )
     return {
         'registration_enabled': registration_enabled,
-        'smtp_configured': smtp_configured,
+        'password_reset_available': _password_reset_available(),
         'oidc_enabled': oidc.is_enabled(),
         'oidc_provider_name': oidc.provider_name(),
     }
 
 
-def _reset_link(token):
-    """The link emailed for a password reset.
-
-    With APP_URL set, the host comes from the operator, not from the request:
-    the Host header is whatever the sender typed, so a link built from it can
-    point at a site the sender controls and hand them the token. Without
-    APP_URL the host still comes from the request, as before.
-    """
+def _public_base_url():
+    """APP_URL without its trailing slash, or None when unset or unusable."""
     base = (current_app.config.get('APP_URL') or '').strip().rstrip('/')
-    if base:
-        if base.startswith(('http://', 'https://')):
-            return base + url_for('auth.reset_password', token=token)
+    return base if base.startswith(('http://', 'https://')) else None
+
+
+def _password_reset_available():
+    """Whether a reset link can be emailed safely.
+
+    It needs SMTP and APP_URL. The link must not be built from the request:
+    the Host header is whatever the sender typed, so such a link can point at
+    a site the sender controls and hand them the token.
+    """
+    smtp_configured = bool(
+        AppSettings.get('smtp_enabled', 'true') == 'true' and
+        AppSettings.get('smtp_host') and
+        AppSettings.get('smtp_username')
+    )
+    if smtp_configured and _public_base_url() is None:
         current_app.logger.warning(
-            'APP_URL must start with http:// or https://; ignoring it for password reset links')
-    return url_for('auth.reset_password', token=token, _external=True)
+            'Password reset by email is off: set APP_URL to the public '
+            'http:// or https:// address of this instance')
+        return False
+    return smtp_configured
+
+
+def _reset_link(token):
+    """The link emailed for a password reset, always on APP_URL."""
+    return _public_base_url() + url_for('auth.reset_password', token=token)
 
 
 @bp.route('/forgot-password', methods=['GET', 'POST'])
@@ -190,13 +199,7 @@ def forgot_password():
     if current_user.is_authenticated:
         return redirect(url_for('main.dashboard'))
 
-    smtp_configured = bool(
-        AppSettings.get('smtp_enabled', 'true') == 'true' and
-        AppSettings.get('smtp_host') and
-        AppSettings.get('smtp_username')
-    )
-
-    if not smtp_configured:
+    if not _password_reset_available():
         flash(_('Password reset by email is not available. Please contact an administrator.'), 'info')
         return redirect(url_for('auth.login'))
 

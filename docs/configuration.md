@@ -52,7 +52,7 @@ container manager). The single sign-on settings are listed under
 | `DATABASE_URL` | Database connection string (SQLite or PostgreSQL) | SQLite at `data/may.db` inside the application directory (`/app/data/may.db` in Docker) |
 | `UPLOAD_FOLDER` | Path for file uploads | `data/uploads` inside the application directory (`/app/data/uploads` in Docker) |
 | `BACKUP_FOLDER` | Path for [scheduled backups](usage.md#scheduled-backups) | `data/backups` inside the application directory (`/app/data/backups` in Docker) |
-| `APP_URL` | Public address of this instance, for example `https://cars.example.com`. Password reset emails link to it. Set it if you use email password resets; without it the link is built from the address the request arrived on, which anyone who can reach the app can forge | Not set |
+| `APP_URL` | Public address of this instance, for example `https://cars.example.com`. Password reset emails link to it. Required for email password resets: without it the "Forgot password?" link is hidden and no reset email is sent | Not set |
 | `ADMIN_USERNAME` | Username of the admin account created on first start. Ignored once any account exists | `admin` |
 | `ADMIN_EMAIL` | Email of that first admin account | `admin@example.com` |
 | `ADMIN_PASSWORD` | Password of that first admin account | A random one, printed once in the log |

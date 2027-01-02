@@ -10,6 +10,10 @@ This file starts at 0.28.0. Notes for earlier releases are on the
 
 ## [Unreleased]
 
+### Security
+
+- Password reset by email now needs `APP_URL`. Before, without it the emailed link took its address from the request, so someone who knew an account's email could send that person a genuine reset link pointing at their own site. **If you use email password resets and have not set `APP_URL`, set it**: until then the "Forgot password?" link is hidden and no reset email is sent. Reported by @p-w (GHSA-c4ff-5g3g-fp4p).
+
 ## [0.60.0] - 2027-01-02
 
 ### Security

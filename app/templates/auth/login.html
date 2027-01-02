@@ -31,7 +31,7 @@
             <input type="checkbox" name="remember" id="remember">
             <span>{{ _('Remember me') }}</span>
         </label>
-        {% if smtp_configured %}
+        {% if password_reset_available %}
         <a href="{{ url_for('auth.forgot_password') }}" class="auth__link">{{ _('Forgot password?') }}</a>
         {% endif %}
     </div>
