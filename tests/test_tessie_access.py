@@ -85,3 +85,17 @@ def test_shared_editor_cannot_change_the_admins_vin(client, admin_user, test_use
     _edit(client, vehicle, 'OTHERVIN')
 
     assert vehicle.tessie_vin == VIN
+
+
+@pytest.mark.parametrize('action', ['tessie-refresh', 'tessie-import-charges'])
+def test_shared_editor_cannot_call_tessie(client, admin_user, test_user, calls, action):
+    vehicle = _vehicle(admin_user, tessie_vin=VIN, tessie_enabled=True)
+    vehicle.shared_users.append(test_user)
+    db.session.commit()
+    _login(client, test_user, 'TestPass123!')
+
+    assert client.post(f'/api/vehicles/{vehicle.id}/{action}').status_code == 403
+    page = client.get(f'/vehicles/{vehicle.id}').data
+    assert b'onclick="refreshTessieStatus(' not in page
+    assert b'onclick="importTessieCharges(' not in page
+    assert calls == []

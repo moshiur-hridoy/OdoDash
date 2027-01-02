@@ -396,8 +396,8 @@
     <div class="ds-card__header">
         <h2 class="ds-card__title">{{ _('Tessie Status') }} {{ badge(_('Live'), 'success') }}</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
-            {% if feature_enabled('charging') %}<button type="button" onclick="importTessieCharges({{ vehicle.id }})" id="tessie-import-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ _('Import Charges') }}</button>{% endif %}
-            <button type="button" onclick="refreshTessieStatus({{ vehicle.id }})" id="tessie-refresh-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ icon('repeat', 16) }}{{ _('Refresh') }}</button>
+            {% if current_user.is_admin %}{% if feature_enabled('charging') %}<button type="button" onclick="importTessieCharges({{ vehicle.id }})" id="tessie-import-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ _('Import Charges') }}</button>{% endif %}{% endif %}
+            {% if current_user.is_admin %}<button type="button" onclick="refreshTessieStatus({{ vehicle.id }})" id="tessie-refresh-btn" class="ds-btn ds-btn--secondary ds-btn--sm">{{ icon('repeat', 16) }}{{ _('Refresh') }}</button>{% endif %}
         </div>
     </div>
     <div class="ds-card__body">
@@ -416,7 +416,7 @@
         {% else %}
         <div class="ds-empty" style="padding: 12px">
             <p class="ds-empty__text">{{ _('No Tessie data available for this vehicle yet.') }}</p>
-            <div class="ds-empty__action"><button type="button" onclick="refreshTessieStatus({{ vehicle.id }})" class="ds-btn ds-btn--primary">{{ _('Fetch from Tessie') }}</button></div>
+            {% if current_user.is_admin %}<div class="ds-empty__action"><button type="button" onclick="refreshTessieStatus({{ vehicle.id }})" class="ds-btn ds-btn--primary">{{ _('Fetch from Tessie') }}</button></div>{% endif %}
         </div>
         {% endif %}
         <div id="tessie-error" class="hidden ds-attention ds-attention--danger" style="margin-top: 12px"></div>
