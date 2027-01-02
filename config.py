@@ -218,7 +218,7 @@ class Config:
     # Optional OpenID Connect sign-in (#48). Off unless the issuer, client id
     # and client secret are all set; password login is never replaced. The
     # secret only ever comes from the environment.
-    OIDC_ISSUER = os.environ.get('OIDC_ISSUER', '').strip().rstrip('/')
+    OIDC_ISSUER = os.environ.get('OIDC_ISSUER', '').strip()
     OIDC_CLIENT_ID = os.environ.get('OIDC_CLIENT_ID', '').strip()
     OIDC_CLIENT_SECRET = os.environ.get('OIDC_CLIENT_SECRET', '').strip()
     OIDC_SCOPES = os.environ.get('OIDC_SCOPES', '').strip() or 'openid email profile'
